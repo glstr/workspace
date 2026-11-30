@@ -1,0 +1,3 @@
+[submodule "futty_golang"]
+	path = futty_golang
+	url = https://github.com/glstr/futty_golang.git
