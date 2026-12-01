@@ -554,4 +554,4 @@ global.GCliResource.SqlDB  →  github.com/go-sql-driver/mysql  →  MySQL 127.0
 - [RD 索引 rd-index.md](../../rd-index.md)
 - [RD001 素材展示参考（接口风格参照）](../../data-display/RD001-material-display/requirement.md)
 - [base/db-schema.md 已有 post_record DDL 参考](../../knowledge/base/db-schema.md)
-- [local-deployer skill（MySQL Docker 启动命令）](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/local-deployer/SKILL.md)
+- [local-deployer skill（MySQL Docker 启动命令）](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/local-deployer/SKILL.md)

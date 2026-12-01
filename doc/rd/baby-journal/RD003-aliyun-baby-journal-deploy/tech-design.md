@@ -295,7 +295,7 @@ server {
 |------|------|
 | PRD | [requirement.md](./requirement.md) |
 | 手账技术 | [RD005 tech-design](../../baby-journal/RD002-baby-growth-journal/tech-design.md) |
-| 启动本地 | [local-deployer](../../.agent/skills/local-deployer/SKILL.md) |
+| 启动本地 | [local-deployer](../../../../agents/skills/local-deployer/SKILL.md) |
 | 轻量产品 | [帮助中心](https://help.aliyun.com/zh/simple-application-server/product-overview/what-is-simple-application-server) |
 
 | 日期 | 版本 | 说明 |

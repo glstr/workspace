@@ -1,0 +1,118 @@
+{
+  "grade": "A+",
+  "l0_pass": 12,
+  "l0_total": 12,
+  "l1_pass": 6,
+  "l1_total": 6,
+  "scored_at": 1795929075509,
+  "checks": [
+    {
+      "id": "L0-1",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-1 目录名: delivery-workflow（kebab-case, length=17, ≤64）"
+    },
+    {
+      "id": "L0-2",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-2 SKILL.md 存在"
+    },
+    {
+      "id": "L0-3",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-3 frontmatter 合法（--- 开头/闭合，闭合行号=4）"
+    },
+    {
+      "id": "L0-4",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-4 name=delivery-workflow，与目录名一致"
+    },
+    {
+      "id": "L0-5",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-5 frontmatter.name 字符集合规（[a-z0-9-]，无连续/-前后）"
+    },
+    {
+      "id": "L0-6",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-6 description=271 字（≤1024），无 XML 尖括号"
+    },
+    {
+      "id": "L0-7",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-7 description 双要素齐全：✅ What（≥30字）✅ When（触发词命中）"
+    },
+    {
+      "id": "L0-8",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-8 正文=72 行（≤500，推荐上限）"
+    },
+    {
+      "id": "L0-9",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-9 无 README.md/CHANGELOG.md 等禁止文件"
+    },
+    {
+      "id": "L0-10",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-10 无硬编码密钥模式（sk- / password= / api_key= / AKIA... / ghp_ 等）"
+    },
+    {
+      "id": "L0-11",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-11 本项目：真实文件在 agents/skills/delivery-workflow/ ✅"
+    },
+    {
+      "id": "L0-12",
+      "level": "L0",
+      "status": "pass",
+      "message": "L0-12 .trae/skills 软链接穿透读取 OK，frontmatter.name=delivery-workflow 一致"
+    },
+    {
+      "id": "L1-1",
+      "level": "L1",
+      "status": "pass",
+      "message": "L1-1 含「触发时机表/列表」章节或关键词"
+    },
+    {
+      "id": "L1-2",
+      "level": "L1",
+      "status": "pass",
+      "message": "L1-2 含「前置检查清单」（checklist 或 heading）"
+    },
+    {
+      "id": "L1-3",
+      "level": "L1",
+      "status": "pass",
+      "message": "L1-3 含「编号执行流程」（## N.X / ### N.M / 有序列表）"
+    },
+    {
+      "id": "L1-4",
+      "level": "L1",
+      "status": "pass",
+      "message": "L1-4 含 file:/// 绝对路径硬链接（点击跳转代码/知识库）"
+    },
+    {
+      "id": "L1-5",
+      "level": "L1",
+      "status": "pass",
+      "message": "L1-5 #标题下有 2+ 行 Elevator pitch 简介（2~3 句总价值讲清）"
+    },
+    {
+      "id": "L1-6",
+      "level": "L1",
+      "status": "pass",
+      "message": "L1-6 无「请选择下列选项」菜单（使用 If/Then 决策逻辑 OK）"
+    }
+  ]
+}

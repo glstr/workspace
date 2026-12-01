@@ -78,7 +78,7 @@ description: "Reviews code quality and best practices with structured report. In
 - [ ] 正文 ≤ 500 行（>1500 直接 FAIL）
 - [ ] 无 README 等禁止文件
 - [ ] 无硬编码密钥模式（sk- / password= / AKIA...）
-- [ ] 本项目：真实文件在 doc/.agent/skills/（不是散建在 .trae 下）
+- [ ] 本项目：真实文件在 agents/skills/（不是散建在 .trae 下）
 - [ ] 本项目：.trae/skills 软链接穿透读取 OK
 - [ ] 穿透读取的 frontmatter.name 和目录名一致
 
@@ -131,17 +131,17 @@ description: "Reviews code quality and best practices with structured report. In
 
 | Skill | 学习点（抄它的什么部分）| 位置 |
 |-------|------------------------|------|
-| **local-deployer** | §3 详细编号步骤 + 失败映射表做得非常好（典型「复杂脚本型 Skill」范本）| [doc/.agent/skills/local-deployer/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/local-deployer/SKILL.md) |
-| **knowledge-aware** | §0 硬约束 6 条 + 知识库映射表（典型「强制流程型 Skill」范本）| [doc/.agent/skills/knowledge-aware/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/knowledge-aware/SKILL.md) |
-| **skill-factory** | 最新版本，完全遵循本规范全部 7 章节骨架（可直接对照抄）| [doc/.agent/skills/skill-factory/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/skill-factory/SKILL.md) |
-| **feishu-cli** | description 英文写法标准（What + Invoke when + 3~5 业务域关键词）| [doc/.agent/skills/feishu-cli/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/feishu-cli/SKILL.md) |
-| **knowledge-builder** | 典型「批量文件创建型 Skill」，路径- 命名规则讲得清楚 | [doc/.agent/skills/knowledge-builder/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/knowledge-builder/SKILL.md) |
+| **local-deployer** | §3 详细编号步骤 + 失败映射表做得非常好（典型「复杂脚本型 Skill」范本）| [agents/skills/local-deployer/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/local-deployer/SKILL.md) |
+| **knowledge-aware** | §0 硬约束 6 条 + 知识库映射表（典型「强制流程型 Skill」范本）| [agents/skills/knowledge-aware/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/knowledge-aware/SKILL.md) |
+| **skill-factory** | 最新版本，完全遵循本规范全部 7 章节骨架（可直接对照抄）| [agents/skills/skill-factory/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/skill-factory/SKILL.md) |
+| **feishu-cli** | description 英文写法标准（What + Invoke when + 3~5 业务域关键词）| [agents/skills/feishu-cli/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/feishu-cli/SKILL.md) |
+| **knowledge-builder** | 典型「批量文件创建型 Skill」，路径- 命名规则讲得清楚 | [agents/skills/knowledge-builder/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/knowledge-builder/SKILL.md) |
 
 ---
 
 ## 8. 索引同步（创建 Skill 后不要漏）
 
-1. Skill 目录：`doc/.agent/skills/<skill-name>/SKILL.md` ✅ （真实源，必须写这里）
-2. 软链接：`.trae/skills/ → doc/.agent/skills/`（**一次性建好就别再动**）
-3. Skill 索引：**更新 `doc/.agent/skills/agent-skills-index.md`** → 树形 + 详细清单表格各加 1 行（必做，不做 = Skill 找不到）
+1. Skill 目录：`agents/skills/<skill-name>/SKILL.md` ✅ （真实源，必须写仓库根这里；禁止 doc/）
+2. 软链接：`.cursor/skills` / `.trae/skills` → `agents/skills/`（一次性建好；新建 Skill 只写真实源）
+3. Skill 索引：**更新 `agents/skills/agent-skills-index.md`** → 树形 + 详细清单表格各加 1 行（必做，不做 = Skill 找不到）
 4. （可选）对应领域知识库索引：如果 Skill 绑定某个业务领域，补一行到 knowledge-domain-<name>-index.md

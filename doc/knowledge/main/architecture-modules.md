@@ -1,6 +1,6 @@
 # 项目模块划分与架构说明
 
-> ⚠️ **同步 2026-11-14**：后端已改为 `application/`（每 Server 一目录）+ `projects/<业务>/`（handler/service/repo）+ `infra/`。强制分包见 [code-packaging-spec.md](./code-packaging-spec.md)。顶级落盘见 [directory-structure-spec.md](./directory-structure-spec.md)；Agent：[project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/project-layout/SKILL.md)、[backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/backend-layering/SKILL.md)。
+> ⚠️ **同步 2026-11-14**：后端已改为 `application/`（每 Server 一目录）+ `projects/<业务>/`（handler/service/repo）+ `infra/`。强制分包见 [code-packaging-spec.md](./code-packaging-spec.md)。顶级落盘见 [directory-structure-spec.md](./directory-structure-spec.md)；Agent：[project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)、[backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/backend-layering/SKILL.md)。
 
 ## 0. 仓库顶级目录规范（强制）
 
@@ -14,7 +14,7 @@
 | `doc` | 项目知识库 |
 | `data` | 项目用到的数据 |
 
-当前落点：`front_end/snow_world/`、`front_end/drama_walker/`、`ios_app/cotton_candy/`、`back_end/main.go`、`scripts/start_all.sh`、`sql/snow_schema.sql`、`doc/`、`data/`。Skill 只写 `doc/.agent/skills/`（`.cursor/skills`、`.trae/skills` 为软链）。
+当前落点：`front_end/snow_world/`、`front_end/drama_walker/`、`ios_app/cotton_candy/`、`back_end/main.go`、`scripts/start_all.sh`、`sql/snow_schema.sql`、`doc/`、`data/`、`agents/`。Skill / command 只写 `agents/`（`.cursor/skills`、`.trae/skills` 为软链）；**禁止**再写已废弃的 `doc/.agent/`。
 
 ## 1. 代码目录结构总览
 

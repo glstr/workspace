@@ -12,7 +12,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 >
 > ⚠️ 触发优先级：（若和全局 builtin 或本项目其他 Skill 边界相邻，必须写清楚）
 > 例：本 Skill「skill-factory」与全局 builtin `skill-creator` 都可创建 Skill，**本项目内优先走 skill-factory**
-> （因为它强制写入 doc/.agent/skills/ 并更新索引 + 验证链路已打通）
+> （因为它强制写入 agents/skills/ 并更新索引 + 验证链路已打通）
 
 ---
 
@@ -22,7 +22,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 > 尽量写 1~5 条，写多了 Agent 记不住等于没写。
 
 1. **必须先读知识库再改代码**：任何触及 <xxx> 的动作，先 Read 对应的知识库文档（knowledge-aware 规范）。
-2. **禁止直接写 `.trae/skills/` 真实文件**：本项目 Skill 真实路径一律在 `doc/.agent/skills/<name>/`，靠软链接穿透。
+2. **禁止直接写 `.trae/skills/` 真实文件**：本项目 Skill 真实路径一律在 `agents/skills/<name>/`，靠软链接穿透。
 3. **同步清单必须等用户明确确认后再写入 doc/**：输出清单后禁止偷偷执行写入。
 4. （你的 Skill 独有硬约束，例如）「启动后端/前端一律通过 `scripts/start_all.sh start`，禁止手动 go run 或 npm run dev 散建进程。」
 
@@ -116,7 +116,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 1. 先调用 §2 的前置检查（读取 skill-build-and-validate.md + 查重索引）
 2. 走 §3.1 主流程 1-2-3：
    - 确认 4 要素（skill-name / What / When / 语言）
-   - 生成 frontmatter + 正文骨架，写入 `doc/.agent/skills/material-importer/SKILL.md`
+   - 生成 frontmatter + 正文骨架，写入 `agents/skills/material-importer/SKILL.md`
    - 更新 agent-skills-index.md 树形 + 表格增加一行
 3. 调用 `./scripts/validate_skill.sh material-importer`，输出评分卡
 4. 最后输出知识库同步清单，等待用户确认
@@ -143,7 +143,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 > 命中率低时，**优先改 frontmatter 的 description**（加关键词 + 补 When），不要改 L2 正文（正文不参与发现层打分 = 改了白改）。
 
 ---
-> 📌 使用说明：把本文件复制到 `doc/.agent/skills/<skill-name>/SKILL.md`，
+> 📌 使用说明：把本文件复制到 `agents/skills/<skill-name>/SKILL.md`，
 > 把 3 处 `<占位符>`（name / description 首行 / 中文名称）替换为你的真实内容，
 > 然后删去所有带 `> ` 开头的**提示注释行**（保持正文紧凑 ≤ 500 行）。
 > 最后执行 `./scripts/validate_skill.sh <skill-name>` 确认评分 ≥ A- 即可发布。

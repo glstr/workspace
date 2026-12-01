@@ -8,7 +8,7 @@
 > `rd-workflow` 会自动分配唯一 RD 编号 → 选业务分类 → 建 `doc/rd/<分类>/RD<NNN>-<名称>/` 目录 → 产出 **四件套**（需求 / 技术 / 进度 / 测试 Case）+ 索引 → 输出知识库同步清单，避免编号撞车、目录命名违规、Tech 写在 PRD 前等 80% 常见错误。
 >
 > 触发词：「开新需求 / 立项 / RD<XXX> / 写 PRD / 开 Tech Design / 写测试 Case」
-> Skill 入口：[rd-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/rd-workflow/SKILL.md)
+> Skill 入口：[rd-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/rd-workflow/SKILL.md)
 
 ---
 

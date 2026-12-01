@@ -36,7 +36,7 @@
 | F09 | 交互工作台 | §6.1 | `front_end/.../AICodingWorkflow/` |
 | F10 | 项目管理页 | §6.2 | `front_end/.../AICodingProjects/` |
 | F11 | 查询与门禁 API | §3 §4 | `back_end/projects/ai-workbench/` |
-| F12 | 流程 CLI 与 Skill | §5 §7 | `scripts/delivery_workflow/` + `doc/.agent/skills/delivery-workflow/` |
+| F12 | 流程 CLI 与 Skill | §5 §7 | `scripts/delivery_workflow/` + `agents/skills/delivery-workflow/` |
 
 ---
 

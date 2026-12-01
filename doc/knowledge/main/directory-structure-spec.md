@@ -4,7 +4,7 @@
 
 本文档规定 `futty_golang` 项目的代码与资源目录的功能划分、命名约定和放置原则。所有新增代码、脚本、SQL、配置、数据文件均需遵循本规范放置到对应目录下。
 
-Agent 落盘时必须 Invoke Skill [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/project-layout/SKILL.md)。架构分层说明见 [architecture-modules.md](./architecture-modules.md)。
+Agent 落盘时必须 Invoke Skill [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)。架构分层说明见 [architecture-modules.md](./architecture-modules.md)。
 
 ## 2. 七个规范顶级目录（强制，名称不可改）
 
@@ -122,7 +122,7 @@ scripts/
 
 ## 5. 后端业务代码目录（back_end/）
 
-> **所有 Go 服务源码必须放在 `back_end/`。禁止再创建 `dal/`、顶层扁平 `service/<领域>`、或把业务 handler 塞回 application。** 路径均相对 `back_end/`。分包约束全文：[code-packaging-spec.md](./code-packaging-spec.md)。Agent 必须 Invoke [backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/backend-layering/SKILL.md)。
+> **所有 Go 服务源码必须放在 `back_end/`。禁止再创建 `dal/`、顶层扁平 `service/<领域>`、或把业务 handler 塞回 application。** 路径均相对 `back_end/`。分包约束全文：[code-packaging-spec.md](./code-packaging-spec.md)。Agent 必须 Invoke [backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/backend-layering/SKILL.md)。
 
 ### 5.1 application/ — 独立 Server
 
@@ -237,11 +237,13 @@ doc/
 │   └── <分类-slug>/         # 业务分类层（见 §7.1）
 │       ├── <分类-slug>-index.md
 │       └── RD<编号>-<名称>/ # 单个需求四件套
-├── template/                # 文档模板（与 knowledge 同级）
-└── .agent/                  # AI Agent 配置
-    ├── agent-index.md
-    ├── skills/
-    └── command/
+└── template/                # 文档模板（与 knowledge 同级）
+
+# 仓库根（与 doc/ 同级，不在 doc 内）
+agents/                     # AI Agent 配置（Skill / command）
+├── agent-index.md
+├── skills/                  # 新建 Skill 必须落此
+└── command/
 ```
 
 详细规范见 `knowledge-builder` Skill。

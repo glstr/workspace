@@ -15,7 +15,7 @@ Agent 把需求从文档做到部署就绪时，遵守本页。工作台页面�
 3. 迷路再用 **Ask Matt**；要实跑证据或剧本再用 **Poteto Mode**。Skill 不能代替 CLI。
 4. 默认单 Agent。同仓冲突或明确并行时再 worktree / Poteto 并行 / HAR。
 
-操作细节见 Skill [delivery-workflow](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/delivery-workflow/SKILL.md)。
+操作细节见 Skill [delivery-workflow](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/delivery-workflow/SKILL.md)。
 
 ## 3. RD 与 Scratch Work
 

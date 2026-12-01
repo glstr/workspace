@@ -1,6 +1,6 @@
 # 项目代码分包规范（约束说明）
 
-> 同步日期：2026-11-29。以仓库 `back_end/` 现状为准。Agent 落盘须同时遵守 Skill [backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/backend-layering/SKILL.md)、[project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/.agent/skills/project-layout/SKILL.md)。
+> 同步日期：2026-11-29。以仓库 `back_end/` 现状为准。Agent 落盘须同时遵守 Skill [backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/backend-layering/SKILL.md)、[project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)。
 
 本文约束 **Golang 后端如何分包**：业务按 **application + projects** 组织；公共能力进 **infra**。`projects/` 顶层与 `doc/rd/<分类>/` **同名对齐**。
 

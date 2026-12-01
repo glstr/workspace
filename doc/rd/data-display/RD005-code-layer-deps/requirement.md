@@ -360,7 +360,7 @@
 - 本目录索引：[rd-RD005-code-layer-deps-index.md](./rd-RD005-code-layer-deps-index.md)
 - 架构与分层：[architecture-modules.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/architecture-modules.md)
 - 目录规范：[directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/directory-structure-spec.md)
-- Go 分包约定：`.cursor/skills/backend-layering/SKILL.md`（与 `doc/.agent/skills/backend-layering/SKILL.md` 为同一份）
+- Go 分包约定：`.cursor/skills/backend-layering/SKILL.md`（与 `agents/skills/backend-layering/SKILL.md` 为同一份）
 - 入口参考页：`front_end/snow_world/src/pages/Profile.tsx`（个人页已有 Skill 管理等入口）
 
 ### 12.2 外部链接 / 参考

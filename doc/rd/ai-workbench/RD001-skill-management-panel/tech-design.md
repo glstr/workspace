@@ -65,7 +65,7 @@ HTTPServer Gin :8882
               │
               ▼
 service/skill.go
-  ├─ 扫描 doc/.agent/skills/
+  ├─ 扫描 agents/skills/
   ├─ 读写 SKILL.md（frontmatter 解析）
   ├─ 更新 agent-skills-index.md
   ├─ 调用 scripts/validate_skill.sh
@@ -73,8 +73,8 @@ service/skill.go
               │
               ▼
 文件系统（项目根相对路径）
-  doc/.agent/skills/<name>/SKILL.md
-  doc/.agent/skills/agent-skills-index.md
+  agents/skills/<name>/SKILL.md
+  agents/skills/agent-skills-index.md
   .trae/skills → 软链（只读校验，禁止写入实体文件）
   scripts/validate_skill.sh
 ```
@@ -86,13 +86,13 @@ service/skill.go
 | 1 | Skill 主存储 | MySQL 镜像全量正文 | **文件系统为真相源** | 与 TRAE/Cursor 读取路径一致；避免双写漂移 |
 | 2 | 评分实现 | 重写 Go 版校验 | **复用 `validate_skill.sh` + 增加 `--json` 输出** | 与规范单一实现；避免两套规则 |
 | 3 | 索引更新 | 正则盲替换 | **行级解析清单表 + 树形区块追加/删除，失败则整单失败** | 降低损坏 `agent-skills-index.md` 风险 |
-| 4 | 最近评分缓存 | 无缓存每次全跑 | **MVP：评分结果写旁路 `doc/.agent/skills/<name>/.score.json`（可选，gitignore）或进程内缓存；列表可「懒评分」** | 列表首屏不被脚本拖死 |
+| 4 | 最近评分缓存 | 无缓存每次全跑 | **MVP：评分结果写旁路 `agents/skills/<name>/.score.json`（可选，gitignore）或进程内缓存；列表可「懒评分」** | 列表首屏不被脚本拖死 |
 | 5 | Markdown 预览 | 引入重型编辑器 | **MVP：只读 `<pre>` + 基础转义；P1 再上编辑器** | 降依赖、防 XSS |
 | 6 | 鉴权 | 匿名只读 | **MVP 全部接口 RequireLogin** | PRD：内部治理工具 |
 
 ### 3.3 路径与安全硬约束
 
-1. 配置 `SkillRoot = filepath.Join(projectRoot, "doc/.agent/skills")`。
+1. 配置 `SkillRoot = filepath.Join(projectRoot, "agents/skills")`。
 2. 所有 `name` 先过 kebab-case 正则，再 `filepath.Join(SkillRoot, name)`，再 `filepath.Abs` + 前缀检查必须仍在 SkillRoot 下。
 3. 禁止对 `.trae/skills` 做 `Write`/`Mkdir`/`Remove`；仅 `Read`/`Lstat` 做穿透校验。
 4. `create`/`delete`/`validate` 加互斥锁（进程内 `sync.Mutex` 按 name，全局索引写用一把 `indexMu`）。
@@ -236,7 +236,7 @@ service/skill.go
 ### 5.1 文件系统约定（主）
 
 ```
-doc/.agent/skills/
+agents/skills/
 ├── agent-skills-index.md
 ├── <skill-name>/
 │   ├── SKILL.md
@@ -410,8 +410,8 @@ MVP **不**引入这两张表。
 ## 9. 部署发布回滚
 
 1. 合并 PR；后端二进制与前端同发。
-2. 确认运行用户对 `doc/.agent/skills` 有写权限（本地开发默认有）。
-3. 回滚：回退代码即可；若已误删 Skill，从 git 恢复 `doc/.agent/skills/`。
+2. 确认运行用户对 `agents/skills` 有写权限（本地开发默认有）。
+3. 回滚：回退代码即可；若已误删 Skill，从 git 恢复 `agents/skills/`。
 4. 配置：可增加 `skill.root`（默认相对项目根），写入 `conf`/`global.GConfig`（可选，MVP 硬编码相对路径也可）。
 
 无需新 Docker 服务、无新端口。
@@ -450,7 +450,7 @@ P1（F08～F10）另估 3 人日，不计入本表。
 | PRD | [requirement.md](./requirement.md) |
 | 规范 | [skill-build-and-validate.md](../../knowledge/base/skill-build-and-validate.md) |
 | 脚本 | [validate_skill.sh](../../../scripts/validate_skill.sh) |
-| 工厂 Skill | [skill-factory/SKILL.md](../../.agent/skills/skill-factory/SKILL.md) |
+| 工厂 Skill | [skill-factory/SKILL.md](../../../../agents/skills/skill-factory/SKILL.md) |
 | HTTP 约定 | [http-api.md](../../knowledge/base/http-api.md) |
 
 | 日期 | 版本 | 修改人 | 变更说明 |

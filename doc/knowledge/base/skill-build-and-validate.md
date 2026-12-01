@@ -1,7 +1,7 @@
 # Skill 构建与验证规范（Build & Validate Spec）
 
 > 版本：v1.0 | 日期：2026-08-31  
-> 适用范围：本项目（doc/.agent/skills/ 目录下全部自定义 Skill）及跨项目可移植 Skill  
+> 适用范围：本项目（agents/skills/ 目录下全部自定义 Skill）及跨项目可移植 Skill  
 > 参考：TRAE 官方文档 + 社区（allonsy-studio / devskale / skillmd.ai / webfuse / GHesericsu）最佳实践合集
 
 ---
@@ -101,7 +101,7 @@ Agent 是执行者，不是读者。
 ```yaml
 ---
 name: "skill-factory"
-description: "在本项目中创建新的 TRAE Skill，强制写入 doc/.agent/skills/ 目录，并更新 agent-skills-index.md 索引。Invoke when user asks to create/add/build a new skill, set up skill template, or customize skills for this project."
+description: "在本项目中创建新的 TRAE Skill，强制写入 agents/skills/ 目录，并更新 agent-skills-index.md 索引。Invoke when user asks to create/add/build a new skill, set up skill template, or customize skills for this project."
 ---
 ```
 
@@ -125,7 +125,7 @@ description: "在本项目中创建新的 TRAE Skill，强制写入 doc/.agent/s
 | feishu-cli | **What**：`Installs, configures, and uses Feishu/Lark CLI ... operate docs, messages, Base tables, calendar, email...` **When**：`Invoke when user asks to install Feishu CLI, create cloud docs, send messages, read/write Base, manage calendar...` |
 | knowledge-aware | **What**：`代码/架构改动前先读取 doc/ 知识库...产生改动后输出同步清单获得确认再更新文档` **When**：`Invoke 用于新增/修改代码、阅读代码、或任何影响架构/接口/协议/领域逻辑时使用` |
 | knowledge-builder | **What**：`构建项目知识库目录结构和文档` **When**：`Invoke when user asks to create/update project knowledge base, doc directory structure, or add domain/main/rd docs` |
-| skill-factory | **What**：`在本项目中创建新的 TRAE Skill，强制写入 doc/.agent/skills/ 目录，并更新 agent-skills-index.md 索引` **When**：`Invoke when user asks to create/add/build a new skill, set up skill template, or customize skills for this project.` |
+| skill-factory | **What**：`在本项目中创建新的 TRAE Skill，强制写入 agents/skills/ 目录，并更新 agent-skills-index.md 索引` **When**：`Invoke when user asks to create/add/build a new skill, set up skill template, or customize skills for this project.` |
 
 ### 3.3 可选扩展字段（在 1024 字符 budget 够时用）
 
@@ -229,7 +229,7 @@ description: "<黄金公式，What + When>"
 - [ ] 正文 ≤ 500 行（推荐，超了要解释）
 - [ ] 目录下无 `README.md` / `CHANGELOG.md` 等禁止文件
 - [ ] 全文无硬编码密钥（正则搜 `sk-`、`password=`、`api_key` 等，必须用环境变量）
-- [ ] 【本项目额外】**实际写入路径在 doc/.agent/skills/<name>/，不是 .trae/skills/**（软链接已经接管，禁止向 .trae 写真实文件）
+- [ ] 【本项目额外】**实际写入路径在 agents/skills/<name>/，不是 .trae/skills/**（软链接已经接管，禁止向 .trae 写真实文件）
 - [ ] 【本项目额外】可通过 `.trae/skills/<name>/SKILL.md` 穿透读取，且 frontmatter name 一致
 
 #### L1：语义合规验证（半自动：脚本 + Agent 自查）
@@ -270,7 +270,7 @@ description: "<黄金公式，What + When>"
 # 验证单个 Skill
 ./scripts/validate_skill.sh <skill-name>            # 例：./scripts/validate_skill.sh local-deployer
 
-# 扫描并验证 doc/.agent/skills/ 下全部 Skill
+# 扫描并验证 agents/skills/ 下全部 Skill
 ./scripts/validate_skill.sh all
 
 # 输出示例：
@@ -287,7 +287,7 @@ description: "<黄金公式，What + When>"
 #   ✅ 正文=286 行（≤500）
 #   ✅ 无 README.md 等禁止文件
 #   ✅ 无硬编码密钥模式（sk- / password= / api_key=）
-#   ✅ 本项目：真实目录在 doc/.agent/skills/ ✅
+#   ✅ 本项目：真实目录在 agents/skills/ ✅
 #   ✅ 本项目：.trae/skills/ 软链接可穿透读取 ✅
 # L0 总分: 12/12
 # L1 语义检查（半自动，部分需人工过目）
@@ -312,7 +312,7 @@ description: "<黄金公式，What + When>"
 | 1 | **确定职责边界**：一句话定位 + 与现有 Skill 查重（本项目查 agent-skills-index.md；全局查 TRAE Settings 里的 builtin 列表） | 命名不重名 |
 | 2 | **写评估集**：10 条 TP + 10 条 TN query（不要等写完再补，先写评估才能迭代 description） | — |
 | 3 | **先写 frontmatter**：套用 §3.2 黄金公式，反复打磨到对 TP 的语义匹配度 ≥ 80%（靠直觉+尝试） | L0 name / description 项 |
-| 4 | **搭目录**：`doc/.agent/skills/<name>/SKILL.md`，按 §4.1 章节骨架写正文（命令式语言、结构化） | L0 目录项 |
+| 4 | **搭目录**：`agents/skills/<name>/SKILL.md`，按 §4.1 章节骨架写正文（命令式语言、结构化） | L0 目录项 |
 | 5 | **沉淀深度内容**：把冗长过程写成 scripts/*.sh，把 API/schema 大表写入 references/*.md，把模板放入 templates/ | 正文 ≤ 500 行 |
 | 6 | **跑自动化脚本**：`./scripts/validate_skill.sh <name>` → 清到 L0=12/12、L1≥6/8 | §6.1 脚本输出 |
 | 7 | **跑 L2 命中率评估**：对 20 条 query 实际打分 → 不达标则改 description（不要改正文，正文不参与发现层打分）。达标后更新 agent-skills-index.md 一行即发布。 | ≥ 80% TP、≤ 20% FP |

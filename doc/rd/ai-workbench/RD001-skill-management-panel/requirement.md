@@ -35,7 +35,7 @@
 
 | # | 痛点 / 机会 | 现状 | 不做的后果 |
 |---|-----------|------|-----------|
-| 1 | Skill 分散在文件系统，难一眼看全 | Skill 源在 `doc/.agent/skills/`，靠读 `agent-skills-index.md` 或列目录 | 新成员不知道有哪些能力；重复建同名 Skill |
+| 1 | Skill 分散在文件系统，难一眼看全 | Skill 源在 `agents/skills/`，靠读 `agent-skills-index.md` 或列目录 | 新成员不知道有哪些能力；重复建同名 Skill |
 | 2 | 新增/删除靠命令行与手工改索引 | 走 `skill-factory` 对话流程或手工 mkdir + 改索引 | 漏更新索引、目录与 soft link 不一致、删了残留 |
 | 3 | 质量靠记规范 + 跑脚本，反馈不直观 | 规范在 `skill-build-and-validate.md`，脚本是 `./scripts/validate_skill.sh` | 低质量 Skill 进库；description 写坏导致永远不触发 |
 | 4 | 优化建议散落在规范文档里，对号入座成本高 | 失败项要对照规范 §5 再改正文 | 改完仍 FAIL，反复对话轮次多 |
@@ -48,13 +48,13 @@
 | **可增删** | 能按规范新增骨架 Skill，并能安全删除（含索引同步） | AC-MVP-02～04 |
 | **可评分** | 一键跑 L0+L1 验证，面板展示分项结果与综合等级（A+/A/A-/B/C/D） | AC-MVP-05 |
 | **可优化** | 对 FAIL/WARN 项给出可执行的优化建议（改哪一段、改成什么形态） | AC-MVP-06 |
-| **不破坏源** | 所有写操作只落在 `doc/.agent/skills/`，禁止写 `.trae/skills/` 真实文件 | AC-MVP-07 |
+| **不破坏源** | 所有写操作只落在 `agents/skills/`，禁止写 `.trae/skills/` 真实文件 | AC-MVP-07 |
 
 ### 2.3 范围边界
 
 | 范围内（IN SCOPE） | 范围外（OUT OF SCOPE） |
 |------------------|------------------------|
-| ✅ 项目 Skill 列表展示（读自 `doc/.agent/skills/`） | ❌ 全局 / 用户级 Cursor builtin Skill 的管理 |
+| ✅ 项目 Skill 列表展示（读自 `agents/skills/`） | ❌ 全局 / 用户级 Cursor builtin Skill 的管理 |
 | ✅ 添加 Skill：表单引导生成 `SKILL.md` 骨架 + 更新 `agent-skills-index.md` | ❌ 在面板里完整替代 Agent 对话式 `skill-factory` 多轮细化正文（MVP 只生成可校验骨架） |
 | ✅ 删除 Skill：二次确认后删目录 + 更新索引 | ❌ 回收站 / 版本历史回滚 |
 | ✅ 评分：调用既有 `validate_skill.sh` 的 L0/L1 结果结构化展示 | ❌ 自动替真人 Agent 跑真实对话打分（仍靠维护者勾选实际命中） |
@@ -62,11 +62,11 @@
 | ✅ 一键应用优化建议（可安全项：补 When / 触发表 / 前置检查 / 流程 / file 链接 / 删 README） | ❌ 自动 git commit |
 | ✅ L2 评估集：维护 ≥10 TP + ≥10 TN，人工勾选「会触发」，算命中率与发布门槛 | ❌ 接入外部 LLM API 自动判定命中 |
 | ✅ 入口挂在站内（Navbar 或 Profile 工具区），需登录 | ❌ 对匿名访客开放写接口 |
-| ✅ 与现有 soft link `.trae/skills → doc/.agent/skills` 兼容校验 | ❌ 改造 TRAE / Cursor 运行时本身 |
+| ✅ 与现有 soft link `.trae/skills → agents/skills` 兼容校验 | ❌ 改造 TRAE / Cursor 运行时本身 |
 
 本版约定（评审时可改，改了要同步技术文档）：
 
-1. Skill 唯一真相源是文件系统 `doc/.agent/skills/<name>/SKILL.md`，不以 MySQL 为主存储。
+1. Skill 唯一真相源是文件系统 `agents/skills/<name>/SKILL.md`，不以 MySQL 为主存储。
 2. 评分算法与等级口径对齐 `doc/knowledge/base/skill-build-and-validate.md` §5，不另起一套规则。
 3. 新增 Skill 的命名必须 kebab-case，且与现有清单及全局 builtin 不重名。
 4. 删除为物理删除目录（不可恢复），必须二次确认并展示将删除的路径。
@@ -176,7 +176,7 @@
 ### 5.2 F04 添加规则
 
 1. `name`：1~64，仅 `[a-z0-9-]`，无首尾 `-`、无 `--`、无下划线。
-2. 与 `doc/.agent/skills/` 已有目录重名 → 409。
+2. 与 `agents/skills/` 已有目录重名 → 409。
 3. 与索引中已登记名重名 → 409。
 4. description 必须能匹配 When 触发词之一：`Invoke when` / `Use when` / `Triggers on` / `何时` / `场景`（与校验脚本一致）；否则前端警告仍可强制提交，但评分会 FAIL（产品默认：**阻止提交**，除非勾选「我知道会 FAIL，仍创建骨架」）。
 5. 骨架正文按 `doc/template/skill-template.md` 填入 name/description/标题。
@@ -185,7 +185,7 @@
 ### 5.3 F05 删除规则
 
 1. 禁止删除名称为空或含 `/`、`..` 的输入。
-2. 确认文案必须包含绝对相对路径：`doc/.agent/skills/<name>/`。
+2. 确认文案必须包含绝对相对路径：`agents/skills/<name>/`。
 3. 删除后索引中对应条目消失；若索引解析失败，接口返回错误且**不删目录**（先保证可恢复一致性；实现上采用「先改索引草稿校验 → 再删目录 → 写回索引」或等价事务策略，见 Tech Design）。
 
 ### 5.4 F06 评分与等级
@@ -234,7 +234,7 @@
 
 ### 5.7 F09 L2 评测（本迭代）
 
-1. 数据旁路文件：`doc/.agent/skills/<name>/.eval.json`（gitignore）。
+1. 数据旁路文件：`agents/skills/<name>/.eval.json`（gitignore）。
 2. 字段：`tp[]` / `tn[]`，每项 `{ query, actual_hit }`；`actual_hit`：true=会 Invoke，false=不会，null=未勾选。
 3. 正确性：TP 正确 ⟺ `actual_hit==true`；TN 正确 ⟺ `actual_hit==false`。
 4. `ready`：TP≥10 且 TN≥10；`publish_ready`：ready 且两边各至少勾选 10 条且综合命中率 ≥ 0.8。
@@ -261,12 +261,12 @@
 | 编号 | 步骤 | 预期 |
 |------|------|------|
 | AC-MVP-01 | 登录后从入口进入 `/skills` | 看到当前全部项目 Skill 列表，字段含 name、描述摘要、等级 |
-| AC-MVP-02 | 添加合法新 Skill（未重名） | `doc/.agent/skills/<name>/SKILL.md` 出现；索引表多一行；列表可见 |
+| AC-MVP-02 | 添加合法新 Skill（未重名） | `agents/skills/<name>/SKILL.md` 出现；索引表多一行；列表可见 |
 | AC-MVP-03 | 添加非法 name（如 `My_Skill`） | 保存失败，中文提示命名规则，磁盘无新目录 |
 | AC-MVP-04 | 删除某测试 Skill 并确认 | 目录消失；索引无该行；列表刷新后不存在 |
 | AC-MVP-05 | 对 `local-deployer` 点评分 | 返回 L0/L1 分项与综合等级；与命令行跑脚本结论一致（允许展示格式不同） |
 | AC-MVP-06 | 对故意缺 When 的测试 Skill 评分 | 出现对应 FAIL；优化建议区有「补 Invoke when」类卡片 |
-| AC-MVP-07 | 检查写操作目标 | 仅 `doc/.agent/skills/` 有变更；`.trae/skills` 仍为软链且无额外实体文件 |
+| AC-MVP-07 | 检查写操作目标 | 仅 `agents/skills/` 有变更；`.trae/skills` 仍为软链且无额外实体文件 |
 | AC-MVP-08 | 未登录访问写接口 | 401；未登录访问面板写按钮不可用或跳转登录 |
 | AC-OPT-01 | 对缺 When 的 Skill 评分后点「应用建议」L0-7 | description 出现 Invoke when；重评后该 FAIL 消失或降级 |
 | AC-EVAL-01 | 打开评测 → 生成 10+10 → 勾选并保存 | `.eval.json` 落盘；列表可见 L2 综合率；勾满且 ≥80% 显示可发布 |
@@ -306,7 +306,7 @@
 
 - 已有规范：`doc/knowledge/base/skill-build-and-validate.md`
 - 已有脚本：`scripts/validate_skill.sh`
-- 已有工厂流程：`doc/.agent/skills/skill-factory/SKILL.md`
+- 已有工厂流程：`agents/skills/skill-factory/SKILL.md`
 - 已有模板：`doc/template/skill-template.md`
 
 ---
@@ -316,7 +316,7 @@
 - 灰度：仅登录用户可见入口；可先用 feature flag 或仅本地开启。
 - 埋点（可选）：打开面板、添加成功、删除成功、评分次数。
 - FAQ：
-  - Q：会改我电脑上的 Cursor 全局 Skill 吗？A：不会，只管本仓库 `doc/.agent/skills/`。
+  - Q：会改我电脑上的 Cursor 全局 Skill 吗？A：不会，只管本仓库 `agents/skills/`。
   - Q：评分等于线上 Agent 真会触发吗？A：MVP 只覆盖 L0/L1；L2 命中率在 P1。
 
 ---
@@ -335,7 +335,7 @@
 | 本索引 | [rd-RD001-skill-management-panel-index.md](./rd-RD001-skill-management-panel-index.md) |
 | Skill 规范 | [skill-build-and-validate.md](../../knowledge/base/skill-build-and-validate.md) |
 | 校验脚本 | [validate_skill.sh](../../../scripts/validate_skill.sh) |
-| Skill 索引 | [agent-skills-index.md](../../.agent/skills/agent-skills-index.md) |
+| Skill 索引 | [agent-skills-index.md](../../../../agents/skills/agent-skills-index.md) |
 | Skill 模板 | [skill-template.md](../../template/skill-template.md) |
 
 | 日期 | 版本 | 修改人 | 变更说明 |

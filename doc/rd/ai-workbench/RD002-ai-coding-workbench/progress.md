@@ -90,7 +90,7 @@
 | D1～D3 | `doc/rd/ai-workbench/RD002-ai-coding-workbench/` |
 | C0～C2g / C1 / C3～C5 | `scripts/delivery_workflow/`；`self-test` 通过；已删 `delivery_workflow.sh` |
 | C6 | `cr.json` status=approved |
-| S1 | `doc/.agent/skills/delivery-workflow/SKILL.md` |
+| S1 | `agents/skills/delivery-workflow/SKILL.md` |
 | B1～B5 | `back_end/projects/ai-workbench/`；`go test ./back_end/projects/ai-workbench/...` |
 | W1～W4 | `AICodingWorkflow.tsx` + css |
 | P1～P4 | `AICodingProjects/` + `App.tsx` 路由 |

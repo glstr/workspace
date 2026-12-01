@@ -83,7 +83,7 @@
 | A1–A2 | `Profile.tsx`、`App.tsx` |
 | B1 / C2 / D3 / E2 / H1 | `pages/TechInfo/` |
 | C1 / D1 / D2 / E1 / F1 / G1 | `projects/techinfo` + `infra/rpc/techinfo` + router/server |
-| F2 | `doc/.agent/skills/tech-info-summarize/` |
+| F2 | `agents/skills/tech-info-summarize/` |
 
 ## 建议的下一步
 

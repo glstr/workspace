@@ -11,10 +11,14 @@
             "id": "97aae86a24749ec2",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "knowledge/domain/drama_walker/overview.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "新标签页"
+              "title": "overview"
             }
           }
         ]
@@ -181,15 +185,17 @@
       "bases:新建数据库": false
     }
   },
-  "active": "97aae86a24749ec2",
+  "active": "9d3940e16a0f3491",
   "lastOpenFiles": [
-    "rd/wechat-minigame/RD001-daming-xianling/requirement.md",
-    "rd/wechat-minigame/RD001-daming-xianling/rd-RD001-daming-xianling-index.md",
-    "knowledge/domain/drama_walker/knowledge-domain-drama_walker-index.md",
     "rd/wechat-minigame/RD001-daming-xianling/test-cases.md",
-    "rd/wechat-minigame/RD001-daming-xianling/progress.md",
+    "rd/wechat-minigame/RD001-daming-xianling/requirement.md",
     "rd/wechat-minigame/RD001-daming-xianling/tech-design.md",
+    "rd/wechat-minigame/RD001-daming-xianling/rd-RD001-daming-xianling-index.md",
+    "rd/wechat-minigame/RD001-daming-xianling/progress.md",
     "rd/wechat-minigame/RD001-daming-xianling",
+    "rd/wechat-minigame/wechat-minigame-index.md",
+    "rd/wechat-minigame",
+    "knowledge/domain/drama_walker/knowledge-domain-drama_walker-index.md",
     "knowledge/domain/drama_walker/overview.md",
     "rd/wechat-minigame/RD001-casual-game/requirement.md",
     "knowledge/domain/drama_operations/knowledge-domain-drama_operations-index.md",
@@ -213,11 +219,8 @@
     "knowledge/main/code-packaging-spec.md",
     "knowledge/domain/common/knowledge-domain-common-index.md",
     "knowledge/domain/common/overview.md",
-    "knowledge/domain/wechat-minigame/knowledge-domain-wechat-minigame-index.md",
-    "knowledge/domain/wechat-minigame/overview.md",
     "knowledge/domain/common",
     "knowledge/domain/wechat-minigame",
-    "knowledge/domain/frontier-intel",
-    "knowledge/domain/data-display"
+    "knowledge/domain/frontier-intel"
   ]
 }
