@@ -358,9 +358,9 @@
 - 技术设计：[tech-design.md](./tech-design.md)
 - 进度：[progress.md](./progress.md)
 - 本目录索引：[rd-RD005-code-layer-deps-index.md](./rd-RD005-code-layer-deps-index.md)
-- 架构与分层：[architecture-modules.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/architecture-modules.md)
-- 目录规范：[directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/directory-structure-spec.md)
-- Go 分包约定：`doc/knowledge/main/code-packaging-spec.md`，层序遵守 `doc/knowledge/main/project-overview.md`。读取步骤在 `agents/skills/project-layout/SKILL.md`。
+- 架构与分层：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-architecture.md)
+- 目录规范：[spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
+- Go 分包约定：`doc/knowledge/main/spec-code-packaging.md`，层序遵守 `doc/knowledge/main/overview-futty.md`。读取步骤在 `agents/skills/project-layout/SKILL.md`。
 - 入口参考页：`front_end/snow_world/src/pages/Profile.tsx`（个人页已有 Skill 管理等入口）
 
 ### 12.2 外部链接 / 参考

@@ -14,7 +14,7 @@
 
 ## 一、需求落地标准四件套（✅ 推荐流程：PRD → Tech → 测试 Case 骨架 → 开发 → 勾进度 / 勾测试）
 
-本项目所有新需求默认产出 **四份业务文档 + 一份索引**，放在同一 `doc/rd/<分类>/RD<XXX>-<名称>/` 目录下（见 `directory-structure-spec.md` §7.1）：
+本项目所有新需求默认产出 **四份业务文档 + 一份索引**，放在同一 `doc/rd/<分类>/RD<XXX>-<名称>/` 目录下（见 `spec-directory-structure.md` §7.1）：
 
 | 文档 | 模板 / 样板 | 谁写 | 必须写清 | 产出时间 |
 |-----|------------|-----|----------|---------|
@@ -45,7 +45,7 @@
 
 ## 二、领域 / 索引 / 调研类文档模板
 
-- [overview 模板](./overview-template.md) - 领域 overview 文档模板（`knowledge/domain/<领域>/overview.md`）
+- [overview 模板](./overview-template.md) - 领域总体设计模板（`knowledge/domain/<项目>/<主题>/overview-<项目名>.md`）
 - [index 模板](./index-template.md) - 索引文档模板（各目录 `<路径>-index.md` 的统一骨架，命名遵循 knowledge-builder 规范）
 - [调研模板 1](./research-template-1.md) / [2](./research-template-2.md) / [3](./research-template-3.md) / [4](./research-template-4.md) - 四种调研报告风格模板
 
@@ -54,5 +54,5 @@
 ## 三、AI Skill 构建模板
 
 - [Skill SKILL.md 模板](./skill-template.md) - 新建 TRAE Agent Skill 时直接复制修改的正文模板（7 章节骨架 + L2 评估集）
-- [Skill 构建与验证速查](./skill-build-quickref.md) - 精简版速查卡（5 黄金数字 / 黄金公式 / 7 骨架 / L0~L2 三级清单 / 7 步流程 / A+~D 评分表），完整版见 `doc/knowledge/base/skill-build-and-validate.md`
+- [Skill 构建与验证速查](./skill-build-quickref.md) - 精简版速查卡（5 黄金数字 / 黄金公式 / 7 骨架 / L0~L2 三级清单 / 7 步流程 / A+~D 评分表），完整版见 `doc/knowledge/base/spec-skill.md`
 

@@ -355,10 +355,10 @@ flowchart TD
 - 对应的 **技术设计文档**：`./tech-design.md`（由 rd-template.md 产出，与本 PRD 同目录，写完后补链接）
 - 对应领域知识库：[doc/knowledge/domain/<领域>/overview.md](../knowledge/domain/<领域>/overview.md)
 - 领域代码索引：`doc/knowledge/domain/<领域>/knowledge-domain-<领域>-index.md`
-- 架构 & 目录规范：[architecture-modules.md](../knowledge/main/architecture-modules.md) + [directory-structure-spec.md](../knowledge/main/directory-structure-spec.md)
-- 接口规范：[http-api.md](../knowledge/base/http-api.md)
-- 数据库规范：[db-schema.md](../knowledge/base/db-schema.md)
-- 存储/配置/协议：[storage-protocol.md](../knowledge/base/storage-protocol.md)
+- 架构 & 目录规范：[spec-architecture.md](../knowledge/main/spec-architecture.md) + [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)
+- 接口规范：[spec-http-api.md](../knowledge/base/spec-http-api.md)
+- 数据库规范：[spec-db-schema.md](../knowledge/base/spec-db-schema.md)
+- 存储/配置/协议：[spec-storage-protocol.md](../knowledge/base/spec-storage-protocol.md)
 - 本 RD 目录下的其他文件：
   - `./rd-RD<XXX>-<名称>-index.md`（目录索引）
   - `./changelog.md`（上线公告 / 版本变更，可选）

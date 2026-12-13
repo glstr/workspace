@@ -42,7 +42,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 ## 2. 前置检查清单（执行任何步骤前先做这 1~3 件，避免 80% 低级错误）
 
 - [ ] 检查 <文件/目录/端口> 是否存在：`ls /path/to/file`
-- [ ] 若需读知识库：读取 `doc/knowledge/domain/<对应领域>/overview.md` + `doc/knowledge/domain/<对应领域>/knowledge-domain-<对应领域>-index.md`
+- [ ] 若需读知识库：读取 `doc/knowledge/domain/<项目>/<主题>/overview-<项目名>.md` + 同目录的 `index-domain-<项目>-<主题>.md`
 - [ ] 检查环境变量或依赖：例如 `which lark-cli` / `command -v node || echo "node 未安装"`
 
 ---
@@ -94,9 +94,9 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 |------|------|------|
 | ⚙️ 执行脚本 | 本 Skill 依赖的核心脚本（如果有）| [your-script.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/your-script.sh) |
 | 📘 知识库总入口 | 本项目 doc 索引 | [doc-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/doc-index.md) |
-| 📘 Skill 构建验证规范 | 写 Skill 之前的依据 & 验证通过标准 | [skill-build-and-validate.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/skill-build-and-validate.md) |
+| 📘 Skill 构建验证规范 | 写 Skill 之前的依据 & 验证通过标准 | [spec-skill.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-skill.md) |
 | 🛠️ 自动化验证脚本 | 创建 Skill 后一键合规检查 | [validate_skill.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/validate_skill.sh) |
-| 📚 关联 domain 知识 | （可选：对应业务领域 overview）| [overview.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/domain/<领域>/overview.md) |
+| 📚 关联 domain 知识 | （可选：对应业务领域总体设计）| [overview-<项目名>.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/<项目>/<主题>/overview-<项目名>.md) |
 | 🧾 关联 RD | （可选：对应需求文档）| [requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/<分类>/RD<xxx>/requirement.md) |
 | 📁 references/ | （可选）深度参考文件链接 | `references/<your>.md` |
 | 📁 templates/ | （可选）可复用模板链接 | `templates/<your>.md` |
@@ -113,7 +113,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 ```
 
 ### 期望 Agent 的输出（格式 & 内容）
-1. 先调用 §2 的前置检查（读取 skill-build-and-validate.md + 查重索引）
+1. 先调用 §2 的前置检查（读取 spec-skill.md + 查重索引）
 2. 走 §3.1 主流程 1-2-3：
    - 确认 4 要素（skill-name / What / When / 语言）
    - 生成 frontmatter + 正文骨架，写入 `agents/skills/material-importer/SKILL.md`

@@ -1,6 +1,6 @@
 # Skill 构建与验证（精简速查版）
 
-> 对应完整版：[doc/knowledge/base/skill-build-and-validate.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/skill-build-and-validate.md)
+> 对应完整版：[doc/knowledge/base/spec-skill.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-skill.md)
 > 配套模板：[doc/template/skill-template.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/template/skill-template.md)
 > 验证脚本：[scripts/validate_skill.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/validate_skill.sh)
 
@@ -144,4 +144,4 @@ description: "Reviews code quality and best practices with structured report. In
 1. Skill 目录：`agents/skills/<skill-name>/SKILL.md` ✅ （真实源，必须写仓库根这里；禁止 doc/）
 2. 软链接：`.cursor/skills` / `.trae/skills` → `agents/skills/`（一次性建好；新建 Skill 只写真实源）
 3. Skill 索引：**更新 `agents/skills/agent-skills-index.md`** → 树形 + 详细清单表格各加 1 行（必做，不做 = Skill 找不到）
-4. （可选）对应领域知识库索引：如果 Skill 绑定某个业务领域，补一行到 knowledge-domain-<name>-index.md
+4. （可选）对应领域知识库索引：如果 Skill 绑定某个业务领域，补一行到 `index-domain-<项目>-<主题>.md`

@@ -1,7 +1,7 @@
 # 需求文档 (RD) - RD004 本地图片元信息管理（建表 + 两接口）
 
 > 适用：doc/rd/data-display/RD003-local-picture-metadata/requirement.md  
-> 关联知识库：base/db-schema.md、base/http-api.md、main/architecture-modules.md、domain/data-display/material.md（素材展示）
+> 关联知识库：base/spec-db-schema.md、base/spec-http-api.md、main/spec-architecture.md、domain/data-display/material.md（素材展示）
 
 ---
 
@@ -124,7 +124,7 @@ HTTP GET /snow/get_picture_list?page=1&page_size=20&keyword=2350&ext=jpeg&order_
 ### 5.0 通用说明
 
 - **前缀**：所有接口路径以 `/snow/` 开头（与现有 `/snow/get_material_list` 一致）。
-- **返回格式**：统一 `CommonResponse{error_code, error_msg, request_id}` + 业务字段（见 base/http-api.md）。
+- **返回格式**：统一 `CommonResponse{error_code, error_msg, request_id}` + 业务字段（见 base/spec-http-api.md）。
 - **请求方式**：
   - 拉取列表：`GET`（简单查询参数）
   - 导入目录：`POST`（body JSON）
@@ -324,7 +324,7 @@ Content-Type: application/json
 
 #### 表：`local_picture_metadata`（本地图片元信息表）
 
-**设计原则**（和 §3.3.3 + db-schema.md 现有 `post_record` 风格一致）：
+**设计原则**（和 §3.3.3 + spec-db-schema.md 现有 `post_record` 风格一致）：
 - **字符集**：`CHARSET=utf8mb3`（与 `post_record` 同，避免迁移时冲突）
 - **引擎**：`InnoDB`
 - **主键**：`id BIGINT UNSIGNED AUTO_INCREMENT`（新数据自增）
@@ -491,7 +491,7 @@ global.GCliResource.SqlDB  →  github.com/go-sql-driver/mysql  →  MySQL 127.0
 |------|-------------|------|------|
 | **依赖** | MySQL 必须已经创建 `snow` DB + `snow` 用户，否则 service/data/Init* 阶段直接 `global.GCliResource.Init` 就会 panic | 建表 | 用 local-deployer §6.1 Docker MySQL 脚本先建库；或 §6.2 T0 手工执行 |
 | **依赖** | Go 标准 `image` 包默认只有 jpeg/png/gif 解码器；webp/bmp/tiff 解析失败 → 宽度写 0 + remark 记原因 | F02 errors 非致命 | import 时记录 errors 但继续下一张；如需 webp → 加 `golang.org/x/image/webp`、bmp→`golang.org/x/image/bmp`、tiff→`image/tiff` 匿名 import（在 §7.2 已列出） |
-| **风险** | 自研 SqlBuilder WHERE 缺 `=`（见 db-schema.md §4.2 ⚠️ 已知风险） | `List` 查询的 WHERE 条件可能全失效 → 查全表 | 临时绕过：在 List 的 WHERE 手工拼 `" AND filename LIKE CONCAT('%', ?, '%') "` 或 先修复 `SqlBuilder.MakeQuerySql` 一行（推荐后者：`key + " = ?"`，在 `service/data/` 对应文件中修复） |
+| **风险** | 自研 SqlBuilder WHERE 缺 `=`（见 spec-db-schema.md §4.2 ⚠️ 已知风险） | `List` 查询的 WHERE 条件可能全失效 → 查全表 | 临时绕过：在 List 的 WHERE 手工拼 `" AND filename LIKE CONCAT('%', ?, '%') "` 或 先修复 `SqlBuilder.MakeQuerySql` 一行（推荐后者：`key + " = ?"`，在 `service/data/` 对应文件中修复） |
 | **风险** | 目录中一张大图 MD5 + DecodeConfig 可能耗 CPU | 导入总耗时略长 | 批量：N 行一批（默认 100），`dry_run` 先行预扫；部署在本机 SSD 一般无压力 |
 | **风险** | `scan_path` 越权扫描 `/etc/passwd`，或误删导致扫描系统目录 | 安全 | 在 service 入口第一步校验：Clean 后若不是项目根子串或含 `..` → ErrParamInvalid（400） |
 | **风险** | 导入中途 MySQL 挂 → 写入一半，下一次会不会重复？ | 一致性 | 依靠 `uk_file_path` 唯一键 + `ON DUPLICATE KEY UPDATE`：重跑即自动把未更新的行补上，**幂等**（§3.3.1 / §4 幂等已明确） |
@@ -544,14 +544,14 @@ global.GCliResource.SqlDB  →  github.com/go-sql-driver/mysql  →  MySQL 127.0
 
 | 文件 | 需同步的章节 |
 |------|-------------|
-| [doc/knowledge/base/db-schema.md](../../knowledge/base/db-schema.md) | §3 表结构清单，新增 §3.2 local_picture_metadata |
-| [doc/knowledge/base/http-api.md](../../knowledge/base/http-api.md) | §2.3 媒体/素材服务或新增 §2.7 本地图片服务，新增 2 条接口 |
-| [doc/knowledge/main/architecture-modules.md](../../knowledge/main/architecture-modules.md) | §3.2 领域划分表新增「本地图片素材」一行；§6 后端接口路由表补两条路由 |
+| [doc/knowledge/base/spec-db-schema.md](../../knowledge/base/spec-db-schema.md) | §3 表结构清单，新增 §3.2 local_picture_metadata |
+| [doc/knowledge/base/spec-http-api.md](../../knowledge/base/spec-http-api.md) | §2.3 媒体/素材服务或新增 §2.7 本地图片服务，新增 2 条接口 |
+| [doc/knowledge/main/spec-architecture.md](../../knowledge/main/spec-architecture.md) | §2 模块划分表新增「本地图片素材」一行。目录落点写 [spec-directory-structure.md](../../knowledge/main/spec-directory-structure.md)，不写进架构规范 |
 | [doc/knowledge/domain/data-display/overview.md](../../knowledge/domain/data-display/overview.md) | 若前端照片墙页接入此接口 → §2.1 上游输入 + §4 核心流程补充 |
 
 ### 10.2 关联文档链接
 
 - [RD 索引 rd-index.md](../../rd-index.md)
 - [RD001 素材展示参考（接口风格参照）](../../data-display/RD001-material-display/requirement.md)
-- [base/db-schema.md 已有 post_record DDL 参考](../../knowledge/base/db-schema.md)
+- [base/spec-db-schema.md 已有 post_record DDL 参考](../../knowledge/base/spec-db-schema.md)
 - [local-deployer skill（MySQL Docker 启动命令）](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/local-deployer/SKILL.md)

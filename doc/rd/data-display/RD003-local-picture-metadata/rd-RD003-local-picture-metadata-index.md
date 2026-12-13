@@ -94,9 +94,9 @@ import (
 
 按 knowledge-aware 流程，**开发完成后**才更新：
 
-1. [doc/knowledge/base/db-schema.md](../../knowledge/base/db-schema.md) → §3.2 新增 `local_picture_metadata` 表结构
-2. [doc/knowledge/base/http-api.md](../../knowledge/base/http-api.md) → 新增 §2.7 本地图片服务，写 2 条接口
-3. [doc/knowledge/main/architecture-modules.md](../../knowledge/main/architecture-modules.md) → 接口路由表补 2 行
+1. [doc/knowledge/base/spec-db-schema.md](../../knowledge/base/spec-db-schema.md) → §3.2 新增 `local_picture_metadata` 表结构
+2. [doc/knowledge/base/spec-http-api.md](../../knowledge/base/spec-http-api.md) → 新增 §2.7 本地图片服务，写 2 条接口
+3. [doc/knowledge/main/spec-architecture.md](../../knowledge/main/spec-architecture.md) → 接口路由表补 2 行
 4. [doc/knowledge/domain/data-display/overview.md](../../knowledge/domain/data-display/overview.md)（或新建 domain/picture 子领域）→ 若前端照片墙页接入此接口，需要补流程与数据模型
 
 ## 7. 注意事项 / 已知风险速记
@@ -106,7 +106,7 @@ import (
 | 1 | `data/picture/` 是**实际目录名**（不是 data/pic）；技术文档中所有 scan_path 默认值都已规范为 `data/picture`，代码实现时**请不要再写成 pic**（见 requirement.md §3.3.3 路径约定）。 |
 | 2 | `file_path` 存**相对项目根路径**（`data/picture/IMG_2350.jpeg`）；绝对路径只在 `file_path_abs` 存，便于迁移 |
 | 3 | MySQL utf8mb3 下 file_path 前缀索引是 768 字节（utf8mb3 = 1 字符 3 字节 → 768/3=256 字符）；不会影响唯一性校验但影响范围查询，建议升级 ROW_FORMAT=DYNAMIC 再用全列索引 |
-| 4 | 自研 SqlBuilder 的 WHERE 子句缺 `=`（db-schema.md §4.2 红色⚠️ 警告）— 开发 GetLocalPictureList 的条件查询前，先把 `service/data/` 的 `MakeQuerySql` 一行改成 `key + " = ?"`，否则查不到数据。 |
+| 4 | 自研 SqlBuilder 的 WHERE 子句缺 `=`（spec-db-schema.md §4.2 红色⚠️ 警告）— 开发 GetLocalPictureList 的条件查询前，先把 `service/data/` 的 `MakeQuerySql` 一行改成 `key + " = ?"`，否则查不到数据。 |
 | 5 | `scan_path` 越权检测必须做：`"../"` 检测 + Clean 后路径必须是项目根子目录；错误码固定 400（ErrParamInvalid） |
 | 6 | `address_info / latitude / longitude` 是预留字段，本 RD 不写入具体值（仅保证数据库结构存在）；GPS 解析在 RD005 或后续迭代结合 EXIF + ip2region 做。 |
 | 7 | 图片类型 `image.DecodeConfig` 解码失败不是致命错误：`errors[]` 追加一行（code=3），**继续下一张图**，最后返回总体成功。 |

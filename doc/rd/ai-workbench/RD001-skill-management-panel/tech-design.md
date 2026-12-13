@@ -25,7 +25,7 @@
 
 ⚠️ 技术负责人仍是「待定」。
 
-响应格式以本仓库为准：`error_code`、`error_msg`、`request_id`，业务字段与它们平级。见 `doc/knowledge/base/http-api.md`。
+响应格式以本仓库为准：`error_code`、`error_msg`、`request_id`，业务字段与它们平级。见 `doc/knowledge/base/spec-http-api.md`。
 
 ---
 
@@ -220,7 +220,7 @@ service/skill.go
           "title": "建议补常见失败映射表",
           "suggestion": "在正文增加「现象 / 原因 / 处理」三列表，至少 3 行",
           "example": "| 端口占用 | 旧进程 | lsof -i :8882 → kill |",
-          "doc_anchor": "skill-build-and-validate.md §5.0 L1"
+          "doc_anchor": "spec-skill.md §5.0 L1"
         }
       ],
       "raw_exit_code": 0
@@ -381,7 +381,7 @@ MVP **不**引入这两张表。
 
 ### 7.5 优化建议引擎
 
-`map[string]HintTemplate`，key=`check_id` 或 `status+message` 归一化后的规则。未知 FAIL → 通用建议：「对照 skill-build-and-validate.md §5.0 逐项修复」。
+`map[string]HintTemplate`，key=`check_id` 或 `status+message` 归一化后的规则。未知 FAIL → 通用建议：「对照 spec-skill.md §5.0 逐项修复」。
 
 ### 7.6 技术风险
 
@@ -448,10 +448,10 @@ P1（F08～F10）另估 3 人日，不计入本表。
 | 类型 | 链接 |
 |------|------|
 | PRD | [requirement.md](./requirement.md) |
-| 规范 | [skill-build-and-validate.md](../../knowledge/base/skill-build-and-validate.md) |
+| 规范 | [spec-skill.md](../../knowledge/base/spec-skill.md) |
 | 脚本 | [validate_skill.sh](../../../scripts/validate_skill.sh) |
 | 工厂 Skill | [skill-factory/SKILL.md](../../../../agents/skills/skill-factory/SKILL.md) |
-| HTTP 约定 | [http-api.md](../../knowledge/base/http-api.md) |
+| HTTP 约定 | [spec-http-api.md](../../knowledge/base/spec-http-api.md) |
 
 | 日期 | 版本 | 修改人 | 变更说明 |
 |------|------|--------|----------|

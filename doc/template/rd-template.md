@@ -46,7 +46,7 @@
 
 > **交付门禁**：本节必须有一张整体架构图（`mermaid` 的 `flowchart` 或 `graph`），以及功能流程时序图（`sequenceDiagram`）。选型有多个方案时，用对照表写优劣并写明最终选择。
 
-### 3.1 系统分层图（严格对齐本项目 directory-structure-spec.md）
+### 3.1 系统分层图（严格对齐本项目 spec-directory-structure.md）
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -342,7 +342,7 @@ UNIQUE KEY `uk_baby_tag` (`baby_id`, `tag_name`)。
 
 > **交付门禁**：整体架构之外必须有详细设计。把前后端落点、关键技术细节与风险前移到这里，写清全部修改点。存在多个方案时，对比优劣并写明最终选择。
 
-> 严格对照 [directory-structure-spec.md](../knowledge/main/directory-structure-spec.md)，禁止乱放。
+> 严格对照 [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)，禁止乱放。
 
 ### 6.1 后端（Go）新增/修改清单
 
@@ -593,10 +593,10 @@ func BabyCreateHandler(c *gin.Context) {
 ### 12.1 本项目内链（必须填）
 
 - 对应 PRD：`./requirement.md`
-- 架构目录规范：[architecture-modules.md](../knowledge/main/architecture-modules.md) + [directory-structure-spec.md](../knowledge/main/directory-structure-spec.md)
-- 接口规范：[http-api.md](../knowledge/base/http-api.md)（统一响应/错误码）
-- 存储协议：[storage-protocol.md](../knowledge/base/storage-protocol.md)（SeaweedFS/MySQL/conf 规范）
-- DB 规范：[db-schema.md](../knowledge/base/db-schema.md)
+- 架构目录规范：[spec-architecture.md](../knowledge/main/spec-architecture.md) + [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)
+- 接口规范：[spec-http-api.md](../knowledge/base/spec-http-api.md)（统一响应/错误码）
+- 存储协议：[spec-storage-protocol.md](../knowledge/base/spec-storage-protocol.md)（SeaweedFS/MySQL/conf 规范）
+- DB 规范：[spec-db-schema.md](../knowledge/base/spec-db-schema.md)
 - SeaweedFS 客户端（硬约束必读）：`dal/db/seaweedfs/rpc.go` + `client.go`（MIME sniff / cleanPath / 4 并发模式）
 - 已有 Handler 模板参考：`httpserver/controller/handler/chat.go` / `material.go`
 

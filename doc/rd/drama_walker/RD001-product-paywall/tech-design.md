@@ -25,7 +25,7 @@
 
 ⚠️ 技术负责人仍是「待定」。
 
-响应格式以本仓库为准，不用模板里的 `code` / `msg`。现有 `CommonResponse` 是 `error_code`、`error_msg`、`request_id`，业务字段与它们平级。见 `doc/knowledge/base/http-api.md`。
+响应格式以本仓库为准，不用模板里的 `code` / `msg`。现有 `CommonResponse` 是 `error_code`、`error_msg`、`request_id`，业务字段与它们平级。见 `doc/knowledge/base/spec-http-api.md`。
 
 ---
 
@@ -487,7 +487,7 @@ go run ./scripts/tools/init_mysql_schema.go
 |----|------|
 | PRD | `doc/rd/drama_walker/RD001-product-paywall/requirement.md` |
 | 索引 | `doc/rd/drama_walker/RD001-product-paywall/rd-RD001-product-paywall-index.md` |
-| 现有响应格式 | `doc/knowledge/base/http-api.md` |
+| 现有响应格式 | `doc/knowledge/base/spec-http-api.md` |
 | 登录中间件 | `httpserver/controller/middleware/common.go` `RequireLogin` |
 | 路由注册 | `httpserver/router.go` |
 | 建表入口 | `scripts/tools/init_mysql_schema.go` |
@@ -497,7 +497,7 @@ go run ./scripts/tools/init_mysql_schema.go
 | Checkout 托管页 | https://docs.stripe.com/payments/checkout |
 | 订阅商品与价格 | https://docs.stripe.com/billing/subscriptions/build-subscriptions |
 
-代码落地并得到确认后，再按 knowledge-aware 补 `http-api.md`、`db-schema.md`。本次只写 RD 文档。
+代码落地并得到确认后，再按 knowledge-aware 补 `spec-http-api.md`、`spec-db-schema.md`。本次只写 RD 文档。
 
 ---
 

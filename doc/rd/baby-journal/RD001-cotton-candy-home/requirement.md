@@ -130,7 +130,7 @@ Navbar Tab「🍡 棉花糖」
 
 - 对应领域文档：[doc/knowledge/domain/baby-journal/cotton-candy.md](../../knowledge/domain/baby-journal/cotton-candy.md)
 - 关联代码索引：[doc/knowledge/domain/baby-journal/knowledge-domain-baby-journal-index.md](../../knowledge/domain/baby-journal/knowledge-domain-baby-journal-index.md)
-- 架构文档 §6 前端路由表：[doc/knowledge/main/architecture-modules.md](../../knowledge/main/architecture-modules.md)
+- 架构文档 §6 前端路由表：[doc/knowledge/main/spec-architecture.md](../../knowledge/main/spec-architecture.md)
 
 
 ## 验收（历史补齐）

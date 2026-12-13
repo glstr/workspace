@@ -28,12 +28,12 @@ RD005 宝宝成长手账（Baby Growth Journal）需求索引。所有文档严�
 > 以下为 **未来代码开发阶段开始时（等本 PRD+TD 评审通过）** 需同步更新的知识库清单；本轮仅文档梳理，暂不改动 knowledge/（等用户显式确认后再执行 knowledge-aware 流程）。
 
 - 领域知识：建议后续新建 `doc/knowledge/domain/baby-growth/`：`overview.md`（业务背景+范围）+ `knowledge-domain-baby-growth-index.md`（唯一路径索引，含关联代码）
-- HTTP 接口：`doc/knowledge/base/http-api.md` 后续需追加 API-01~19 共 19 个 `/snow/` 接口（baby/record/milestone/growth/family/backup 6组）
-- 数据库表：`doc/knowledge/base/db-schema.md` 后续需追加 §5.1 共 9 张 MySQL 核心表完整 DDL + §5.2 索引设计总结
-- 存储协议：`doc/knowledge/base/storage-protocol.md` 后续追加 SeaweedFS 四条硬规则（扩展名白/MIME sniff/cleanPath/sha256去重）+ WHO JSON 6份静态资源规范
-- 架构总览：`doc/knowledge/main/architecture-modules.md` 后续前端页面新增 6 个（BabyHome/Timeline/Milestone/Growth/Family/Backup）及对应 6 条 Route；后端新增 baby/record/milestone/growth/family/backup 6 个 service + 6 个 handler + RequireBabyRole 中间件
-- 项目总览：`doc/knowledge/main/project-overview.md` 后续产品列表追加「RD005 宝宝成长手账」一行描述
-- 目录规范：`doc/knowledge/main/directory-structure-spec.md` 已覆盖本次新增落点，无需调整
+- HTTP 接口：`doc/knowledge/base/spec-http-api.md` 后续需追加 API-01~19 共 19 个 `/snow/` 接口（baby/record/milestone/growth/family/backup 6组）
+- 数据库表：`doc/knowledge/base/spec-db-schema.md` 后续需追加 §5.1 共 9 张 MySQL 核心表完整 DDL + §5.2 索引设计总结
+- 存储协议：`doc/knowledge/base/spec-storage-protocol.md` 后续追加 SeaweedFS 四条硬规则（扩展名白/MIME sniff/cleanPath/sha256去重）+ WHO JSON 6份静态资源规范
+- 架构总览：`doc/knowledge/main/spec-architecture.md` 后续前端页面新增 6 个（BabyHome/Timeline/Milestone/Growth/Family/Backup）及对应 6 条 Route；后端新增 baby/record/milestone/growth/family/backup 6 个 service + 6 个 handler + RequireBabyRole 中间件
+- 项目总览：`doc/knowledge/main/overview-futty.md` 后续产品列表追加「RD005 宝宝成长手账」一行描述
+- 目录规范：`doc/knowledge/main/spec-directory-structure.md` 已覆盖本次新增落点，无需调整
 
 ### 四件套补齐链接
 

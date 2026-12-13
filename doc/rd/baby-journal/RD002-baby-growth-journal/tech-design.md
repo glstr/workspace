@@ -59,7 +59,7 @@
 
 ## 3. 整体架构
 
-### 3.1 系统分层图（严格对齐本项目 directory-structure-spec.md）
+### 3.1 系统分层图（严格对齐本项目 spec-directory-structure.md）
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -652,7 +652,7 @@ UNIQUE KEY `uk_baby_milestone` (`baby_id`, `milestone_id`) — 同一宝宝同�
 
 ## 6. 前后端模块落点（精确到文件）
 
-> 严格对照 [directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/directory-structure-spec.md)，禁止乱放。
+> 严格对照 [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)，禁止乱放。
 
 ### 6.1 后端（Go）新增/修改清单
 
@@ -930,10 +930,10 @@ func BabyCreateHandler(c *gin.Context) {
 
 - 对应 **产品需求文档 PRD**：[requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/requirement.md)
 - 本 RD 索引：[rd-RD002-baby-growth-journal-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/rd-RD002-baby-growth-journal-index.md)
-- 架构 & 目录规范：[architecture-modules.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/architecture-modules.md) + [directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/directory-structure-spec.md)
-- 接口规范（统一响应/错误码）：[http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/http-api.md)
-- 存储协议（SeaweedFS/MySQL/conf 规范）：[storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/storage-protocol.md)
-- DB Schema 规范：[db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/db-schema.md)
+- 架构 & 目录规范：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-architecture.md) + [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
+- 接口规范（统一响应/错误码）：[spec-http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-http-api.md)
+- 存储协议（SeaweedFS/MySQL/conf 规范）：[spec-storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-storage-protocol.md)
+- DB Schema 规范：[spec-db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-db-schema.md)
 - **SeaweedFS 客户端（Hard Rule 必读）**：`dal/db/seaweedfs/rpc.go` + `client.go`（MIME sniff / cleanPath / sha256 去重 / 4 并发模式）
 - 已有 Handler 模板参考：`httpserver/controller/handler/chat.go` / `material.go` / `local_picture.go`
 - 参考本项目既有的 MySQL DDL 风格：RD004 [requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/data-display/RD003-local-picture-metadata/requirement.md)（`local_picture_metadata` 20 列建表 SQL）

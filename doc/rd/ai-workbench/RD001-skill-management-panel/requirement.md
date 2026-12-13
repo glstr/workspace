@@ -37,7 +37,7 @@
 |---|-----------|------|-----------|
 | 1 | Skill 分散在文件系统，难一眼看全 | Skill 源在 `agents/skills/`，靠读 `agent-skills-index.md` 或列目录 | 新成员不知道有哪些能力；重复建同名 Skill |
 | 2 | 新增/删除靠命令行与手工改索引 | 走 `skill-factory` 对话流程或手工 mkdir + 改索引 | 漏更新索引、目录与 soft link 不一致、删了残留 |
-| 3 | 质量靠记规范 + 跑脚本，反馈不直观 | 规范在 `skill-build-and-validate.md`，脚本是 `./scripts/validate_skill.sh` | 低质量 Skill 进库；description 写坏导致永远不触发 |
+| 3 | 质量靠记规范 + 跑脚本，反馈不直观 | 规范在 `spec-skill.md`，脚本是 `./scripts/validate_skill.sh` | 低质量 Skill 进库；description 写坏导致永远不触发 |
 | 4 | 优化建议散落在规范文档里，对号入座成本高 | 失败项要对照规范 §5 再改正文 | 改完仍 FAIL，反复对话轮次多 |
 
 ### 2.2 业务目标
@@ -67,7 +67,7 @@
 本版约定（评审时可改，改了要同步技术文档）：
 
 1. Skill 唯一真相源是文件系统 `agents/skills/<name>/SKILL.md`，不以 MySQL 为主存储。
-2. 评分算法与等级口径对齐 `doc/knowledge/base/skill-build-and-validate.md` §5，不另起一套规则。
+2. 评分算法与等级口径对齐 `doc/knowledge/base/spec-skill.md` §5，不另起一套规则。
 3. 新增 Skill 的命名必须 kebab-case，且与现有清单及全局 builtin 不重名。
 4. 删除为物理删除目录（不可恢复），必须二次确认并展示将删除的路径。
 
@@ -190,7 +190,7 @@
 
 ### 5.4 F06 评分与等级
 
-对齐 `skill-build-and-validate.md`：
+对齐 `spec-skill.md`：
 
 | 综合等级 | 规则（MVP） |
 |---------|------------|
@@ -304,7 +304,7 @@
 
 依赖：
 
-- 已有规范：`doc/knowledge/base/skill-build-and-validate.md`
+- 已有规范：`doc/knowledge/base/spec-skill.md`
 - 已有脚本：`scripts/validate_skill.sh`
 - 已有工厂流程：`agents/skills/skill-factory/SKILL.md`
 - 已有模板：`doc/template/skill-template.md`
@@ -333,7 +333,7 @@
 |------|------|
 | Tech Design | [tech-design.md](./tech-design.md) |
 | 本索引 | [rd-RD001-skill-management-panel-index.md](./rd-RD001-skill-management-panel-index.md) |
-| Skill 规范 | [skill-build-and-validate.md](../../knowledge/base/skill-build-and-validate.md) |
+| Skill 规范 | [spec-skill.md](../../knowledge/base/spec-skill.md) |
 | 校验脚本 | [validate_skill.sh](../../../scripts/validate_skill.sh) |
 | Skill 索引 | [agent-skills-index.md](../../../../agents/skills/agent-skills-index.md) |
 | Skill 模板 | [skill-template.md](../../template/skill-template.md) |

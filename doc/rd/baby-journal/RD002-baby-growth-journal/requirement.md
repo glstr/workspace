@@ -619,10 +619,10 @@ Top 10 必须提前写好：
 - 对应的 **技术设计文档**：[tech-design.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/tech-design.md)
 - 领域知识库（未来创建后补）：`doc/knowledge/domain/baby-growth/overview.md`
 - 领域代码索引（未来创建后补）：`doc/knowledge/domain/baby-growth/knowledge-domain-baby-growth-index.md`
-- 架构 & 目录规范：[architecture-modules.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/architecture-modules.md) + `directory-structure-spec.md`
-- 接口规范：[http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/http-api.md)
-- 数据库规范：[db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/db-schema.md)
-- 存储/配置/协议：[storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/storage-protocol.md)
+- 架构 & 目录规范：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-architecture.md) + `spec-directory-structure.md`
+- 接口规范：[spec-http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-http-api.md)
+- 数据库规范：[spec-db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-db-schema.md)
+- 存储/配置/协议：[spec-storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-storage-protocol.md)
 - 本 RD 目录下的其他文件：
   - [rd-RD002-baby-growth-journal-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/rd-RD002-baby-growth-journal-index.md)（目录索引）
   - `changelog.md`（上线公告/版本变更，等上线时创建，可选）

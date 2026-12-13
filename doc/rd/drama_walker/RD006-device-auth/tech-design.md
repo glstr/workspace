@@ -69,16 +69,19 @@ sequenceDiagram
 
 ## 4. 详细设计
 
-修改点：
+功能点 F01、F02、F03、F04 在同一条依赖链上，合成一组。没有与这条链无关的功能点，所以不另拆组。组与组之间独立；本需求只有这一组。
 
-| 路径 | 动作 |
-|------|------|
-| `back_end/projects/drama_walker/handler/user/auth.go` | 新增设备注册字段、游客登录、三方绑定、刷新；写 Set-Cookie |
-| `back_end/projects/drama_walker/service/user/auth.go` | 设备 ID 生成、游客 userID、绑定升级、token 签发 |
-| `back_end/projects/drama_walker/repo/user/auth.go` | 读写设备、用户、三方绑定、会话 |
-| `back_end/application/drama_walker/router.go` | 注册 oauth/google、oauth/meta、auth/refresh |
-| `sql/drama_walker_device_auth.sql` | 建表与索引 |
-| `front_end/drama_walker` 登录入口 | 浏览器依次调用注册、游客登录，并把 token 放进 cookie |
+### 4.1 组 1：设备登录
+
+依赖关系：F02 依赖 F01；F03 与 F04 都依赖 F02，彼此不依赖。实现顺序：F01 → F02 →（F03 与 F04 可并行）。落点仍按这个顺序写：表和 repo 服务 F01，service / handler 覆盖整组，F03 与 F04 的路由在 F02 之后注册，登录页放在最后。
+
+| 顺序 | 功能点 | 改动点 | 影响面 | 现有流程 | 现有功能 |
+|------|--------|--------|--------|----------|----------|
+| 1 | F01 设备注册 | `sql/drama_walker_device_auth.sql` 建四张表；`repo/user/auth.go` 读写设备 | 新增 MySQL 表和设备存储入口 | 无。不改内容浏览、支付、推荐 | 影响现有内存游客与三方演示：设备注册不再读内存表 |
+| 2 | F02 游客登录 | `service/user/auth.go`、`handler/user/auth.go` 的游客登录 | 同一设备复用 userID，未注册设备不能登录 | 影响现有游客登录流程 | 影响现有游客登录 |
+| 3 | F03 三方绑定 | handler 的 Google / Meta 绑定；`router.go` 注册 oauth/google、oauth/meta | 首次绑定升级账号类型，userID 不变 | 无 | 影响现有游客账号：绑定后 account_type 改变，userID 仍是游客那个 |
+| 3 | F04 登录态 | handler 的刷新；`router.go` 注册 auth/refresh；me 改用新 token | 刷新后旧 access token 失效 | 影响现有登录态访问流程 | 影响现有 me |
+| 4 | F01–F04 的页面 | `front_end/drama_walker/src/pages/Account.tsx` | 先注册再游客登录，再绑定，token 写入 cookie | 影响现有打开登录页的流程 | 影响现有登录页。内容播放、支付入口不改 |
 
 关键技术细节与风险：
 
