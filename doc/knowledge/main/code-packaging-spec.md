@@ -1,8 +1,26 @@
 # 项目代码分包规范（约束说明）
 
-> 同步日期：2026-11-29。以仓库 `back_end/` 现状为准。Agent 落盘须同时遵守 Skill [backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/backend-layering/SKILL.md)、[project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)。
+> 同步日期：2026-12-13。本文落实 [项目总体设计](./project-overview.md) §3.1 分层架构与 §3.2 模块划分。层序和目录形态以 project-overview 为准，本文只展开落点，不另起一套分层。Agent 读取步骤在 [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)。
 
-本文约束 **Golang 后端如何分包**：业务按 **application + projects** 组织；公共能力进 **infra**。`projects/` 顶层与 `doc/rd/<分类>/` **同名对齐**。
+本文约束 **Golang 后端如何分包**：业务按 **application + projects** 组织；公共能力进 **infra**。`projects/` 顶层与 `doc/rd/<分类>/` **同名对齐**。Go module：`github.com/glstr/futty_golang/back_end`。
+
+层序固定为 project-overview §3.1：
+
+```
+application/<server>
+        │
+projects/<业务>/handler
+        │
+projects/<业务>/service
+        │
+projects/<业务>/repo
+        │
+infra/{db,cache,rpc,...}
+```
+
+目录形态固定为 project-overview §3.2：`projects/<业务>/{handler,service,repo}`。领域包放在这三层里面，不把领域目录放到 handler/service/repo 的外面。
+
+`doc/knowledge/domain/` 下的专页只补充该 project 的领域名、命名和对象。专页不得改写上面的层序和目录形态。没写明的条款继承本文，本文没写明的继承 project-overview。新文件按这一形态落。规范没点名的旧路径只保留存量，不作为新文件的样板；搬迁存量须人明确要求。
 
 ## 1. 总原则
 
@@ -113,6 +131,8 @@ application/*/router → projects/*/handler → projects/*/service → projects/
 | `common`          | 跨分类共享     | media, video, chat, cmd, debug, router, …；svcerr 等                     |
 
 跨分类复用 → 放 `common`；单分类内能力 → 放对应分类 project，不要再建旧式顶层包（baby/pay/aicoding 等已废弃）。
+
+`drama_walker` 同样使用 `projects/drama_walker/{handler,service,repo}/<领域>/`。四个领域的名字、职责和对象见 [drama_walker 代码分包规范](../domain/drama/drama_walker/back_end/code-packaging-spec.md)。该专页不改写本节的三层目录。
 
 ## 4. infra（基础设施）
 

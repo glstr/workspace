@@ -61,7 +61,7 @@ flowchart LR
 | `front_end/.../AICodingWorkflow` + `AICodingProjects` | 交互台 + 项目管理 |
 | `rd-workflow` / `delivery-workflow` | Agent 写文档与跑门禁 |
 
-分层：handler 转协议 → service 编排 → 读仓 / 调 CLI。遵守 `backend-layering`。
+分层：handler 转协议 → service 编排 → 读仓 / 调 CLI。遵守知识库 `code-packaging-spec`。
 
 ---
 

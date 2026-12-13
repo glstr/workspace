@@ -30,9 +30,9 @@
 | 发飞书消息 / 建文档 / 日历 / 审批 | feishu-cli（封装 lark-cli）|
 | 建表 / 导入 schema / 同步 MySQL DDL | mysql-schema-applier（双轨建表 + 校验）|
 | Stripe CLI 安装登录 / sandbox / Webhook listen·trigger / 资源 API | **stripe-cli**（默认 test/sandbox，禁止未授权 live 写）|
-| 新建/移动/输出文件时选择落盘目录 | **project-layout**（front_end / ios_app / back_end / scripts / sql / doc / data；Skill/command → `agents/`）|
-| 在 back_end 分包写 Go 代码 / 加 HTTP 接口 / 仓储 | **backend-layering**（actions / application/httpserver / service / repo；db·cache·rpc）|
+| 新建/移动/输出文件，或在 back_end 写 Go / 加 HTTP 接口 | **project-layout**（先读 main 目录规范；写 Go 再读分包规范，层序遵守 project-overview。Skill 不复述这两份正文）|
 | 检索 AI Coding 主流方式、知识库、流程、harness、成熟应用模式及优缺点 | **ai-coding-landscape**（应用模式写怎么用、优点、缺点；先读基线再检索；不改仓库）|
 | 调研海外支付平台的能力、价格、接入、促销、扣费失败、汇率 | **overseas-payment-research**（苹果、Google Play、Stripe、PayPal；官方文档成文）|
 | 从需求做到部署就绪 / 检查 RD 下一阶段 | **delivery-workflow**（Delivery CLI 为门禁真源；先 next；RD 正式、Scratch 施工；人批 CR）|
+| 代码评审 / CR / review 分支、PR、diff / 合并前看改动 | **project-code-review**（规范、需求、安全三轴报告；禁止写 cr.json；人批才算门禁通过）|
 | 整理/重写调研或技术方案（流程图、架构图、数据流、状态机、ER、对照表、附录参考） | **visual-research-doc**（飞书用 whiteboard Mermaid；文末附录原始参考）|

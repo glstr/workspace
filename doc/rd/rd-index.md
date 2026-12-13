@@ -67,6 +67,11 @@
   - [tech-design.md 技术设计](./drama_walker/RD005-user-portrait/tech-design.md)
   - [progress.md 进度](./drama_walker/RD005-user-portrait/progress.md)
   - [test-cases.md 测试 Case](./drama_walker/RD005-user-portrait/test-cases.md)
+- [RD006 设备注册与登录](./drama_walker/RD006-device-auth/) - 用户领域：设备注册、游客登录、Google/Meta 绑定、token 刷新
+  - [rd-RD006-device-auth-index.md](./drama_walker/RD006-device-auth/rd-RD006-device-auth-index.md)
+  - [requirement.md 需求文档](./drama_walker/RD006-device-auth/requirement.md)
+  - [tech-design.md 技术设计](./drama_walker/RD006-device-auth/tech-design.md)
+  - [progress.md 进度](./drama_walker/RD006-device-auth/progress.md)
 
 ### [配置后台（drama_operations）](./drama_operations/drama_operations-index.md)
 

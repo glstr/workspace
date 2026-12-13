@@ -1,8 +1,21 @@
 # knowledge-base 索引
 
-项目基础内容目录索引。存放接口、协议、存储等基础信息。
+**base**：接口规范、数据规范、协议、DB schema、交付门禁。  
+目录规范与代码分包规范在 [main](../main/knowledge-main-index.md)；领域详细设计见 [domain](../domain/knowledge-domain-index.md)。
 
-- [HTTP API 接口文档](./http-api.md) - 所有 /snow/... HTTP 接口说明、通用响应格式、中间件、Handler 标准模板
-- [数据库表结构](./db-schema.md) - MySQL 连接配置、表结构、ORM 映射、SQL Builder、初始化链路
-- [存储协议与外部依赖](./storage-protocol.md) - 外部依赖（ES/Weaviate/MQ/Gemini/ip2region/pprof）、上下文与日志协议、构建部署 CLI、缓存协议
-- [Skill 构建与验证规范](./skill-build-and-validate.md) - Agent Skill 构建与 L0/L1/L2 验证；脚本 `scripts/validate_skill.sh`
+## 设计规范
+
+- [AI 交付](./ai-delivery.md) - Delivery CLI 门禁、RD vs Scratch、七段顺序
+- [Skill 构建与验证规范](./skill-build-and-validate.md) - Skill L0/L1/L2 与校验脚本
+
+## 接口规范
+
+- [HTTP API 接口文档](./http-api.md) - `/snow/...` 等通用约定、响应格式、中间件与 Handler 模板
+
+## 数据规范 / DB schema
+
+- [数据库表结构](./db-schema.md) - MySQL 连接、表结构、ORM、SQL Builder、初始化
+
+## 协议
+
+- [存储协议与外部依赖](./storage-protocol.md) - ES/Weaviate/MQ/Gemini 等依赖、上下文与日志协议、缓存与部署相关约定

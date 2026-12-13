@@ -1,0 +1,12 @@
+# knowledge-domain-snow_world-cotton_candy 索引
+
+棉花糖家园 iOS 工程。
+
+## 文档
+
+- [overview.md](./overview.md) - 工程总体设计
+
+## 关联代码
+
+- `ios_app/cotton_candy/`
+- 后端：`domain/snow_world/baby-journal/`（含 cotton-candy 子主题）

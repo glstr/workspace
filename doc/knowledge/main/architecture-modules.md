@@ -1,6 +1,6 @@
 # 项目模块划分与架构说明
 
-> ⚠️ **同步 2026-11-14**：后端已改为 `application/`（每 Server 一目录）+ `projects/<业务>/`（handler/service/repo）+ `infra/`。强制分包见 [code-packaging-spec.md](./code-packaging-spec.md)。顶级落盘见 [directory-structure-spec.md](./directory-structure-spec.md)；Agent：[project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)、[backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/backend-layering/SKILL.md)。
+> ⚠️ **同步 2026-11-14**：后端已改为 `application/`（每 Server 一目录）+ `projects/<业务>/`（handler/service/repo）+ `infra/`。强制分包见 [code-packaging-spec.md](./code-packaging-spec.md)。顶级落盘见 [directory-structure-spec.md](./directory-structure-spec.md)。Agent 读规范的步骤在 [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)，目录与分包正文以这两份知识库为准。
 
 ## 0. 仓库顶级目录规范（强制）
 
@@ -79,7 +79,7 @@ flowchart TB
 | project（分类） | 核心路径 | 功能说明 |
 |---------|----------|----------|
 | baby-journal | `projects/baby-journal/{handler,service,repo}/…` | 账号/家庭/宝宝/手账/成长/礼物/探索/备份 |
-| drama_walker | `projects/drama_walker/…` | 用户端：user/content/monetize/growth |
+| drama_walker | `projects/drama_walker/{handler,service,repo}/<领域>/` | 用户端：user/content/monetize/growth |
 | drama_operations | `projects/drama_operations/…` | 配置：product/ad/portrait/page |
 | drama_maker | `projects/drama_maker/…` | 短剧台、小说、地图、笑话抓取、内容后台 |
 | drama_seller | `projects/drama_seller/…` | 分销占位 |
@@ -89,7 +89,7 @@ flowchart TB
 | wechat-minigame | `projects/wechat-minigame/` | 微信小游戏后端落点（按需） |
 | common | `projects/common/…` | media/chat/cmd/debug/router 等跨分类共享；`svcerr` |
 
-知识库 `domain/<分类>/` 与上表 projects / `doc/rd/<分类>/` 同名对齐（另有 `domain/common/`）；**代码落点以 projects 为准**。
+知识库按项目落在 `domain/snow_world|drama|minigame/`；后端 `projects/<分类>/` 与 `doc/rd/<分类>/` 仍按业务分类分包，文档挂到对应产品项目下。**代码落点以工程目录为准**。
 
 ## 4. 核心数据流
 
@@ -174,4 +174,4 @@ func XXXHandler(c *gin.Context) {
 1. `infra/sqlkit` WHERE 拼接是否缺 `=` 需复核。
 2. 部分 `infra/rpc`、cache 仍为占位。
 3. ES 初始化是否已挂入 snow_world 启动链需按配置确认。
-4. 知识库 `domain/<分类>/` 内子主题若仍写旧扁平 `service/` 路径，以本文 / code-packaging-spec 为准逐步改。
+4. 知识库 `domain/<项目>/<主题>/` 内若仍写旧扁平 `service/` 路径，以本文 / code-packaging-spec 为准逐步改。

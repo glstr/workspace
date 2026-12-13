@@ -30,7 +30,7 @@ projects/<业务>/repo      抽象业务对象存储
 infra/{db,cache,rpc,...}  基础设施
 ```
 
-分包约束见 [code-packaging-spec.md](./code-packaging-spec.md)。
+分包约束见 [code-packaging-spec.md](./code-packaging-spec.md)。该文落实本节 §3.1 与 §3.2，不另起分层。
 
 ### 3.2 模块划分
 
@@ -49,18 +49,13 @@ infra/{db,cache,rpc,...}  基础设施
 
 ## 4. 领域间划分
 
-知识库 `domain/` 与 `doc/rd/<分类>/`、`back_end/projects/<分类>/` **同名对齐**：
+知识库 `domain/` **按产品项目**三分：
 
-- **domain/baby-journal** - 宝宝手账（含棉花糖等子主题）
-- **domain/drama_walker** - 内容分发用户端（user/content/monetize/growth）
-- **domain/drama_operations** - 配置后台（商品/付费模板、广告、画像、页面模板）
-- **domain/drama_maker** - 内容制作（短剧台、小说、地图、抓取等）
-- **domain/drama_seller** - 分销（占位）
-- **domain/ai-workbench** - AI 工作台（Skill、门禁、第二大脑）。仓库级 Agent 交付规则见 [ai-delivery.md](./ai-delivery.md)
-- **domain/data-display** - 数据获取和展示（含素材、ES 等子主题）
-- **domain/frontier-intel** - 前沿信息获取
-- **domain/wechat-minigame** - 微信小游戏
-- **domain/common** - 跨分类共享（llm/chat、router、video、file、cmd、debug）
+- **domain/snow_world/** - 作品墙门户、手账、AI 工作台、数据展示、前沿情报、common 及关联 iOS
+- **domain/drama/** - 内容分发/变现/制作/分销（walker、operations、maker、seller、gldrama iOS）
+- **domain/minigame/** - 小游戏（`minigame/` + wechat-minigame）
+
+仓库级 Agent 交付规则见 [ai-delivery.md](../base/ai-delivery.md)。
 
 ## 5. 核心流程
 
@@ -83,7 +78,7 @@ infra/{db,cache,rpc,...}  基础设施
 
 ### 5.3 Agent 交付流程
 
-推进 **RD** 时：先跑 Delivery CLI `next`，只做下一 **Delivery Gate**；页面绿灯与自述不算 **All Passed**。细则见 [ai-delivery.md](./ai-delivery.md)。
+推进 **RD** 时：先跑 Delivery CLI `next`，只做下一 **Delivery Gate**；页面绿灯与自述不算 **All Passed**。细则见 [ai-delivery.md](../base/ai-delivery.md)。
 
 ## 6. 服务部署
 

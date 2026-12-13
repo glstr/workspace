@@ -36,7 +36,7 @@
 
 | # | 痛点 / 机会 | 现状是怎样的 | 不做会有什么后果 |
 |---|-----------|-------------|----------------|
-| 1 | Go 分层约定写在 Skill 和架构文档里，代码是否照做要人肉对 import | 约定在 `backend-layering`：actions → application → handler → service → repo；横切包不能反向依赖业务层 | 新包放错层、handler 直接碰到 repo 时，要等评审才发现 |
+| 1 | Go 分层约定写在 Skill 和架构文档里，代码是否照做要人肉对 import | 约定在知识库 `code-packaging-spec`：actions → application → handler → service → repo；横切包不能反向依赖业务层 | 新包放错层、handler 直接碰到 repo 时，要等评审才发现 |
 | 2 | TypeScript 有两个前端工程，页面、共享组件、配置、工具混在 import 里 | `front_end/snow_world` 与 `front_end/drama_walker` 靠目录习惯区分，没有一页能同时看见分层和跨目录依赖 | 页面之间、组件对页面的依赖越积越多，改一个目录要全库搜索 |
 | 3 | 依赖事实散落在源文件里 | 要回答「这个包被谁用、用了谁」只能打开文件或跑一次性命令，结果留不下、也不能按层筛选 | 讨论分层时各看各的片段，对不齐同一张图 |
 
@@ -62,7 +62,7 @@
 
 本版约定（评审时可改，改了要同步 §5 与 §7）：
 
-1. 分层口径以本文 §5 为准。Go 部分对齐现有 `backend-layering` 的依赖方向；TypeScript 部分按现有 `src` 目录写成展示规则，仓库里此前没有单独的 TS 分层文档。
+1. 分层口径以本文 §5 为准。Go 部分对齐知识库 `code-packaging-spec` 的依赖方向；TypeScript 部分按现有 `src` 目录写成展示规则，仓库里此前没有单独的 TS 分层文档。
 2. 只读展示。页面不写回源码，不新增业务数据表的产品要求。
 3. 统计生产代码。Go 文件名以 `_test.go` 结尾的不计入。`import type` 计入 TypeScript 依赖。样式、图片等非代码 import 不计入。
 
@@ -359,8 +359,8 @@
 - 进度：[progress.md](./progress.md)
 - 本目录索引：[rd-RD005-code-layer-deps-index.md](./rd-RD005-code-layer-deps-index.md)
 - 架构与分层：[architecture-modules.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/architecture-modules.md)
-- 目录规范：[directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/directory-structure-spec.md)
-- Go 分包约定：`.cursor/skills/backend-layering/SKILL.md`（与 `agents/skills/backend-layering/SKILL.md` 为同一份）
+- 目录规范：[directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/directory-structure-spec.md)
+- Go 分包约定：`doc/knowledge/main/code-packaging-spec.md`，层序遵守 `doc/knowledge/main/project-overview.md`。读取步骤在 `agents/skills/project-layout/SKILL.md`。
 - 入口参考页：`front_end/snow_world/src/pages/Profile.tsx`（个人页已有 Skill 管理等入口）
 
 ### 12.2 外部链接 / 参考

@@ -1,0 +1,12 @@
+# knowledge-domain-drama-drama_walker-front_end 索引
+
+drama_walker Web 用户端。
+
+## 文档
+
+- [overview.md](./overview.md) - 前端总体设计
+
+## 关联代码
+
+- `front_end/drama_walker/` - Vite React `:5174`
+- 后端：`domain/drama/drama_walker/back_end/`

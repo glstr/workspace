@@ -4,21 +4,33 @@
 
 本文档规定 `futty_golang` 项目的代码与资源目录的功能划分、命名约定和放置原则。所有新增代码、脚本、SQL、配置、数据文件均需遵循本规范放置到对应目录下。
 
-Agent 落盘时必须 Invoke Skill [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)。架构分层说明见 [architecture-modules.md](./architecture-modules.md)。
+Agent 落盘时必须 Invoke Skill [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)。架构分层说明见 [architecture-modules.md](./architecture-modules.md)。仓库业务落盘的七个目录与 [项目总体设计](./project-overview.md) §3.2 一致；`agents/` 只放 Skill 与 command，不是业务落盘目录。
 
-## 2. 七个规范顶级目录（强制，名称不可改）
+## 2. 规范顶级目录（强制，名称不可改）
 
-| 目录 | 用途 |
-|------|------|
-| `front_end` | 前端项目 |
-| `ios_app` | ios app 项目 |
-| `back_end` | 后端项目 |
-| `scripts` | 项目脚本 |
-| `sql` | 项目涉及到sql 语句 |
-| `doc` | 项目知识库 |
-| `data` | 项目用到的数据 |
+| 目录 | 用途 | 写入什么 | 不要写入 |
+|------|------|----------|----------|
+| `front_end` | 前端项目 | Web/Vite/React 等前端源码与前端配置 | 后端 Go、原生 iOS、SQL dump |
+| `ios_app` | ios app 项目 | iOS / Xcode / Swift 工程 | 网页前端、服务端 |
+| `back_end` | 后端项目 | Go 服务、handler、service、repo、后端配置 | 前端页面、仓库级 shell、独立 SQL 脚本 |
+| `scripts` | 项目脚本 | 启动、构建、导入、校验等项目脚本 | 业务源码、知识库正文、SQL DDL 正文 |
+| `sql` | 项目涉及到 sql 语句 | DDL/DML/dump、可重复执行的 SQL | 只把 SQL 写在对话里或只改 Go 字符串 |
+| `doc` | 项目知识库 | 知识库、RD、模板 | Skill、command、可执行代码、运行时媒体 |
+| `data` | 项目用到的数据 | 本地媒体、备份 zip、模型与静态数据 | 源代码、文档、可复用脚本 |
+| `agents` | Agent 配置（仓库根） | Skill、command、agent 索引 | 业务源码、知识库正文 |
 
-禁止再造 `frontend/`、`backend/`、`ios/`、`docs/` 等别名目录；禁止把业务文件直接写到仓库根。
+禁止再造 `frontend/`、`backend/`、`ios/`、`docs/` 等别名目录。禁止把业务文件直接写到仓库根。对不上上表时先问人，不要新造业务顶级目录。
+
+现有工程保持原名，不要平行再造一套：`front_end/snow_world/`、`front_end/drama_walker/`、`front_end/drama_operations/`、`ios_app/cotton_candy/`、`back_end/main.go`、`scripts/start_all.sh`、`sql/snow_schema.sql`、`data/baby-growth/`。
+
+另外禁止：
+
+- 把 Skill 或 command 写到 `doc/`、已废弃的 `doc/.agent/`、用户全局 skills，或写进 `.cursor/skills`、`.trae/skills` 的实体文件。这两处只是指向 `agents/skills/` 的软链。新建 Skill 先落 `agents/skills/<name>/SKILL.md`，command 落 `agents/command/`，索引入口是 `agents/agent-index.md`。
+- 把启动或运维脚本写进 `back_end/` 或 `front_end/`。
+- 把知识库 markdown 写到 `front_end/`、`back_end/` 或仓库根。
+- 把上传、备份、素材数据写进 `doc/` 或源码目录。测试图长期放 `data/`，不堆在 `front_end/public`。
+
+根目录允许存在、不要扩张用途：`go.work`、`Dockerfile`、`README.md`、`.gitignore`、`.vscode/`、`.cursor/`、`agents/`。产物与日志：`bin/`、`log/`。历史练习：`leetcode/`。这些不是业务落盘目录。
 
 ```
 futty_golang/
@@ -33,12 +45,10 @@ futty_golang/
 │   ├── application/            # 每独立 Server 一目录：snow_world / drama_walker / drama_operations / …
 │   ├── projects/               # 每独立业务一目录：*/{handler,service,repo}
 │   └── infra/                  # db cache rpc sqlkit models utils logger context global
-├── scripts/ sql/ doc/ data/
+├── scripts/ sql/ doc/ data/ agents/
 ```
 
-后端分包强制约定见 [code-packaging-spec.md](./code-packaging-spec.md)。
-
-根目录还可有工作区/产物（不要扩张用途）：`.gitignore`、`.vscode/`、`.cursor/`、`bin/`、`log/`、`leetcode/`。
+后端分包强制约定见 [code-packaging-spec.md](./code-packaging-spec.md)。根目录允许项见 §2。
 
 ## 3. 前端代码目录（front_end/）
 
@@ -71,7 +81,7 @@ front_end/
 1. 在 `front_end/` 下新建目录，命名格式：`<项目代号>` 或 `<产品线>-<用途>`，例如 `snow_world`、`admin-dashboard`。
 2. 初始化工程（`npm create vite@latest` 或其他脚手架）。
 3. 在 `doc/knowledge/main/architecture-modules.md` §6 前端路由表中补充说明。
-4. 若该工程调用后端 API，在对应 `doc/knowledge/domain/<领域>/overview.md` §3.2 下游调用方中登记。
+4. 若该工程调用后端 API，在对应 `doc/knowledge/domain/<项目>/<主题>/overview.md` 中登记关联（项目为 snow_world / drama / minigame）。
 
 ## 3.5 iOS App 目录（ios_app/）
 
@@ -122,7 +132,7 @@ scripts/
 
 ## 5. 后端业务代码目录（back_end/）
 
-> **所有 Go 服务源码必须放在 `back_end/`。禁止再创建 `dal/`、顶层扁平 `service/<领域>`、或把业务 handler 塞回 application。** 路径均相对 `back_end/`。分包约束全文：[code-packaging-spec.md](./code-packaging-spec.md)。Agent 必须 Invoke [backend-layering](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/backend-layering/SKILL.md)。
+> **所有 Go 服务源码必须放在 `back_end/`。禁止再创建 `dal/`、顶层扁平 `service/<领域>`、或把业务 handler 塞回 application。** 路径均相对 `back_end/`。分包约束全文：[code-packaging-spec.md](./code-packaging-spec.md)。Agent 落盘走 [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)，正文以本文和分包规范为准。
 
 ### 5.1 application/ — 独立 Server
 
@@ -216,20 +226,21 @@ doc/
 │
 ├── knowledge/               # ★ 知识库（仅三子目录）
 │   ├── knowledge-index.md   # knowledge 层唯一索引
-│   ├── main/                # 项目总体设计、模块架构、代码整体分层、基础规则
+│   ├── main/                # 整体概念、项目总体设计、模块架构、目录与分包
 │   │   ├── knowledge-main-index.md
+│   │   ├── concepts.md
 │   │   ├── project-overview.md
 │   │   ├── architecture-modules.md
-│   │   ├── code-packaging-spec.md
 │   │   ├── directory-structure-spec.md   ← 本文件
-│   │   └── ai-delivery.md                # Agent 交付：CLI 门禁真源
-│   ├── domain/              # 与 rd/projects 分类同名；子领域未规定的以 domain 为准
+│   │   └── code-packaging-spec.md
+│   ├── domain/              # 领域概念、详细设计、服务架构、服务分层（snow_world/drama/minigame）
 │   │   ├── knowledge-domain-index.md
-│   │   └── <分类-slug|common>/
-│   │       ├── knowledge-domain-<分类>-index.md  # 该分类唯一索引
-│   │       └── overview.md 等（总体设计/架构/规则/概念；可含子主题 md）
-│   └── base/                # 接口、协议、存储等基础内容
+│   │   └── <项目>/<主题>/
+│   │       ├── knowledge-domain-<项目>-<主题>-index.md
+│   │       └── overview.md 等
+│   └── base/                # 接口规范、数据规范、协议、DB schema、交付门禁
 │       ├── knowledge-base-index.md
+│       ├── ai-delivery.md / skill-build-and-validate.md
 │       ├── http-api.md / db-schema.md / storage-protocol.md / …
 │
 ├── rd/                      # 需求四件套（与 knowledge 同级，不占用三目录）
@@ -279,7 +290,7 @@ agents/                     # AI Agent 配置（Skill / command）
 
 开新需求走 `rd-workflow`；缺件不算文档齐全。
 
-推进已有 RD 的七段门禁走 `delivery-workflow`；规则见 [ai-delivery.md](./ai-delivery.md)。单次 Agent 施工可写 `.scratch/<feature>/`，人确认后再并回本目录。仓库根 `GLOSSARY.md`、`docs/adr/`、`docs/agents/` 为 Matt/pstack 约定，不替代 `doc/rd/`。
+推进已有 RD 的七段门禁走 `delivery-workflow`；规则见 [ai-delivery.md](../base/ai-delivery.md)。单次 Agent 施工可写 `.scratch/<feature>/`，人确认后再并回本目录。仓库根 `GLOSSARY.md`、`docs/adr/`、`docs/agents/` 为 Matt/pstack 约定，不替代 `doc/rd/`。
 
 ## 8. 历史遗留目录（后续清理建议）
 
@@ -306,7 +317,9 @@ agents/                     # AI Agent 配置（Skill / command）
 ├─ iOS / Xcode / Swift             → ios_app/<工程名>/
 ├─ Shell / Python / Node 项目脚本  → scripts/
 ├─ SQL 语句 / schema dump          → sql/
-├─ 需求文档 / 知识 / 模板 / Skill  → doc/
+├─ 说明 / PRD / 知识 / 模板          → doc/
+├─ Skill                             → agents/skills/<name>/SKILL.md
+├─ Agent command                     → agents/command/
 ├─ Agent 单次施工票 / spec         → .scratch/<feature>/（非正式 RD）
 ├─ 运行时数据 / 媒体 / 备份 / 模型 → data/
 │
@@ -328,6 +341,8 @@ agents/                     # AI Agent 配置（Skill / command）
 
 | 日期 | 更新人 | 更新内容 |
 |------|-------|---------|
+| 2026-12-13 | AI | 本文与代码分包规范改放 main；分包层序遵守 project-overview §3.1 / §3.2 |
+| 2026-12-13 | AI | §2 补各目录写入边界与 `agents/`；Skill/command 不进 `doc/`；§9 决策树与之对齐 |
 | 2026-11-29 | AI | 链到 ai-delivery.md；§7.1 / §9 补充 Scratch vs RD |
 | 2026-11-29 | AI | §7.1：rd 增加分类层级 `doc/rd/<分类-slug>/RD…/` |
 | 2026-11-14 | AI | §7.1：rd 目录强制四件套（requirement / tech-design / progress / test-cases）+ 索引 |

@@ -96,6 +96,16 @@
 
 #### 场景 N：…
 
+### 3.3 用户动线（交付门禁）
+
+> 每个核心场景必须有一张用户动线图。Delivery CLI 检查本节标题「用户动线」以及一张 `mermaid` `flowchart`。
+
+```mermaid
+flowchart TD
+  A[入口] --> B[关键动作]
+  B --> C[完成]
+```
+
 ---
 
 ## 4. 用户故事 & 验收标准（WHAT & DONE）

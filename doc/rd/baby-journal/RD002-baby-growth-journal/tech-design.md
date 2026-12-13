@@ -652,7 +652,7 @@ UNIQUE KEY `uk_baby_milestone` (`baby_id`, `milestone_id`) — 同一宝宝同�
 
 ## 6. 前后端模块落点（精确到文件）
 
-> 严格对照 [directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/directory-structure-spec.md)，禁止乱放。
+> 严格对照 [directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/directory-structure-spec.md)，禁止乱放。
 
 ### 6.1 后端（Go）新增/修改清单
 
@@ -930,7 +930,7 @@ func BabyCreateHandler(c *gin.Context) {
 
 - 对应 **产品需求文档 PRD**：[requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/requirement.md)
 - 本 RD 索引：[rd-RD002-baby-growth-journal-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/rd-RD002-baby-growth-journal-index.md)
-- 架构 & 目录规范：[architecture-modules.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/architecture-modules.md) + [directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/directory-structure-spec.md)
+- 架构 & 目录规范：[architecture-modules.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/main/architecture-modules.md) + [directory-structure-spec.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/directory-structure-spec.md)
 - 接口规范（统一响应/错误码）：[http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/http-api.md)
 - 存储协议（SeaweedFS/MySQL/conf 规范）：[storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/storage-protocol.md)
 - DB Schema 规范：[db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/knowledge/base/db-schema.md)

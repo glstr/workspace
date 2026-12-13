@@ -52,7 +52,7 @@ handler/abtest  ──► service/abtest ──► repo/abtest ──► MySQL
     └── POST /snow/ab/assign + track
 ```
 
-依赖方向遵守 backend-layering：handler → service → repo。
+依赖方向遵守知识库 code-packaging-spec：handler → service → repo。
 
 ---
 
@@ -344,7 +344,7 @@ for exp in layer.running:
 ## 12. 参考 & 链接
 
 - PRD §11 火山对照  
-- backend-layering Skill  
+- 知识库 code-packaging-spec；读取步骤在 project-layout Skill  
 - mysql-schema-applier（utf8mb3 / 软删 / ms）
 
 ---
