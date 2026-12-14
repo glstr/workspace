@@ -18,7 +18,7 @@
 | 版本号 | v0.1 |
 | 目标用户 | drama_walker 前端用户 |
 | 优先级 | P0 |
-| 当前状态 | `草稿` |
+| 当前状态 | `已交付（七段 All Passed；MAN 已完成）` |
 | 前置需求 | RD006 设备注册与登录（`doc/rd/drama_walker/RD006-device-auth/`） |
 | **核心价值主张** | 用户用自己真实的 Google 账号绑定和登录，后端只认 Google 签发且发给本应用的令牌 |
 

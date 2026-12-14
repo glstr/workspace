@@ -5,7 +5,7 @@
 | 文档 | 链接 | 说明 |
 |------|------|------|
 | 产品需求文档 | [requirement.md](./requirement.md) | 背景、场景、功能、交互、验收 |
-| 技术设计文档 | [tech-design.md](./tech-design.md) | 待技术文档阶段填写 |
+| 技术设计文档 | [tech-design.md](./tech-design.md) | 架构、改动点、接口、测试方案 |
 | 进度 | [progress.md](./progress.md) | 按 F 分组勾选 |
 | 测试 Case | [test-cases.md](./test-cases.md) | 场景、步骤、预期、完成情况 |
 | 本索引 | [rd-RD007-google-login-index.md](./rd-RD007-google-login-index.md) | |
@@ -18,3 +18,4 @@
 | 日期 | 版本 | 修改人 | 变更说明 |
 |------|------|--------|----------|
 | 2026-12-13 | v0.1 | 待定 | 初始创建：四件套（PRD+Tech+进度+测试Case）骨架 |
+| 2026-12-14 | v0.2 | 交付工作流 | 七段 All Passed；MAN-01～03 完成；已登记 rd-index / drama_walker-index |

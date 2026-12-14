@@ -72,6 +72,12 @@
   - [requirement.md 需求文档](./drama_walker/RD006-device-auth/requirement.md)
   - [tech-design.md 技术设计](./drama_walker/RD006-device-auth/tech-design.md)
   - [progress.md 进度](./drama_walker/RD006-device-auth/progress.md)
+- [RD007 接入真实谷歌登录](./drama_walker/RD007-google-login/) - 在 RD006 游客绑定 Google 的基础上，后端真实校验 Google `id_token`，前端账号页接入真实 Google 登录按钮
+  - [rd-RD007-google-login-index.md](./drama_walker/RD007-google-login/rd-RD007-google-login-index.md)
+  - [requirement.md 需求文档](./drama_walker/RD007-google-login/requirement.md)
+  - [tech-design.md 技术设计](./drama_walker/RD007-google-login/tech-design.md)
+  - [progress.md 进度](./drama_walker/RD007-google-login/progress.md)
+  - [test-cases.md 测试 Case](./drama_walker/RD007-google-login/test-cases.md)
 
 ### [配置后台（drama_operations）](./drama_operations/drama_operations-index.md)
 

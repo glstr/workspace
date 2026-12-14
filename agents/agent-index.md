@@ -33,6 +33,6 @@
 | 新建/移动/输出文件，或在 back_end 写 Go / 加 HTTP 接口 | **project-layout**（先读 main 目录规范；写 Go 再读分包规范，层序遵守 overview-futty。Skill 不复述这两份正文）|
 | 检索 AI Coding 主流方式、知识库、流程、harness、成熟应用模式及优缺点 | **ai-coding-landscape**（应用模式写怎么用、优点、缺点；先读基线再检索；不改仓库）|
 | 调研海外支付平台的能力、价格、接入、促销、扣费失败、汇率 | **overseas-payment-research**（苹果、Google Play、Stripe、PayPal；官方文档成文）|
-| 从需求做到合入主干 / 检查 RD 下一阶段 | **delivery-workflow**（Delivery CLI 为门禁真源；先 next；部署＝开发分支推远端并合入 master）|
+| 从需求做到合入主干 / 检查 RD 下一阶段 | **delivery-workflow**（Delivery CLI 为门禁真源；先 next；部署＝开发分支推远端并合入 master；主 Agent 调度，每段新建子 Agent）|
 | 代码评审 / CR / review 分支、PR、diff / 合并前看改动 | **project-code-review**（功能、影响、CR 意见；交付门禁无阻塞时写 cr.json 并进入下一段）|
 | 整理/重写调研或技术方案（流程图、架构图、数据流、状态机、ER、对照表、附录参考） | **visual-research-doc**（飞书用 whiteboard Mermaid；文末附录原始参考）|

@@ -13,7 +13,7 @@ Agent 把需求从文档做到合入主干时，遵守本页。本页是项目�
 1. 已有 **RD** 目录：先读该目录的 `workflow-context.md`（进展和下一步要读的上下文文件）。没有就在本回合按 delivery-workflow §3.0 建一份。然后跑 `npx --yes tsx scripts/delivery_workflow/src/cli.ts next <需求目录>`，做 JSON 里 `next_action` 指向的阶段。该阶段通过后自动做下一段，直到某段失败或七段都通过。失败时看 `cause_stage`（与 `rewind_to` 相同），从导致失败的那一段重新执行，通过后自动进入后续阶段。文件和 CLI 不一致时以 CLI 为准，并改写该文件。回合结束前用最新 CLI 结果更新它。该文件是续跑入口，不是门禁真源。
 2. 还没有 RD：走 `rd-workflow` 开目录、写需求骨架。
 3. 生成自动化 case（后端用例表、`tests/be.py`、前端自动化脚本）之前，必须先读 poteto-mode 的 Verification，以及 `principle-test-behavior-not-implementation`、`principle-prove-it-works`。断言调用方看得到的请求、返回和外部副作用，预期来自需求，并且每条 case 能对真实 HTTP 或真实页面重跑。迷路再用 **Ask Matt**；要实跑证据或剧本再用 **Poteto Mode**。Skill 不能代替 CLI。
-4. 默认单 Agent。同仓冲突或明确并行时再 worktree / Poteto 并行 / HAR。
+4. 整条工作流在一个**主 Agent** 里执行。主 Agent 只跑 CLI、维护 `workflow-context.md` 并判断下一步；每一段新建一个**子 Agent** 去做，只给本段需要的文件和规则，不给整段聊天记录。子 Agent 按固定格式返回结果、改动文件、自查、问题和怀疑有问题的前序阶段。主 Agent 先跑 `next`：本段未通过就按 `cause_stage` 新建子 Agent 重做；本段通过但子 Agent 指出前序阶段有问题且核对属实，就从那一段重做；同一问题重做一次仍在，或 `needs_human=true`，就停下来问人。子 Agent 不跑 `next`，除部署段外不提交、不推送。只有代码段多组且组间无依赖时，每组一个子 Agent 并行。细节见 delivery-workflow §3.6。
 
 操作细节见 Skill [delivery-workflow](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/delivery-workflow/SKILL.md)。
 
