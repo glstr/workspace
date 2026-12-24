@@ -5,7 +5,7 @@
 > 本分类 RD 序号独立从 RD001 递增。
 > 商品/广告/画像：**配置在 drama_operations、消费在 walker**。作品墙只保留本分类一个入口。
 
-本分类下共 **7** 个 RD。
+本分类下共 **8** 个 RD。
 
 - [RD001 商品管理与付费墙](./RD001-product-paywall/) - 在主页提供商品管理和付费墙：单次/订阅商品可售；结账支持 Stripe、PayPal、Apple、Google，到账与订单落库逻辑与 Stripe 一致
   - [rd-RD001-product-paywall-index.md](./RD001-product-paywall/rd-RD001-product-paywall-index.md)
@@ -48,3 +48,9 @@
   - [tech-design.md 技术设计](./RD007-google-login/tech-design.md)
   - [progress.md 进度](./RD007-google-login/progress.md)
   - [test-cases.md 测试 Case](./RD007-google-login/test-cases.md)
+- [RD008 个人中心重构](./RD008-profile-refactor/) - 把个人中心改成用户卡片、资产区、功能宫格、账号区和设置入口，并新增编辑资料与独立设置页
+  - [rd-RD008-profile-refactor-index.md](./RD008-profile-refactor/rd-RD008-profile-refactor-index.md)
+  - [requirement.md 需求文档](./RD008-profile-refactor/requirement.md)
+  - [tech-design.md 技术设计](./RD008-profile-refactor/tech-design.md)
+  - [progress.md 进度](./RD008-profile-refactor/progress.md)
+  - [test-cases.md 测试 Case](./RD008-profile-refactor/test-cases.md)

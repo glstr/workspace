@@ -78,6 +78,12 @@
   - [tech-design.md 技术设计](./drama_walker/RD007-google-login/tech-design.md)
   - [progress.md 进度](./drama_walker/RD007-google-login/progress.md)
   - [test-cases.md 测试 Case](./drama_walker/RD007-google-login/test-cases.md)
+- [RD008 个人中心重构](./drama_walker/RD008-profile-refactor/) - 把个人中心改成用户卡片、资产区、功能宫格、账号区和设置入口，并新增编辑资料与独立设置页
+  - [rd-RD008-profile-refactor-index.md](./drama_walker/RD008-profile-refactor/rd-RD008-profile-refactor-index.md)
+  - [requirement.md 需求文档](./drama_walker/RD008-profile-refactor/requirement.md)
+  - [tech-design.md 技术设计](./drama_walker/RD008-profile-refactor/tech-design.md)
+  - [progress.md 进度](./drama_walker/RD008-profile-refactor/progress.md)
+  - [test-cases.md 测试 Case](./drama_walker/RD008-profile-refactor/test-cases.md)
 
 ### [配置后台（drama_operations）](./drama_operations/drama_operations-index.md)
 
