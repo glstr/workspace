@@ -1,5 +1,8 @@
 # knowledge-domain-drama-drama_maker 索引
 
+
+本方向清单见 [manifest-drama_maker.md](./manifest-drama_maker.md)。
+
 内容制作：内容生产侧：短剧制作台、互动小说/地图、内容后台、短故事笑话抓取。独立进程 `snow drama_maker`（:8884）。
 
 ## 文档

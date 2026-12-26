@@ -1,10 +1,10 @@
 # AI 交付（仓库级规则）
 
-Agent 把需求从文档做到合入主干时，遵守本页。本页是项目工作流规范入口，与 [index-knowledge.md](./index-knowledge.md) 同放在 `doc/knowledge/`，不放进 `main`、`domain`、`base`。工作台页面、Skill 管理、第二大脑的领域说明见 [domain/snow_world/ai-workbench](./domain/snow_world/ai-workbench/index-domain-snow_world-ai-workbench.md)。术语以仓库根 [GLOSSARY.md](../../GLOSSARY.md) 为准。
+Agent 把需求从文档做到合入主干时，遵守本页。本页是项目工作流规范，放在 `main/`。工作台页面、Skill 管理、第二大脑的领域说明见 [domain/snow_world/ai-workbench](../domain/snow_world/ai-workbench/index-domain-snow_world-ai-workbench.md)。术语以 [GLOSSARY.md](../../../futty_golang/GLOSSARY.md) 为准。入口见 [index-knowledge.md](../index-knowledge.md)。
 
 ## 1. 真源
 
-只有 **Delivery CLI**（`workflow`）判定每个 **Delivery Gate** 是否通过。`/ai-coding` 静态预览、Go 未执行命令的摘要、Agent 自述都不算 **All Passed**。见 [ADR-0001](../../docs/adr/0001-delivery-cli-is-sole-gate-truth.md)。
+只有 **Delivery CLI**（`workflow`）判定每个 **Delivery Gate** 是否通过。`/ai-coding` 静态预览、Go 未执行命令的摘要、Agent 自述都不算 **All Passed**。见 [ADR-0001](../../../futty_golang/docs/adr/0001-delivery-cli-is-sole-gate-truth.md)。
 
 **All Passed** 表示开发分支已推到远端并合入默认分支，不等于生产已发布。
 
@@ -24,7 +24,7 @@ Agent 把需求从文档做到合入主干时，遵守本页。本页是项目�
 | **RD** | `doc/rd/<分类>/RD…/` | 正式交付真源（四件套 + `workflow-context.md` + `workflow.env` / `cr.json`） |
 | **Scratch Work** | `.scratch/<feature>/` | 单次 Agent 施工（spec / tickets / wayfinder），可丢弃 |
 
-Scratch 结论须人确认后再并回 RD。禁止用 Scratch 票冒充门禁通过。Tracker 约定见 [docs/agents/issue-tracker.md](../../docs/agents/issue-tracker.md)。
+Scratch 结论须人确认后再并回 RD。禁止用 Scratch 票冒充门禁通过。Tracker 约定见 [docs/agents/issue-tracker.md](../../../futty_golang/docs/agents/issue-tracker.md)。
 
 ## 4. 十段门禁
 
@@ -40,7 +40,7 @@ Scratch 结论须人确认后再并回 RD。禁止用 Scratch 票冒充门禁通
 | 技术文档  | 覆盖每个功能编号。**整体架构**含架构图（mermaid `flowchart`/`graph`）和功能流程时序图（`sequenceDiagram`）。另有**详细设计**：写清前后端落点、关键技术细节与风险，并列出全部改动点。每个改动点写影响面；影响现有流程或现有功能的要标明，没有则写「无」。功能点多、且不是一条总依赖链时，按依赖关系聚成多组。有依赖的功能点必须在同一组，组内写清依赖关系和实现顺序。组与组之间不互相依赖。`test-cases.md` 为每个有现有影响的改动点至少写一条 Case。有多个方案时对比优劣并写明最终选择。**接口**有请求参数、返回参数和示例，并标明新增或修改。**数据模型**含索引和相关查询语句。**测试方案**含前端浏览器操作的关键流程。**后端测试**列出全部用例：每个新增接口、每个修改接口都有正向 case 和反向 case。写用例表和 `tests/be.py` 之前先读 §2 第 3 步的 poteto skill。HTTP 接口测试脚本（`tests/be.py`，Python，脚本内写使用说明）在本阶段落盘，包含全部用例编号，并发起请求、对返回参数做断言。本阶段不执行脚本 |
 | 技术评审  | 默认关闭，需求澄清未写明开启时本段直接通过。澄清写明开启时，人看过 `tech-design.md`。有意见就改文档再看。人明确通过后才写 `tech-review.json`，字段与需求评审相同，`sha256` 对应当前技术文档。文档改过则旧评审失效。Agent 不得代写 approved |
 | 执行方案  | `progress.md` 按每个 F 分组，组内有 `- [ ]` / `- [x]`。写文档阶段不把 F 勾成完成                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| 代码    | 只有一组时开 `feat-<短名>`。多组且组之间没有依赖时，每组开 `feat-<短名>-<组名>`，同时实现，只改本组改动点。禁止在默认分支上改代码。分支名写入 `workflow-context.md`。然后按 knowledge-aware 与 project-layout 读知识库正文。目录规范与架构规范只读 `main`。代码分包、代码规范、函数流程：领域有对应文件就按领域，没有则分包读 `main`、代码规范与函数流程读 `base`。`workflow.env` 的 `code=` 路径存在，且能在刚读到的规范里指出对应小节；路径文件名必须出现在技术文档的设计里。对不上就停，不自造目录                                                                                                                                                                                                                       |
+| 代码    | 只有一组时开 `feat-<短名>`。多组且组之间没有依赖时，每组开 `feat-<短名>-<组名>`，同时实现，只改本组改动点。禁止在默认分支上改代码。分支名写入 `workflow-context.md`。然后按 knowledge-aware 与 project-layout 读知识库正文。目录规范只读 `main`。架构设计和代码分包读 `base`。代码分包、代码规范、函数流程：领域有对应文件就按领域，没有则读 `base`。`workflow.env` 的 `code=` 路径存在，且能在刚读到的规范里指出对应小节；路径文件名必须出现在技术文档的设计里。对不上就停，不自造目录                                                                                                                                                                                                                       |
 | 代码评审  | 使用 **project-code-review**。先写 `cr-report.md`，包含代码实现的全部功能、对现有系统的影响、代码 CR 意见。意见无阻塞项时写明「无阻塞性问题」，并自动写入 `cr.json`：`{"status":"approved","skill":"code-review","blocking":[]}`，然后进入下一段。有阻塞意见则不写 approved，先改代码再评。多组时另有 `cr-<组名>.json`。`cr_skip=1` 仅存量                                                                                                                                                                                                                                                                                         |
 | 自动化测试 | 先按 local-deployer 重新编译前后端并启动本地服务：`workflow.env` 的 `deploy_local=` 直接复用 `futty_golang/scripts/start_all.sh`，在测试前执行，退出非 0 则不跑测试（编译错误归代码，启动问题归自动化测试）。然后通过脚本测试。多组时每组单独自测，报告落盘 `tests/report-<组名>.txt`，`workflow.env` 用 `groups=` 列组名。`test_fe=` 与 `test_be=` 各自指向已落盘脚本，并真实执行到退出码 0。`test_be=` 指向技术文档阶段的 Python HTTP 脚本，且脚本包含全部 `BE-` 用例。前端脚本覆盖设计里的浏览器操作流程，后端脚本覆盖 HTTP 接口并对返回参数断言。后端标准输出是测试报告：总结在前（全部用例的总数、通过数、未通过数），明细在后（每条含名称、测试接口、测试场景、测试预期、请求内容、返回结果、是否通过）。失败原因写在命令输出里，CLI 带回 `原因:` 和 `test_report`                                                  |
 | 部署    | 把本地开发分支推到远端，再合入默认分支（master；默认分支是 main 的仓库用 main）并推送。`workflow.env` 为每个改过的仓库写 `deploy=<仓库路径> <开发分支>`。CLI 检查远端有该分支、本地没有未推送的提交、远端默认分支已包含它。合并冲突的原因是代码。这不是生产发布 |

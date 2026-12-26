@@ -1,5 +1,8 @@
 # knowledge-domain-drama-drama_walker-back_end-monetize 索引
 
+
+本方向清单见 [manifest-monetize.md](./manifest-monetize.md)。
+
 变现领域：钱包、VIP、解锁、用户侧结账。
 
 ## 文档

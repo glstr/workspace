@@ -1,5 +1,8 @@
 # knowledge-domain-minigame 索引
 
+
+本方向清单见 [manifest-minigame.md](./manifest-minigame.md)。
+
 小游戏项目。含仓库 `minigame/` 工程与后端/作品墙相关的微信小游戏能力。
 
 

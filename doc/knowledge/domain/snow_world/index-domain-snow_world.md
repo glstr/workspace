@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world 索引
 
+
+本方向清单见 [manifest-snow_world.md](./manifest-snow_world.md)。
+
 作品墙 / 门户项目。主前端 `front_end/snow_world`（`:5173`），后端多落 `application/snow_world`（`:8882`）与相关 `projects/`。
 
 

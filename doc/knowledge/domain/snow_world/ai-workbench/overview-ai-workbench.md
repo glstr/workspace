@@ -9,7 +9,7 @@ Skill 管理、AI Coding 七段门禁工作台、第二大脑/知识笔记。
 ## 2. 边界
 
 - **属于本分类**：上表/关联代码中的业务能力与页面入口。
-- **不属于本分类**：其他 RD 分类的业务；跨分类复用能力见 `domain/snow_world/common/`。仓库级 Agent 交付门禁（CLI 真源、RD vs Scratch）见 [spec-ai-delivery.md](../../../spec-ai-delivery.md)，本分类只描述工作台产品能力。
+- **不属于本分类**：其他 RD 分类的业务；跨分类复用能力见 `domain/snow_world/common/`。仓库级 Agent 交付门禁（CLI 真源、RD vs Scratch）见 [spec-ai-delivery.md](../../../main/spec-ai-delivery.md)，本分类只描述工作台产品能力。
 
 ## 3. 关联
 

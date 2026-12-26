@@ -10,7 +10,7 @@ description: "按 RD005 写 PRD/Tech/progress/test-cases 四件套；新增功�
 >
 > 和全局 builtin Skill / 本项目其他 Skill 的**边界是什么**？
 > - 与 `knowledge-aware`：先 Invoke `knowledge-aware` 读 doc 知识库（含 RD 索引），**然后** Invoke 本 Skill 执行创建动作。`knowledge-aware` 只负责 "读+改后同步清单"，具体 RD 创建流程由本 Skill 主导。
-> - 与 `knowledge-builder`：`knowledge-builder` 负责知识库三目录（main/domain/base）骨架与 `index-xxx` 文件名；RD 四件套内容与编号规则由本 Skill 负责。
+> - 与 `knowledge-builder`：`knowledge-builder` 负责知识库正文目录（main/base/domain）和根目录 `spec-knowledge.md`，以及 `index-xxx`、`manifest-xxx` 文件名；RD 四件套内容与编号规则由本 Skill 负责。
 > - 与 `skill-factory`：`skill-factory` 只用来创建 Skill 本身，不参与 RD 流程。
 >
 > 输出产物是什么？

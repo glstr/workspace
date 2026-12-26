@@ -1,5 +1,8 @@
 # knowledge-domain-drama-drama_walker-back_end 索引
 
+
+本方向清单见 [manifest-back_end.md](./manifest-back_end.md)。
+
 drama_walker API 后端：四领域分包。
 
 ## 文档

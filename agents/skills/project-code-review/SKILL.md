@@ -62,9 +62,9 @@ description: "对固定点以来的 diff 做规范、需求、安全三轴评审
 本仓库默认列入（文件在才读）：
 
 - [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
-- [spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-code-packaging.md)。领域目录下另有 `spec-code-packaging.md` 时，该领域以专页为准；没有则用这份项目级正文
-- 与本次 diff 路径相关的 `doc/knowledge/base/` 规范（代码、接口协议、存储协议、函数流程、Skill）。领域下有代码规范或函数流程规范时，该领域以领域文件为准
-- 项目工作流：[spec-ai-delivery.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/spec-ai-delivery.md)
+- [spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-code-packaging.md)。子域目录下另有 `spec-code-packaging.md` 时，该子域以专页为准；没有则用这份项目级正文
+- 与本次 diff 路径相关的 `doc/knowledge/base/` 规范（代码、接口协议、存储协议、函数流程、Skill、架构设计）。子域下有代码规范或函数流程规范时，该子域以子域文件为准
+- 项目工作流：[spec-ai-delivery.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-ai-delivery.md)
 
 气味清单不在仓库规范里。评审 Standards 轴之前，Read [standards-baseline.md](references/standards-baseline.md)，把全文交给该轴。
 
@@ -126,9 +126,9 @@ description: "对固定点以来的 diff 做规范、需求、安全三轴评审
 - 气味清单：[standards-baseline.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-code-review/references/standards-baseline.md)
 - 安全基线：[security-baseline.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-code-review/references/security-baseline.md)
 - 门禁规则：[delivery-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/delivery-workflow/SKILL.md)
-- 交付摘要：[spec-ai-delivery.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/spec-ai-delivery.md)
+- 交付摘要：[spec-ai-delivery.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-ai-delivery.md)
 - 目录规范：[spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
-- 分包规范：[spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-code-packaging.md)
+- 分包规范：[spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-code-packaging.md)
 - 读取步骤：[project-layout/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)
 
 ## 6. 最小示例

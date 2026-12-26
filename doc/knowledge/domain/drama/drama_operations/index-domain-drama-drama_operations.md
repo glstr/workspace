@@ -1,5 +1,8 @@
 # knowledge-domain-drama-drama_operations 索引
 
+
+本方向清单见 [manifest-drama_operations.md](./manifest-drama_operations.md)。
+
 配置后台：商品/付费模板、广告、画像、页面模板。
 
 ## 文档

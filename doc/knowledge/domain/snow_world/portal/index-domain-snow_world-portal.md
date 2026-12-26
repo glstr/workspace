@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world-portal 索引
 
+
+本方向清单见 [manifest-portal.md](./manifest-portal.md)。
+
 作品墙门户前端。
 
 ## 文档

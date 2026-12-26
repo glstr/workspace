@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world-frontier-intel 索引
 
+
+本方向清单见 [manifest-frontier-intel.md](./manifest-frontier-intel.md)。
+
 前沿信息获取：技术信息雷达与关键词情报看板。
 
 ## 文档

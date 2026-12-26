@@ -593,7 +593,7 @@ func BabyCreateHandler(c *gin.Context) {
 ### 12.1 本项目内链（必须填）
 
 - 对应 PRD：`./requirement.md`
-- 架构目录规范：[spec-architecture.md](../knowledge/main/spec-architecture.md) + [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)
+- 架构目录规范：[spec-architecture.md](../knowledge/base/spec-architecture.md) + [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)
 - 接口规范：[spec-http-api.md](../knowledge/base/spec-http-api.md)（统一响应/错误码）
 - 存储协议：[spec-storage-protocol.md](../knowledge/base/spec-storage-protocol.md)（SeaweedFS/MySQL/conf 规范）
 - DB 规范：[spec-db-schema.md](../knowledge/base/spec-db-schema.md)

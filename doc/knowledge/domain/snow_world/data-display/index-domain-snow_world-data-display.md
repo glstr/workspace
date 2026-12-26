@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world-data-display 索引
 
+
+本方向清单见 [manifest-data-display.md](./manifest-data-display.md)。
+
 数据获取和展示：采集、存储与展示：素材、ES、数据收集、代码分层、A/B、文件数据台等。
 
 ## 文档

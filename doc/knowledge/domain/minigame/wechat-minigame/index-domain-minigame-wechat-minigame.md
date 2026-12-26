@@ -1,5 +1,8 @@
 # knowledge-domain-minigame-wechat-minigame 索引
 
+
+本方向清单见 [manifest-wechat-minigame.md](./manifest-wechat-minigame.md)。
+
 微信小游戏：超休闲小游戏等微信小游戏相关能力；后端按需落 `projects/wechat-minigame`。
 
 ## 文档

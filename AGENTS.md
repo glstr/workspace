@@ -4,11 +4,11 @@
 
 ## 先读
 
-- 知识库入口：`doc/knowledge/index-knowledge.md`。目录、分包、架构、文件命名读 `main/`；代码规范、接口协议、存储协议、函数流程、Skill 读 `base/`。代码分包、代码规范、函数流程：领域有专页就按领域，没有则读项目级。
+- 知识库入口：`doc/knowledge/index-knowledge.md`。知识库目录和文件规则读 `doc/knowledge/spec-knowledge.md`。项目整体规范读 `main/`。技术规范和架构设计读 `base/`。子域读 `domain/`。代码分包、代码规范、函数流程：子域有专页就按子域，没有则读 `base/`。
 - 目录规范：`doc/knowledge/main/spec-directory-structure.md`。新建或移动路径前读全文。
-- 代码分包：`doc/knowledge/main/spec-code-packaging.md`。写 `futty_golang/back_end/` 的 Go 时再读。
+- 代码分包：`doc/knowledge/base/spec-code-packaging.md`。写 `futty_golang/back_end/` 的 Go 时再读。
 - Agent Skill 索引：`agents/agent-index.md`。新建 Skill 落在 `agents/skills/<name>/SKILL.md`。
-- 交付门禁：`doc/knowledge/spec-ai-delivery.md`。已有需求目录时先读该目录的 `workflow-context.md`，再跑 `npx --yes tsx workflow/src/cli.ts next <需求目录>`。
+- 交付门禁：`doc/knowledge/main/spec-ai-delivery.md`。已有需求目录时先读该目录的 `workflow-context.md`，再跑 `npx --yes tsx workflow/src/cli.ts next <需求目录>`。
 
 ## 落盘
 

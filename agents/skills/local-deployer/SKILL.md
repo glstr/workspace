@@ -368,5 +368,5 @@ open http://localhost:5173/
 | 前端 API / Kibana URL | [futty_golang/front_end/snow_world/src/config/api.ts](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/front_end/snow_world/src/config/api.ts) |
 | 构建 / 启动脚本 | [build_backend.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/build_backend.sh)、[start_all.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/start_all.sh) |
 | Nginx 代理配置（可选） | [nginx.conf](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/back_end/conf/nginx_conf/nginx.conf) |
-| 更详细的架构文档 | [doc/knowledge/main/spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-architecture.md) |
+| 更详细的架构文档 | [doc/knowledge/base/spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-architecture.md) |
 

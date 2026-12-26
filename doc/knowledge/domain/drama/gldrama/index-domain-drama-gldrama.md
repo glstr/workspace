@@ -1,5 +1,8 @@
 # knowledge-domain-drama-gldrama 索引
 
+
+本方向清单见 [manifest-gldrama.md](./manifest-gldrama.md)。
+
 内容分发 iOS 工程（目录名 gldrama）。
 
 ## 文档

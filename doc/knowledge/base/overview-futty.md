@@ -34,7 +34,7 @@ infra/{db,cache,rpc,...}  基础设施
 
 ### 3.2 模块划分
 
-代码仓 `futty_golang/` 的业务落盘只使用：`front_end`、`ios_app`、`back_end`、`scripts`、`sql`。workspace 根另有 `doc/`、`data/`、`agents/`。从 workspace 引用代码时带 `futty_golang/` 前缀。详见 [spec-directory-structure.md](./spec-directory-structure.md)。
+代码仓 `futty_golang/` 的业务落盘只使用：`front_end`、`ios_app`、`back_end`、`scripts`、`sql`。workspace 根另有 `doc/`、`data/`、`agents/`。从 workspace 引用代码时带 `futty_golang/` 前缀。详见 [spec-directory-structure.md](../main/spec-directory-structure.md)。
 
 | 模块 | 路径 | 说明 |
 |------|------|------|
@@ -55,7 +55,9 @@ infra/{db,cache,rpc,...}  基础设施
 - **domain/drama/** - 内容分发/变现/制作/分销（walker、operations、maker、seller、gldrama iOS）
 - **domain/minigame/** - 小游戏（`minigame/` + wechat-minigame）
 
-仓库级 Agent 交付规则见 [spec-ai-delivery.md](../spec-ai-delivery.md)。
+知识库目录与文件规则见 [spec-knowledge.md](../spec-knowledge.md)。
+
+仓库级 Agent 交付规则见 [spec-ai-delivery.md](../main/spec-ai-delivery.md)。
 
 ## 5. 核心流程
 
@@ -78,7 +80,7 @@ infra/{db,cache,rpc,...}  基础设施
 
 ### 5.3 Agent 交付流程
 
-推进 **RD** 时：先跑 Delivery CLI `next`，只做下一 **Delivery Gate**；页面绿灯与自述不算 **All Passed**。细则见 [spec-ai-delivery.md](../spec-ai-delivery.md)。
+推进 **RD** 时：先跑 Delivery CLI `next`，只做下一 **Delivery Gate**；页面绿灯与自述不算 **All Passed**。细则见 [spec-ai-delivery.md](../main/spec-ai-delivery.md)。
 
 ## 6. 服务部署
 

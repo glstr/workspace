@@ -1,5 +1,8 @@
 # knowledge-domain-drama-drama_walker-back_end-growth 索引
 
+
+本方向清单见 [manifest-growth.md](./manifest-growth.md)。
+
 增长领域：奖励任务与推荐用户侧。
 
 ## 文档

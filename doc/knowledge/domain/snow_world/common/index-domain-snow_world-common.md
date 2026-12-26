@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world-common 索引
 
+
+本方向清单见 [manifest-common.md](./manifest-common.md)。
+
 跨分类共享：跨业务分类复用的能力：chat/LLM、路由/网络工具、视频、文件、cmd、debug 等。代码落 `back_end/projects/common/` 与 `infra/`。
 
 ## 文档

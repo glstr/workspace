@@ -17,8 +17,8 @@
 | front_end | Web 前端工程根 |
 | back_end | Go 后端工程根（application / projects / infra） |
 | ios_app | 原生 iOS 工程根 |
-| doc/knowledge | 知识库：main / domain / base |
-| doc/rd | 需求四件套，不按知识库三目录归类 |
+| doc/knowledge | 知识库：main / base / domain；自身规范是根目录 spec-knowledge.md |
+| doc/rd | 需求四件套，不按知识库正文目录归类 |
 
 ## 3. 后端总分层（概念）
 
@@ -28,4 +28,4 @@
 | projects | 按业务分类的 handler → service → repo |
 | infra | 存储 client、日志、配置等横切能力 |
 
-细则见 [spec-code-packaging.md](./spec-code-packaging.md)。模块划分见 [spec-architecture.md](./spec-architecture.md)。
+细则见 [spec-code-packaging.md](../base/spec-code-packaging.md)。模块划分见 [spec-architecture.md](../base/spec-architecture.md)。

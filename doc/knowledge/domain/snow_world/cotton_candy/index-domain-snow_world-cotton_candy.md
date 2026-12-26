@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world-cotton_candy 索引
 
+
+本方向清单见 [manifest-cotton_candy.md](./manifest-cotton_candy.md)。
+
 棉花糖家园 iOS 工程。
 
 ## 文档

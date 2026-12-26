@@ -1,5 +1,8 @@
 # knowledge-domain-drama 索引
 
+
+本方向清单见 [manifest-drama.md](./manifest-drama.md)。
+
 内容分发 / 制作 / 变现项目。覆盖 walker 用户端、operations 配置、maker 制作、seller 分销及原生端。
 
 

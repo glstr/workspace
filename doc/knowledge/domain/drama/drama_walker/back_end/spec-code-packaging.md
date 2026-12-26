@@ -1,6 +1,6 @@
 # drama_walker 代码分包规范
 
-> 约束 drama_walker 后端的领域名、命名和对象。读者是写该服务 Go 代码的人。同步日期：2026-12-13。层序和目录形态遵守 [项目总体设计](../../../../main/overview-futty.md) §3.1 / §3.2，以及 [项目代码分包规范](../../../../main/spec-code-packaging.md)。本文不另起一套目录。未写明的条款继承项目代码分包规范。
+> 约束 drama_walker 后端的领域名、命名和对象。读者是写该服务 Go 代码的人。同步日期：2026-12-13。层序和目录形态遵守 [项目总体设计](../../../../base/overview-futty.md) §3.1 / §3.2，以及 [项目代码分包规范](../../../../base/spec-code-packaging.md)。本文不另起一套目录。未写明的条款继承项目代码分包规范。
 >
 > 新文件落在 `projects/drama_walker/{handler,service,repo}/<领域>/`。存量若仍是「领域目录套 handler/service/repo」，不作为新文件的样板。用户、钱包、激励的写操作仍共用 `internal/account` 的一把内存锁；领域 service 是 handler 的入口。推荐库的存储对象是 `Memory*`（JSON 文件），内容目录的业务对象在 `repo/content/model`。接入 MySQL 时再增加 `Mysql*` 与 dal 转换，不在内存实现上预置空的 Mysql 类型。
 

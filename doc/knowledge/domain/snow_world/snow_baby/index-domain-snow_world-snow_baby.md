@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world-snow_baby 索引
 
+
+本方向清单见 [manifest-snow_baby.md](./manifest-snow_baby.md)。
+
 宝宝手账 iOS 工程。
 
 ## 文档

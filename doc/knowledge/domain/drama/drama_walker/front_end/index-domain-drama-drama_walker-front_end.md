@@ -1,5 +1,8 @@
 # knowledge-domain-drama-drama_walker-front_end 索引
 
+
+本方向清单见 [manifest-front_end.md](./manifest-front_end.md)。
+
 drama_walker Web 用户端。
 
 ## 文档

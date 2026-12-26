@@ -1,5 +1,8 @@
 # knowledge-domain-snow_world-baby-journal 索引
 
+
+本方向清单见 [manifest-baby-journal.md](./manifest-baby-journal.md)。
+
 宝宝手账：家庭私密成长记录：账号/家庭/宝宝/手账/成长/礼物/探索/备份；含棉花糖家园等子主题。
 
 ## 文档

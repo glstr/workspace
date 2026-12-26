@@ -23,8 +23,8 @@
 | 场景 | 优先 Invoke 的 Skill |
 |------|-------------------|
 | 开新需求 / 立项 / 写 PRD / 开 Tech Design / 给已有 RD 加功能 / 更新进度 | **rd-workflow**（对照 RD005；新增功能：需求→技术文档→代码→最后 progress）|
-| 新增 / 修改代码 / 改文档前需先读知识库 | knowledge-aware（先读 main/domain/base；用户要求才同步）|
-| 建知识库目录骨架 / 新增 domain·main·base 文档 | knowledge-builder（仅三目录；索引 index-xxx，规范 spec-xxx，总体设计 overview-xxx）|
+| 新增 / 修改代码 / 改文档前需先读知识库 | knowledge-aware（先读 spec-knowledge / main / base / domain；用户要求才同步）|
+| 建知识库目录骨架 / 新增 domain·main·base 文档 | knowledge-builder（正文目录 main/base/domain；自身规范是根目录 spec-knowledge.md；索引 index-xxx，规范 spec-xxx，清单 manifest-xxx，总体设计 overview-xxx）|
 | 创建 / 新增一个 Skill 本身 | skill-factory（强制写入 `agents/skills/` + 更新索引 + 验证）|
 | 启动 / 停止 / 重启 / 看日志 全栈服务 | local-deployer（封装 start_all.sh）|
 | 发飞书消息 / 建文档 / 日历 / 审批 | feishu-cli（封装 lark-cli）|
@@ -35,4 +35,4 @@
 | 调研海外支付平台的能力、价格、接入、促销、扣费失败、汇率 | **overseas-payment-research**（苹果、Google Play、Stripe、PayPal；官方文档成文）|
 | 从需求做到合入主干 / 检查 RD 下一阶段 | **delivery-workflow**（Delivery CLI 为门禁真源；先 next；部署＝开发分支推远端并合入 master；主 Agent 调度，每段新建子 Agent）|
 | 代码评审 / CR / review 分支、PR、diff / 合并前看改动 | **project-code-review**（功能、影响、CR 意见；交付门禁无阻塞时写 cr.json 并进入下一段）|
-| 整理/重写调研或技术方案（流程图、架构图、数据流、状态机、ER、对照表、附录参考） | **visual-research-doc**（飞书用 whiteboard Mermaid；文末附录原始参考）|
+| 明确要调研某项内容并输出调研文档 | **visual-research-doc**（先确认主题与业务/技术偏向；按对应维度成文；关系画图，对比用表）|

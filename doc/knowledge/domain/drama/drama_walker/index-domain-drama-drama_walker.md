@@ -1,5 +1,8 @@
 # knowledge-domain-drama-drama_walker 索引
 
+
+本方向清单见 [manifest-drama_walker.md](./manifest-drama_walker.md)。
+
 内容分发用户端：区分前端与后端；后端再分用户 / 内容 / 变现 / 增长。
 
 ## 文档
