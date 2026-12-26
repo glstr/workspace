@@ -1,133 +1,107 @@
 # 代码评审报告
 
-固定点：`futty_golang` 的 `master`（`0231f8b25c9a9ceb577ebb0dea741f6e0c3e07af`）。分支 `feat-profile-refactor`。`master..HEAD` 无提交，改动均未提交。
-变更：`git -C futty_golang diff --merge-base master`（13 个已跟踪文件）；未跟踪代码文件 6 个（`handler/user/profile.go`、`service/user/profile.go`、`repo/user/avatar.go`、`ProfileEdit.tsx`、`Settings.tsx`、`public/images/default-avatar.svg`）。workspace 相对 `main` 另有 `agents/` 下 visual-research-doc 改动，以及未跟踪的 RD008 需求目录。只有一组 `profile-refactor`。本报告按当前 diff 与当前源码独立评审。
+固定点：`futty_golang` 的 `master`（`248981031bcef59dd77bc50688e99f56a4217864`）
+变更：`git -C futty_golang diff --merge-base master`；`master..HEAD` 无提交。未跟踪产品文件 2 个：`front_end/drama_walker/src/pages/Login.tsx`、`back_end/projects/drama_walker/repo/user/auth_guest_test.go`。本轮产品改动均未提交。HEAD 等于当前 master，其上叠未提交 RD008 改动。当前 master 已含 RD009（`2489810 RD009: 首页重构落地，目录分页与首页三段结构。`）。
 
-`workflow.env` 的 `code=` 为 19 条，与本次代码改动路径一致，文件均存在，文件名均出现在 `tech-design.md` §4.2。
+本轮按当前源码独立评审，不沿用上一轮 `approved`。评审范围是 RD008 产品路径：后端 `features_v08.go`、`internal/account/service.go`、`repo/user/auth.go`、`service/user/auth.go`、`service/user/google_token.go`、`user/handler/handler.go`；前端 `App.tsx`、`config/api.ts`、`index.css`、`Me.tsx`、`Settings.tsx`；未跟踪的 `Login.tsx` 与 `auth_guest_test.go`。`scripts/delivery_workflow/src` 下 `cli.ts`、`evaluate.ts`、`repair_legacy_rds.ts`、`self_test.ts`、`types.ts` 按指定排除。`.worktrees/` 不纳入。工作区另有 `back_end/infra/utils/projectpath.go`、`ai-workbench` 交付路径和 `SkillAdmin.tsx` 的未提交改动，不属于本需求产品 diff，不纳入。
 
-对照当前工作区源码编译独立进程 `127.0.0.1:18893` 后实测：
+本轮只有一组 `profile-refactor`。`Account.tsx`、`ProfileEdit.tsx`、`handler/user/auth.go`、`Home.tsx` 相对固定点无 diff。前端退登后回到 `/me`，由现有 `ensureGuest` 调用 `POST /drama_walker/auth/guest`。
 
-- 游客发号：先发游客 `1001`，再注册账密得到 `1002`，再对新设备发游客得到 `1003`，没有占用账密 `1002`。随后用账密 token 读 `/drama_walker/me` 仍为 `account_type=password`、昵称「账密昵称CR」、`bindings` 含账密用户名。
-- 账密退出后再发新游客：新游客 `1004`，昵称「游客1004」，不是账密昵称；账密账号重新登录后仍是 `password` 与改过的昵称。
-- 游客 cookie 与账密 Bearer 同时出现且两枚 token 不同时，`GET /drama_walker/me` 与 `POST /drama_walker/profile/update` 落到账密 userID；只带 cookie 或只带 Bearer 时仍按该枚 token 解析。
-- Google：`127.0.0.1:8883` 上非 JWT 的 `id_token` 返回 2002；Client ID 为空的独立进程返回 2001；测试令牌关闭且已配置 Client ID 的独立进程上 `test-google:` 返回 2003。`google_token.go`、`google_conf.go` 相对 `master` 无 diff。
-- 同一独立进程上 `tests/be.py` 22 条全部通过，含 RG-03。
+相对 master 的当前工作区核对：
+
+- `api.ts`：保留 RD009 的 `CatalogListQuery`、`catalogAPI.list` 的 `sort` / `offset` / `limit` 与返回里的 `total` / `has_more`，以及 `configHome`、搜索、钱包、付费墙等既有封装；同时新增 RD008 的 `oauthGoogle`，并把 `oauthMock` 返回类型补上 `avatar_url`。
+- `index.css`：保留 RD009 的 `.home-hero`、`.home-tagline`、`.home-fail`、`.feed-sentinel`、`.shelf`；同时新增 RD008 的 `.user-avatar.clickable` 与 `.login-page` / GIS 覆盖层样式。
 
 ## 代码实现的功能
 
-这次代码实现了 RD008 的 F01～F05。调用方能看到的行为如下。
+本轮代码覆盖 F01、F04、F05、F06 中「头像登录、登录页、三方头像昵称、设置页退登」，以及为满足 AC-18 而调整的游客签发。F02、F03 既有能力本轮未改实现。调用方能看到的行为如下。
 
-- **F01 个人中心布局**：`/me` 标题为「我的」。自上而下为头部用户卡片（有 `avatar_url` 则显示该地址，否则 `/images/default-avatar.svg`；昵称；账号类型中文标签；`ID：<user_id>`；「编辑资料」）、资产区、四宫格（播放历史 `/history`、我的收藏 `/favorites`、付费墙 `/paywall`、激励中心 `/rewards`）、账号区、设置入口「设置」。加载中显示「加载中…」；失败显示原因和「重试」；底部 TabBar 仍在。个人中心不再出现「中文 / English」和「开启通知」按钮。宽度不超过 430px 时用户卡片与四宫格改为更窄的栅格。
-- **F02 资产区**：金币卡按千分位显示 `coins`。VIP 卡在 `vip=true` 且 `vip_expire_at` 晚于当前时间时显示「已开通」和「到期 YYYY-MM-DD」，否则「未开通」。两张卡都跳转 `/paywall`。数据来自 `GET /drama_walker/me`。从付费墙回到 `/me` 会重新挂载并加载。
-- **F03 编辑资料**：新增路由 `/me/edit`。可改昵称、选择 JPG/PNG/WEBP（不超过 2MB）并预览；格式或大小不符时在头像模块提示且不预览。昵称去空格后须 1～20 字，否则保存按钮不可用。两项都未改时保存直接回 `/me`；两项都改时先上传头像再改昵称；失败停在编辑页并显示后端原因。后端新增 `POST /drama_walker/profile/update`、`POST /drama_walker/profile/avatar`、`GET /drama_walker/profile/avatar_file/{name}`。昵称后端 `TrimSpace` 后按 Unicode 字符数校验。头像按文件头识别 JPEG/PNG/WEBP，大小按实际上传字节不超过 2MB。`/me` 增加 `avatar_url`。写接口从 token 取 userID。游客与已登录都可编辑。游客 mock 升级时，当前昵称去空白后非空则保留原昵称。独立进程实测：游客改昵称「游客新名」后 mock 升级，userID 不变，昵称仍为「游客新名」，`bindings` 含 google。
-- **F04 独立设置页**：新增路由 `/settings`。语言切换沿用 `getLang` / `setLang`，当前项高亮，写入本地后立即生效。仅非游客显示通知开关；进入页时读 `/me` 的 `notify_enabled`。开关接口为 `POST /drama_walker/settings/notify`。首次打开且尚未领过通知奖励时走现有 `PushReward`（20 金币），前端在 `reward>0` 时提示「+N 金币」；再关再开 `reward=0`。关闭不扣回金币、不清 `pushClaimed`。从未写过开关时：已领过通知奖励则开关为开，否则为关。游客调开关返回「游客不能设置通知开关」。前端保存失败时把开关拨回操作前状态。服务端发奖失败且不是 `ErrAlreadyDone` 时回滚本次开关写入。
-- **F05 账号区**：游客显示「未绑定任何账号」、Google/Meta/TikTok 升级（仍走现有 `oauthMock`）和「账密登录」进入 `/account`。已登录显示 `bindings`：账密带用户名，Google/Meta/TikTok 显示「已绑定」。退出先 `confirm`，确认后调现有退出接口；接口失败仍清本地 token，再按游客签发回到游客态。`/me` 先认 RD006 会话，失败再认账号表会话。`bindings` 合并账号表绑定与 RD006 oauth 表的 google/meta。
-- **游客发号避开已占用 userID**：`repo/user/auth.go` 的 `GuestLogin` 在为本设备新建游客时，跳过 RD006 `users` 里已有的 ID，以及 `userIDOccupied` 回报已占用的 ID。`service/user/auth.go` 在 `New` 与每次 `GuestLogin` 时把占用检查接到 `account.DefaultService.UserIDOccupied`，查询账号表是否已有该 userID。独立进程上，账密账号注册后再发新游客，新游客拿到未占用 ID，账密 `/me` 仍是正式账号。
-- **游客镜像不改正式账号**：`internal/account/service.go` 的 `MirrorRDSession` 在入站类型为 `guest`、且账号表里已有非 guest 账号时直接返回，不改 `AccountType`，也不把该游客 token 写入账号表会话。
-- **登录态取值**：`handler/user/auth.go` 的 `accessToken` 同时读 cookie `dw_token` 与 `Authorization: Bearer`。两枚都非空且内容不同时返回 Bearer；只带其一，或两枚相同，则 cookie 优先、否则 Bearer。`Me`、`ProfileUpdate`、`ProfileAvatar`、`SettingsNotify` 都调用该函数。浏览器在游客签发后会带上 `dw_token`，账密登录只改 `localStorage` 的 Bearer，两枚会同时出现且不同；此时个人中心、改昵称、传头像、改通知开关都按账密 token 解析。账号页真实 Google 登录走 `postAuth`，请求不带 Bearer，只带 cookie，行为与只带 cookie 时一致。
-- **`GET /drama_walker/me`**：返回 `user_id`、`username`、`nickname`、`account_type`、`coins`、`vip`、`vip_expire_at`、`device_id`，并新增 `avatar_url`、`bindings`、`notify_enabled`。`user_id` 为数字。无 token 或两种会话都无效时返回 `code=1`「token 已过期」。
-- **RD007 Google 登录（账号页）**：`BindOAuth` 的 google 分支仍走 `GoogleTokenVerifier.Subject`；`oauthCode` 仍映射 2001/2002/2003。个人中心 Google 升级仍走 mock，与 PRD §7.2 第 1 条及技术文档「不改三方校验方式」一致。独立进程上真实 Google 绑定后 `/me` 的 `account_type=google`，`bindings` 含 google，userID 与绑定前游客相同。
+- **F01 头像登录入口**：`/me` 仍按头部用户卡片、资产区、功能宫格、账号区、设置入口分块。头部保留头像、昵称、账号类型标签、`ID：<user_id>` 和「编辑资料」。`account_type` 为空或 `guest` 时，头像带可点样式，点击进入 `/login`。已正式登录用户点击头像不跳转。
+- **F05 账号区只展示绑定**：游客账号区显示「未绑定任何账号」和「点击头像登录」。不再出现 Google / Meta / TikTok 升级按钮、「账密登录」入口和「退出登录」。已登录仍展示已绑定列表：账密带用户名，Google / Meta / TikTok 显示「已绑定」。
+- **F06 登录页**：新增路由 `/login`。页头可返回 `/me`。页面只提供文案为 Google、Facebook、TT 的三个按钮，没有账密入口。Facebook 调用现有 mock 升级且 `provider=meta`；TT 调用 mock 且 `provider=tiktok`。失败时把原因写在本页，不跳走。返回不改登录态。已正式登录用户打开 `/login` 会回到 `/me`。
+- **F06 Google 登录页入口**：配置了 `VITE_GOOGLE_CLIENT_ID` 时，登录页加载 GIS，并用 `renderButton` 承接点击。拿到 `credential`（`id_token`）后调用现有 `POST /drama_walker/auth/oauth/google`。未配置 Client ID 时提示「未配置 Google 登录，暂不可用」并停在登录页。用户取消或超时未完成时提示「Google 登录未完成」，三个按钮恢复可点，仍停在登录页。覆盖层带 `aria-hidden="true"`。
+- **F06 三方登录写头像和昵称**：mock 升级先落盘该渠道预置 PNG，成功后再把昵称写成 `google用户` / `meta用户` / `tiktok用户` 加 subject，并覆盖游客阶段已改昵称和头像。头像落盘失败时接口失败，账号保持升级前状态。mock 成功响应增加 `avatar_url`，原有 `token`、`user_id`、`nickname` 仍在。游客升级后 userID 保持为升级前游客。同一 mock subject 再次登录仍走已有绑定，回到原账号。
+- **F06 Google 绑定后写资料**：Google 校验顺序与错误码仍走原分流。校验通过后读取 JWT 的 `name`、`picture`。测试令牌没有这两项时，昵称回退为 `google用户` 加 subject，头像回退为 Google 渠道预置 PNG。`picture` 以 `https://` 开头时直接作为 `avatar_url`。资料先写入账号表，再执行绑定；绑定失败则把昵称和头像恢复为写入前的值。同一 Google subject 再次登录仍按 `BoundUserID` 回到原账号。个人中心再读 `/drama_walker/me` 的 `nickname`、`avatar_url` 展示。
+- **F04 设置页退登**：已正式登录用户在 `/settings` 看到「退出登录」。点击后 `window.confirm('确认退出登录？')`；取消则留在设置页。确认后调用现有退出接口；接口失败仍清本地 token，然后回到 `/me`。`/me` 再游客签发。游客进入设置页不显示退登。个人中心不再提供退登。
+- **退登后游客签发**：设备映射用户在 RD006 已不是 `guest`，或账号表类型已不是游客时，`GuestLogin` 新开游客号并改写设备映射。账密登录不改设备上的游客映射，退登后仍回到该游客。Google 绑定会把 RD006 用户改成正式类型；Facebook / TT mock 升级只改账号表，`AccountStillGuest` 仍能识别不能复用。新开游客之后，同一设备再次游客签发复用这个新游客。
+- **`/account`**：本轮未改 `Account.tsx`。账号页仍用既有设备注册、游客登录、Google 官方按钮、账密登录与注册、三方 mock。
+- **RD009 首页能力保留**：`Home.tsx` 仍按热度分页拉目录，首页三段结构和 `catalogAPI.list` 分页参数仍在。本次 `api.ts` / `index.css` 的 RD008 增量没有删掉这些 RD009 落点。
 
 ## 对现有系统的影响
 
-- **打开个人中心 / 账号页登录后进 `/me`**：`/me` 从只返回 `user_id`、`account_type`、`device_id` 变为返回完整资料。账密 token 与 mock 升级 token 可以读到资料。浏览器同时带游客 cookie 与账密 Bearer 时，按 Bearer 解析账密身份，个人中心显示账密卡片与已绑定列表。播放页 `PlayVideo` 用 `/me` 的 `vip` 决定是否出插屏；`/me` 恢复 `vip` 后，识别到 VIP 身份时会跳过插屏。
-- **个人中心旧流程**：平铺按钮改为分块；语言切换和通知领奖从个人中心迁到设置页；退出登录增加确认。宫格仍进原路由，目标页未改。
-- **游客签发**：新设备游客不再领取账号表里已被账密或其他账号占用的 userID。同一设备再次游客登录仍复用该设备已有游客。退出账密后前端清 token 再游客签发，新游客是独立游客资料，不会沿用账密昵称。
-- **游客 mock 升级**：`OAuthMock` 在昵称非空时保留原昵称，不再改写成「google用户…」一类默认名。运营后台用户列表仍读 `Nickname`，改过的昵称会同步可见。mock 升级不改 RD006 的 `dw_token` cookie；升级后前端把新 token 写入 `localStorage`，随后 `/me` 因 cookie 与 Bearer 不同而走 Bearer，读到升级后的账号表资料。
-- **通知奖励**：设置页首次打开与 `POST /drama_walker/reward/push` 共用 `pushClaimed`；已领过则 `reward=0`。关闭开关不扣回金币。激励中心页面本身没有通知领奖按钮。
-- **账号内存**：`User`（`user/repo/model/user.go`）增加 `AvatarURL`；`memStore` 新增 `notifySet` / `notifyOn`。进程重启后账号与开关仍丢失。头像文件写入 `data/drama_walker/avatars/`（`data/` 已被 gitignore）。
-- **RD007 Google 登录（账号页）**：本次 diff 未改 google 校验路径，账号页真实 Google 登录与 `master` 一致。真实 Google 登录会写入新的 `dw_token`，`postAuth` 同时 `setToken`，随后 cookie 与 Bearer 相同，`/me` 按该 token 解析。
-- **RD006 绑定接口**：`oauth()` 也走 `accessToken`。账号页 Google/Meta 绑定请求不带 Bearer，仍用 cookie。若某次请求同时带上与 cookie 不同的 Bearer，绑定会按 Bearer 找 RD006 会话；账密 token 不在 RD006 会话表里时返回未授权。现有账号页前端不会发出这种组合。
-- **路由**：`application/drama_walker/router.go` 增加四条资料/设置路由；`GET /me` 仍指向 `userauth.Me`。
-- **前端 API 类型**：`MeInfo` 增加可选新字段；新增 `updateProfile`、`uploadAvatar`、`setNotify`。上传头像不强制 `Content-Type: application/json`。`getJSON` / `postJSON` / 头像上传都未设置 `credentials: 'omit'`，同源请求会带上 `dw_token`。
-- **退出**：`POST /drama_walker/auth/logout` 仍只删账号表会话，不删 RD006 会话；前端清本地 token 后重新游客签发。与技术文档 §4.4 所记现状一致。
-
-未改付费墙计费、历史/收藏/激励页功能、MySQL、`i18n.ts` 已有词条。workspace 上 `agents/` 的 visual-research-doc 改动不属于本需求实现。
+- **打开 `/me`、游客升级、个人中心退登**：游客不再从账号区点升级或账密登录，改为点头像进 `/login`。个人中心退出登录流程迁出。已登录用户打开 `/me` 的分块、资产区跳转、宫格跳转、编辑资料入口保持。
+- **mock 升级**：`POST /drama_walker/auth/oauth/mock` 成功后不再保留升级前本地昵称和头像，改为该渠道昵称和预置头像。`/drama_walker/me` 与运营后台读到的登录后昵称随之变化。账号页若仍走 mock，也会看到同一套资料覆盖。响应多一个 `avatar_url`，旧字段仍在。
+- **Google 真实绑定**：校验方式、2001 / 2002 / 2003 分流未改。绑定成功后账号资料会被写成 Google 昵称和头像。账号页 Google 登录后再进 `/me`，头部展示也会变成 Google 资料。账号页自身按钮和请求代码未改。
+- **设置页**：语言切换、通知开关保持。已正式登录用户多出退登。游客设置页仍只有语言。
+- **当前用户资料接口**：`GET /drama_walker/me` 本轮不增字段。三方登录后 `nickname`、`avatar_url` 的取值改为该次登录写入的值。原 8 字段名未改。
+- **`/account`、付费墙、编辑资料写接口、通知开关接口、退出接口路径**：本轮未改这些实现。
+- **游客签发**：`POST /drama_walker/auth/guest` 仍走 RD006 设备映射。设备对应用户仍是游客时，继续签发该游客。设备对应用户已是账密以外的正式号（Google / Facebook / TT 升级后）时，改为新开游客。正式账号 token 失效后再次游客签发，也不会再把已升级正式号签回来。账密账号是另一 userID，退登后设备仍对应原游客，签发回到该游客。
+- **RD009 首页**：目录分页、首页 hero / shelf / feed 样式与 `Home.tsx` 无本轮 diff。`api.ts` 与 `index.css` 在 RD009 已合入的 master 上只追加 RD008 登录页相关封装和样式。
+- **存储**：账号仍在进程内存。mock / Google 回退头像写入 `data/drama_walker/avatars/`。进程重启后账号丢失，与现有存储方式一致。
 
 ## 代码CR意见
 
 无阻塞性问题。
 
-1. **严重程度：次要**  
-   位置：`doc/rd/drama_walker/RD008-profile-refactor/tests/be.py`。  
-   依据：FE-13 依赖「账密注册后，退出再游客签发不得领到账密 userID」。当前 `GuestLogin` 已跳过账号表占用 ID，独立进程实测账密 `/me` 在后续游客签发后仍为 `password`。现有 BE 用例覆盖账密 `/me`、退出失效、cookie 与 Bearer 不一致，没有单独断言「新游客 user_id 不等于刚注册的账密 user_id」。  
-   改法：补一条先注册账密、再对新设备游客登录的用例，断言新游客 ID 不同于账密 ID，且账密 `/me` 仍为 `account_type=password`。本条只记测试缺口，当前代码行为已正确。
+- **次要**。位置：`futty_golang/front_end/drama_walker/src/pages/Login.tsx` 第 118–123 行；`index.css` 第 743–747 行。依据：技术设计「登录页用文案为「Google」的按钮触发 GIS」。`renderButton` 仍写 `width: 320`。覆盖层已用 CSS 把内部 `div` / `iframe` 拉到 100%，窄屏点「Google」文字区域可以打开 Google 账号页。改法：按槽位实际宽度调用 `renderButton`，与可见按钮宽度对齐。
+- **次要**。位置：`futty_golang/front_end/drama_walker/src/pages/Login.tsx` 第 153 行。依据：PRD F06 登录页提供 Google / Facebook / TT。Facebook / TT 每次用 `web-${Date.now()}` 作为 mock subject，退出后再点同一按钮会得到新 subject，不会走「同一 subject 回到原账号」。后端同一 subject 再登录仍回原账号，单测 `TestGuestLoginOpensNewGuestAfterOAuthUpgrade` 覆盖 Google 这条路径。登录页 subject 生成方式与改版前个人中心 mock 按钮相同。改法：若验收要求同一浏览器再次点 Facebook / TT 回到原账号，登录页需要稳定 subject；本轮规格写的是沿用现有 mock 升级语义。
+- **判断**。位置：`futty_golang/back_end/projects/drama_walker/internal/account/features_v08.go` 第 115–133 行、第 170–176 行、第 196–201 行。气味：重复代码。三处都是解锁、写渠道头像、再加锁。改法：收成一处「写渠道头像并回填」再给各分支调用。
+- **判断**。位置：`futty_golang/back_end/projects/drama_walker/internal/account/features_v08.go` 第 12 行、`internal/account/service.go` 第 467–480 行。依据：领域分包规范写「跨领域调用走对方的 service，不 import 对方的 repo」。`internal/account` 为写预置头像直接 import `repo/user`。该目录是存量内存账号包，技术设计也把写资料落在这里。气味按存量跨层调用记录，不升为硬违规。
 
-2. **严重程度：次要**  
-   位置：`handler/user/auth.go` 的 `Me`（约 110–113 行）；`service/user/profile.go` 的 `LoadProfile`（约 34–44 行）。  
-   依据：技术文档 §5.1 失败只约定无 token / 会话无效时返回「token 已过期」。`LoadProfile` 在 token 已解析成功、但 `account.Me` 失败时，handler 仍统一返回「token 已过期」。  
-   改法：仅在 `ResolveUserID` 失败时返回「token 已过期」；资料组装失败用单独错误文案。
-
-3. **严重程度：次要**  
-   位置：`front_end/drama_walker/src/pages/ProfileEdit.tsx` 的 `onPick`（约 71–72 行）。  
-   依据：多次选图会反复 `URL.createObjectURL`，成功、失败或卸载都未 `revokeObjectURL`。  
-   改法：替换预览或卸载时释放旧 blob URL。
-
-4. **严重程度：次要**  
-   位置：`front_end/drama_walker/src/pages/Settings.tsx`（约 14–31、98–99 行）；`ProfileEdit.tsx`（约 26–45、114 行）。  
-   依据：PRD F04 要求进入设置页读取开关。`/me` 失败时设置页只显示错误，没有重试，已登录用户看不到开关。编辑资料页加载失败同样没有重试。个人中心 F01 才把重试写成页面状态。  
-   改法：加载失败时给出重试，或失败时允许再拉一次 `/me`。
-
-5. **严重程度：判断**  
-   位置：`repo/user/avatar.go` 的 `ReadAvatar`（约 78–89 行）。  
-   依据：魔数识别失败时按扩展名回填 `Content-Type`。上传路径已校验魔数，正常文件走不到该分支；若磁盘上被换成非图片，仍可能按扩展名当图片返回。  
-   改法：读取时魔数失败直接当「头像不存在」。
-
-6. **严重程度：判断**  
-   位置：`user/service/service.go` 新增的 `UpdateNickname` / `SetAvatarURL` / `Bindings` / `NotifyEnabled` / `SetNotify`。  
-   依据：气味「中间人」。方法体只转发 `account.GetService()`，与该文件原有存量转发一致。新 handler 走的是 `service/user/profile.go`，并未调用这些转发方法。  
-   改法：维持存量即可；不必再为新接口加一层未使用的转发。
-
-7. **严重程度：判断**  
-   位置：`internal/account/service.go` 的 `SetNotify`（约 471–517 行）。  
-   依据：写开关与 `PushReward` 不在同一把锁内。失败回滚已覆盖单请求发奖失败。并发两次首次打开时，后一次可能在前一次回滚之后仍看到开关被改过。当前 `PushReward` 在内存路径上几乎只会返回成功或 `ErrAlreadyDone`，单用户设置页也有 `busy`。  
-   改法：若要收紧，把写开关与发奖放进同一临界区，回滚时核对当前值仍是本次写入。
-
-8. **严重程度：判断**  
-   位置：`service/user/auth.go` 的 `bindOccupiedIDs`（约 34–45 行）。  
-   依据：占用检查通过把 `account.GetService()` 断言成 `*account.DefaultService` 再调 `UserIDOccupied`。当前 `GetService` 只返回这一种实现，独立进程实测跳号生效。若以后换成其他 `Service` 实现，断言失败时回调返回 false，游客发号会重新可能撞上账密 ID。  
-   改法：把占用查询放到 `account.Service` 接口上，或在断言失败时视为占用并继续跳号。
+本轮无阻塞项。`cr.json` 写 `approved`。
 
 ## Standards
 
-硬违规：无。
+对照文件：`doc/knowledge/main/spec-directory-structure.md`、`doc/knowledge/main/spec-code-packaging.md`、`doc/knowledge/domain/drama/drama_walker/back_end/spec-code-packaging.md`、`doc/knowledge/base/spec-http-api.md`、`doc/knowledge/base/spec-storage-protocol.md`、`doc/knowledge/spec-ai-delivery.md`、`agents/skills/project-code-review/references/standards-baseline.md`。仓库无 `CODING_STANDARDS.md` / `CONTRIBUTING.md`。`doc/knowledge/base/` 尚无独立成篇的代码规范与函数流程规范。领域无单独代码规范或函数流程专页，分包以领域专页为准。
 
-- 交付与代码阶段：`workflow.env` 已列出本次 19 个代码路径；`tech-design.md` §4.2 已点名 `features_v08.go` 与 `repo/user/auth.go`。路径能对上领域分包专页与目录规范。
-- 分包：新增 `handler/user/profile.go`、`service/user/profile.go`、`repo/user/avatar.go` 落在 `projects/drama_walker/{handler,service,repo}/user/`；路由只在 `application/drama_walker/router.go` 注册。handler 未 import repo。头像目录走 `data/`。`service/user` 调用 `internal/account` 与存量用户服务一致。
-- 目录：前端页面在 `src/pages/`，默认头像在 `public/images/`，符合 `spec-directory-structure.md` §3.2。上传头像是运行时媒体，落 `data/`。
+- 目录：新增 `front_end/drama_walker/src/pages/Login.tsx`，路由加在 `src/App.tsx`，符合目录规范 §3.2 的 `src/pages/` 与 `App.tsx`。未跟踪测试落在既有 `repo/user/`，未新造顶级目录。
+- 分包：本轮未新增后端业务目录。改动落在技术设计点名的存量路径，以及 `repo/user/auth.go`、`service/user/auth.go`、`internal/account/service.go`。`BoundUserID`、`SetGuestReusable`、`reusableGuestLocked`、`allocGuestLocked` 都在用户仓储内。领域专页要求新文件落在 `handler|service|repo/<领域>/`；存量「领域目录套 handler」不作为新文件样板。`user/handler/handler.go` 只给 mock 响应补 `avatar_url`，仍由该 handler 调既有 service。`handler/user/auth.go` 的 `GuestLogin` 与 Google 绑定入口仍只调 service。
+- 跨层：`internal/account/features_v08.go` 新增 import `repo/user` 写头像文件。领域专页禁止跨领域 import 对方 repo。此处是存量 `internal/account`，且设计指定在 mock 升级时写头像。记入代码CR意见的「判断」，不作为硬违规阻塞。`service/user/auth.go` 通过回调读账号表类型，符合领域 service 入口。
+- HTTP：mock 升级仍走原 JSON 字段，只追加 `avatar_url`。Google 绑定响应封装未改。游客签发路径未改。与 `base/spec-http-api.md` 的通用 `error_code` 约定及 drama_walker 现有 `code`/`error_code` 并存写法一致。
+- 存储：头像仍落 `data/drama_walker/avatars/`，未把上传文件写入源码目录。符合目录规范对 `data/` 的约定。
+- 气味「重复代码」（判断）：`OAuthMock` 成功路径多处复制了「解锁写头像再回填」片段，见 `features_v08.go` 第 115–133 行、第 170–176 行、第 196–201 行。
+- 气味「神秘命名」等其余项：本轮新增名字如 `SetThirdPartyProfile`、`AccountStillGuest`、`SetGuestReusable`、`applyGoogleProfile`、`loginMock`、`BoundUserID`、`oauthGoogle` 能看出职责。未发现其它需单列的气味。
 
-气味（均为判断）：见意见 5、6、8。未发现神秘命名，或本次变更新增到必须抽公共模块的大段重复业务逻辑。格式化与 lint 已能拦住的项不重复报。当前源码 `go build` 通过。
+本轴无硬违规。判断项见上。
 
 ## Spec
 
-规格：`requirement.md`、`tech-design.md`。
+规格：`doc/rd/drama_walker/RD008-profile-refactor/requirement.md`、`tech-design.md`、`clarification.md`。
 
-已覆盖、抽查通过的主路径：
+对照本轮可观察行为：
 
-- 游客发号跳过账号表已占用 userID；游客镜像不把正式账号改成 guest。独立进程上账密注册后再发新游客，账密 `/me` 仍为 password。对应 FE-13、AC-17、AC-18，以及 PRD §7.3「游客签发、token 失效后重新签发」。
-- 登录态：cookie 与 Bearer 都非空且不同时取 Bearer；只带其一保持原行为。`/me`、改昵称、传头像、改通知开关都走 `accessToken`。独立端口实测账密登录后的浏览器组合能读到账密资料并改到账密账号。对应 AC-17、AC-07，以及 PRD §6「修改资料只能改当前 token 对应的 userID」。技术文档方案 B 在浏览器同时带游客 cookie 时成立。
-- F01 五区块、加载/失败重试、宫格四路由、去掉语言与通知按钮。
-- F02 金币千分位、VIP 过期当未开通、点击进 `/paywall`。
-- F03 独立编辑页、前后端昵称与头像校验、部分修改、`/me` 返回头像；mock 升级保留已有昵称。
-- F04 设置页、游客无开关、开关写入内存、首次打开复用 `PushReward`、老账号已领奖则开关默认开；发奖失败回滚开关。
-- F05 游客三按钮与账密入口、`bindings` 组装、退出确认、双路径 token。账密 `/me` 返回 `bindings` 含 `method=password` 与用户名；退出后原账密 token 读 `/me` 为 code=1；再游客签发得到游客资料。
-- PRD §2.3 / §7.3：账号页 Google 真实校验与 2001/2002/2003 仍在；个人中心升级仍走 mock。
+- 「没有正式登录（游客）时，点击头像进入登录页 F06；已正式登录用户点击头像不进入登录页。」（PRD §5.1）`Me.tsx` 第 82–88 行：游客 `nav('/login')`，非游客点击不跳转。「编辑资料」仍在第 95–97 行。此项已做。
+- 「页面只提供 Google、Facebook、TT 三个选项，登录页用户可见文案必须是这三项」「不提供账密登录。」（PRD §5.6）`Login.tsx` 第 187–205 行可见按钮只有这三个文案。此项已做。
+- 「Facebook 对应现有渠道 Meta；TT 对应现有渠道 TikTok。」（PRD §5.6）Facebook 调 `loginMock('meta')`，TT 调 `loginMock('tiktok')`。此项已做。
+- 「Google 真实校验沿用 RD007」（PRD §5.6）；技术设计：「Google 请求现有 Google 绑定接口，不走 mock。」「登录页用文案为「Google」的按钮触发 GIS；拿到 `id_token` 后调用现有 Google 绑定接口。」当前 `Login.tsx` 没有 `prompt()`。它用 `renderButton` 取 `credential`，再调 `/drama_walker/auth/oauth/google`。点击覆盖层后会打开 Google 账号页。取消或超时后停在登录页并恢复按钮。`renderButton` 宽度仍为 320，见次要项。
+- 「失败 | 显示后端返回原因，仍为游客，停留在登录页」（PRD §5.6）前端失败会 `setErr` 且不 `nav('/me')`。mock 先写头像再改账号；Google 先写资料，绑定失败则恢复资料。失败后服务端保持登录前状态。此项已做。
+- 「仅游客点击个人中心头像进入」（PRD F06）`Login.tsx` 第 46–63 行：当前用户不是游客则回 `/me`。此项已做。
+- 「个人中心账号区只展示绑定状态，不再放三个升级按钮、「账密登录」入口或退出登录。」（PRD F05）`Me.tsx` 账号区已去掉这些按钮，游客提示「点击头像登录」。「编辑资料」保留。此项已做。
+- 「三方登录成功后，个人中心头部展示该三方账号返回的头像和昵称；若游客此前改过本地昵称或头像，仍以三方返回的头像和昵称为准。」（PRD F06）mock 覆盖昵称并写渠道头像；Google 绑定成功后写 `name`/`picture` 或回退资料；`/me` 继续返回这两字段，头部读 `me.nickname`、`me.avatar_url`。userID 在游客 mock 升级与 Google `BindOAuth` 中保持当前用户。此项已做。
+- 「退登入口只出现在设置页，且仅已正式登录用户可见」「点击后弹出确认」（PRD §5.4）`Settings.tsx` 第 110–115 行仅 `me && !guest` 显示退登，第 62–71 行确认后调退出接口，失败仍清本地 token。个人中心已无退登。入口和确认已做。
+- 「确认后退出并回到游客状态」「不再显示原账号的昵称、头像、资产」（PRD F04 / AC-18）设置页清本地 token 后回到 `/me`，`ensureGuest` 再调 `/drama_walker/auth/guest`。账密退登后设备映射仍是原游客，`GuestLogin` 复用该游客，个人中心不再读账密昵称、头像、资产。Google 绑定后 RD006 用户类型不是 `guest`，再次签发新开游客。Facebook / TT mock 升级后 RD006 用户仍可能是 `guest`，`AccountStillGuest` 看到账号表已是 `oauth_meta` / `oauth_tiktok`，同样新开游客。新游客资料是「游客\<id\>」、空头像和该游客自己的资产，不是原正式号。此项已做。
+- 「设备仍对应游客时，游客签发仍回到这个游客。」当前 `reusableGuestLocked` 在映射用户仍是游客且账号表仍是游客时返回 true，不新开号。`TestGuestLoginKeepsMappedGuest` 覆盖这条。此项已做。
+- 「同一三方 subject 再次登录仍按现有绑定回到原账号。」Google `BindOAuth` 在 `oauth[provider|subject]` 已存在时直接签发原 userID；mock `OAuthMock` 在 `oauthBind` 已存在时登录原账号。Google 路径有单测：退登新开游客后，同一 `sub-logout` 再绑定回到原 userID。登录页 Facebook / TT 每次换新 subject，见次要项；后端同 subject 绑定未改丢。
+- 「账号页 `/account` 作为 RD006 / RD007 既有能力保留，行为不变」（PRD §5.6）`Account.tsx` 相对固定点无 diff。此项已做。
+- 「不改三方校验方式」（澄清边界）`google_token.go` 把原 `Subject` 校验顺序搬进 `Identity`，测试令牌、Client ID、JWT 顺序未改。此项已做。
+- 技术设计改动点 6 写 `handler/user/auth.go`「本轮不增字段」。该文件无 diff。`Me` 已返回 `nickname`、`avatar_url`，三方登录后读到的是账号表新值。不构成缺失。
+- 技术设计改动点 11：`api.ts` 增加 Google 绑定封装，`oauthMock` 继续给 Facebook / TT。当前 `oauthGoogle` 调 `/drama_walker/auth/oauth/google`；同时保留 RD009 的目录分页与 `configHome`。此项已做。
+- 技术设计改动点 12：`index.css` 补头像可点样式、登录页按钮。当前同时保留 RD009 首页 `.home-hero` / `.shelf` / `.feed-sentinel`。此项已做。
+- 技术设计改动点 18、19：`repo/user/auth.go` 的游客可复用判断与 `auth_guest_test.go` 已落地。v0.6 技术文档已点名这些落点。
+- 技术设计 §4.3 写「按现有游客签发逻辑回到游客状态」。PRD AC-18 要求退登后回到游客且不显示原账号资料。当前实现按 AC-18 调整了「映射用户已非正式号」时的签发结果；设备仍对应游客时行为保持。规格以 PRD 验收为准，此项按 AC-18 已做。
+- 多出来的行为：设备映射用户已非正式号时，游客签发新开游客号。这是为满足 AC-18 增加的行为，没有多做账密或其它登录方式。已正式登录用户打开 `/login` 回到 `/me`，也不改变登录页只服务游客的入口约束。
 
-未挡住验收主路径的缺口：意见 1 的撞号回归用例；意见 2～4 为失败文案、预览释放、设置页/编辑页失败重试。
-
-多出来的行为：`/me` 的 `user_id` 用数字（技术文档 §4.3 要求用数字）。mock 升级不再覆盖已有昵称，对应 AC-10。cookie 与 Bearer 不同时优先 Bearer，相对 `master` 上「cookie 优先」是本次为双登录态补上的取值规则。游客发号跳过已占用 ID、游客镜像拒绝覆盖正式账号，相对技术文档改动点 19「`GuestLogin` 原方法不改」是 FE-13 失败后的修补，调用方看到的游客签发仍成功，只是新游客不再领到账密已用的 ID。
+本轴未发现缺失、做错或多做且违反边界的实现。
 
 ## Security
 
+对照 `agents/skills/project-code-review/references/security-baseline.md`。只看这次 diff 新引入、且写得出输入、到达代码和后果的问题。
+
+- 注入：mock `provider` / `mock_id_token` 仍走原解析；头像文件名由 `SaveAvatar` 生成，读取接口沿用既有非法名拒绝。本次未把用户输入拼进路径或命令。
+- 越权：登录页仍用当前游客 token 调既有升级/绑定接口，没有新的跳过鉴权分支。`SetThirdPartyProfile` 只按服务端解析出的 userID 写资料。`BoundUserID` 只读已有绑定表。`GuestLogin` 在映射用户已非正式号时新开游客，避免无 token 的游客签发直接拿回正式号资料。
+- 加密与密钥：未新增硬编码口令或令牌。Google Client ID 仍来自既有前端环境变量。
+- 数据暴露：mock 响应新增的 `avatar_url` 是头像读取路径，不是密钥。
+- XSS：昵称、错误文案按 React 文本渲染。Google `picture` 仅在 `https://` 前缀下写入 `avatar_url`，页面用 `<img src>` 展示。
+- 预置头像 base64 是 1×1 PNG，不是密钥。
+
 本次 diff 无高置信安全问题。
-
-核对过的新入口：
-
-- 头像上传按文件头识别类型并限制 2MB；读文件拒绝 `..`、斜杠、反斜杠和 `filepath.Base` 不一致的名字。路径里带 `../` 的请求由路由层返回 404，没有读到目录外文件。
-- 写接口从 token 取 userID，不接受请求里的 user_id。cookie 与 Bearer 不一致时按 Bearer 解析，账密登录后改资料落到账密 userID。
-- 游客发号跳过账号表已占用 ID；游客镜像遇到已有正式账号时直接返回，不把正式账号改成 guest。
-- 昵称由 React 文本节点渲染。
-- 头像读取按技术文档不要求登录，文件名含随机段。
-- `POST /drama_walker/auth/oauth/google` 未改校验：非测试令牌走 JWT；`test-google:` 仅在测试令牌开关打开时可用。现网 8883 上错误令牌返回 2002；独立进程上未配置 Client ID 返回 2001，测试令牌关闭返回 2003。
-
-未把拒绝服务、限流、原有退出只清账号表会话记为本次发现。跨站带着 `dw_token` 打新的写接口：现网 CORS 允许任意 Origin 且 `AllowCredentials`，属于原有跨域策略加上本次新增写入口；未在浏览器里复现完整跨站步骤，不记为高置信发现。

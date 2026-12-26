@@ -15,7 +15,7 @@
 #
 # 脚本用无头 Chrome 打开真实页面，按页面做点击、输入、选文件，不断言 React 内部 state。
 #   FE-01 清空本地存储后打开 /me：五区块自上而下、底部 TabBar、标题「我的」
-#   FE-02 头部卡片：默认头像、昵称、标签「游客」、ID：、编辑资料入口
+#   FE-02 头部卡片：默认头像、昵称、标签「游客」、ID：、编辑资料入口；点头像进入 /login
 #   FE-03 宫格依次进入 /history、/favorites、/paywall、/rewards，每次返回
 #   FE-04 停掉后端后打开 /me 出现错误与「重试」；启动后端再点重试后五区块出现
 #   FE-05 金币与接口一致，VIP 未开通；点金币卡与 VIP 卡都进入 /paywall
@@ -24,10 +24,15 @@
 #   FE-08 个人中心没有「中文」「English」「开启通知」，点「设置」进入 /settings
 #   FE-09 设置页点 English，回首页再进设置：界面英文、选项高亮、刷新后仍英文
 #   FE-10 已登录账号进设置：首次打开通知提示「+20 金币」，再关再开不发奖，刷新后开关一致
-#   FE-11 游客进设置页：只有语言模块，没有通知开关
-#   FE-12 游客账号区三个升级按钮与账密入口；账密登录后返回；Meta 升级后 userID 不变、标签 Meta、升级按钮消失
-#   FE-13 账密登录后已绑定列表显示账密和用户名；退出先取消无变化，再确认回到游客
-#   FE-14 游客改昵称后点 Google 升级：userID 不变，昵称仍是刚改的
+#   FE-11 游客进设置页：只有语言模块，没有通知开关，没有退出登录
+#   FE-12 游客账号区提示点头像登录；点头像进登录页再点 Facebook：userID 不变、标签 Meta、展示三方昵称和头像
+#   FE-13 账密登录后已绑定列表显示账密和用户名；个人中心无退出；设置页退出先取消无变化，再确认回到游客
+#   FE-14 游客改昵称和头像后点头像进登录页再点 TT：userID 不变，展示 TT 昵称和头像，不再显示游客刚改的资料
+#   FE-15 登录页只出现文案为 Google、Facebook、TT 的按钮，没有账密登录
+#   FE-16 已正式登录用户点头像不进入登录页
+#   FE-17 登录页失败后仍为游客；点返回回到 /me 仍为游客
+#   FE-18 已正式登录用户进入设置页可见「退出登录」
+#   FE-19 三方登录后设置页退登回到游客：Facebook 登录后进设置页确认退出，回到 /me 为游客，不再显示原 Meta 昵称和头像
 #
 # 标准输出是测试报告（总结在前，明细在后）。全部通过退出码 0，否则 1。
 # 退出时停掉本脚本起的 Chrome；若后端被 FE-04 停掉，会再拉起 start-ch。
@@ -234,6 +239,12 @@ const helpers = `
   window.__tag = () => (document.querySelector('.account-tag') || {}).textContent || ''
   window.__uid = () => ((document.querySelector('.user-id') || {}).textContent || '').replace(/^ID：/, '')
   window.__avatar = () => (document.querySelector('.user-avatar') || {}).getAttribute('src') || ''
+  window.__clickAvatar = () => {
+    const img = document.querySelector('.user-avatar')
+    if (!img) return false
+    img.click()
+    return true
+  }
   window.__err = () => (document.querySelector('.state.error') || {}).textContent || ''
   window.__note = () => (document.querySelector('.state.ok') || {}).textContent || ''
   window.__tab = () => !!document.querySelector('.tabbar')
@@ -365,12 +376,14 @@ await send('Network.clearBrowserCookies')
   const tag = opened ? await evalJs('window.__tag && __tag()') : ''
   const uid = opened ? await evalJs('window.__uid && __uid()') : ''
   const edit = opened && (await evalJs(`(window.__text && __text() || '').includes('编辑资料')`))
-  const ok = opened && avatar.includes('default-avatar') && !!nick && tag === '游客' && !!uid && edit
+  const clicked = opened && (await evalJs('window.__clickAvatar && __clickAvatar()'))
+  const toLogin = clicked && (await waitFor(`location.pathname === '/login'`))
+  const ok = opened && avatar.includes('default-avatar') && !!nick && tag === '游客' && !!uid && edit && toLogin
   record(
     'FE-02',
-    '头部用户卡片',
+    '头部用户卡片与头像入口',
     ok,
-    `头像=${avatar || '无'}（期望默认头像）；昵称=${nick || '无'}；标签=${tag || '无'}（期望游客）；ID=${uid || '无'}；编辑资料入口=${edit ? '有' : '无'}`,
+    `头像=${avatar || '无'}（期望默认头像）；昵称=${nick || '无'}；标签=${tag || '无'}（期望游客）；ID=${uid || '无'}；编辑资料入口=${edit ? '有' : '无'}；点头像后路径=${await evalJs('location.pathname')}（期望 /login）`,
   )
 }
 
@@ -624,9 +637,10 @@ await send('Network.clearBrowserCookies')
   await inject()
   const hasLang = opened && (await evalJs(`document.body.innerText.includes('语言') && !!__btn('中文') && !!__btn('English')`))
   const hasNotify = opened && (await evalJs('window.__hasNotify && __hasNotify()'))
+  const hasLogout = opened && (await evalJs(`!!__btn('退出登录')`))
   const text = opened ? await evalJs('window.__text && __text()') : ''
-  const ok = opened && hasLang && !hasNotify
-  record('FE-11', '游客设置页无通知开关', ok, `语言模块=${hasLang ? '有' : '无'}；通知开关=${hasNotify ? '有' : '无'}；正文摘录=${(text || '').slice(0, 160)}`)
+  const ok = opened && hasLang && !hasNotify && !hasLogout
+  record('FE-11', '游客设置页无通知开关和退登', ok, `语言模块=${hasLang ? '有' : '无'}；通知开关=${hasNotify ? '有' : '无'}；退出登录=${hasLogout ? '有' : '无'}；正文摘录=${(text || '').slice(0, 160)}`)
 }
 
 // FE-12
@@ -641,27 +655,40 @@ await send('Network.clearBrowserCookies')
   const guestUi =
     opened &&
     text.includes('未绑定任何账号') &&
-    text.includes('Google 升级') &&
-    text.includes('Meta 升级') &&
-    text.includes('TikTok 升级') &&
-    text.includes('账密登录')
-  const toAccount = opened && (await evalJs(`window.__clickIncludes && __clickIncludes('账密登录')`))
-  const onAccount = toAccount && (await waitFor(`location.pathname === '/account'`))
-  await openMe()
-  await waitFor(`window.__five && __five()`)
-  const metaClicked = await evalJs(`window.__click && __click('Meta 升级')`)
+    text.includes('点击头像登录') &&
+    !text.includes('Google 升级') &&
+    !text.includes('Meta 升级') &&
+    !text.includes('TikTok 升级') &&
+    !text.includes('账密登录') &&
+    !text.includes('退出登录')
+  const clickedAvatar = opened && (await evalJs('window.__clickAvatar && __clickAvatar()'))
+  const onLogin = clickedAvatar && (await waitFor(`location.pathname === '/login'`))
+  await inject()
+  const fbClicked = onLogin && (await evalJs(`window.__click && __click('Facebook')`))
+  await waitFor(`location.pathname === '/me'`)
   await waitFor(`window.__tag && __tag() === 'Meta'`)
   await inject()
   const uid2 = await evalJs('window.__uid && __uid()')
   const tag = await evalJs('window.__tag && __tag()')
+  const nick = await evalJs('window.__nick && __nick()')
+  const avatar = await evalJs('window.__avatar && __avatar()')
   const after = await evalJs('window.__text && __text()')
-  const upgradesGone = after && !after.includes('Google 升级') && !after.includes('Meta 升级') && !after.includes('TikTok 升级')
-  const ok = guestUi && onAccount && metaClicked && uid && uid2 === uid && tag === 'Meta' && upgradesGone
+  const bound = after && after.includes('已绑定账号') && after.includes('Meta')
+  const ok =
+    guestUi &&
+    onLogin &&
+    fbClicked &&
+    uid &&
+    uid2 === uid &&
+    tag === 'Meta' &&
+    String(nick).startsWith('meta用户') &&
+    String(avatar).includes('avatar_file') &&
+    bound
   record(
     'FE-12',
-    '游客账号区与 Meta 升级',
+    '游客账号区与 Facebook 登录',
     ok,
-    `游客账号区=${guestUi ? '齐全' : text.slice(0, 160)}；账密登录进入 /account=${onAccount ? '是' : '否'}；升级前 userID=${uid || '无'}；升级后 userID=${uid2 || '无'}，标签=${tag || '无'}；升级按钮消失=${upgradesGone ? '是' : '否'}`,
+    `游客账号区=${guestUi ? '符合' : text.slice(0, 160)}；点头像进入登录页=${onLogin ? '是' : '否'}；登录前 userID=${uid || '无'}；登录后 userID=${uid2 || '无'}，标签=${tag || '无'}，昵称=${nick || '无'}，头像=${avatar || '无'}；已绑定=${bound ? '是' : '否'}`,
   )
 }
 
@@ -677,36 +704,40 @@ await send('Network.clearBrowserCookies')
   await inject()
   const text = await evalJs('window.__text && __text()')
   const bound = login.ok && text.includes('已绑定账号') && text.includes('账密') && text.includes(`用户名 ${uname}`)
+  const meHasLogout = text.includes('退出登录')
   const nickBefore = await evalJs('window.__nick && __nick()')
-  const coinsBefore = await evalJs(`((document.querySelectorAll('.asset-card strong')[0] || {}).textContent || '')`)
+  const openedSet = await open(`${base}/settings`, `document.body && document.body.innerText.includes('设置')`)
+  await waitFor(`!!__btn('退出登录')`)
+  await inject()
   dialogAccept = false
   await evalJs(`window.__click && __click('退出登录')`)
   await sleep(400)
   await inject()
-  const tagCancel = await evalJs('window.__tag && __tag()')
-  const nickCancel = await evalJs('window.__nick && __nick()')
+  const stillSettings = (await evalJs('location.pathname')) === '/settings'
   dialogAccept = true
   await evalJs(`window.__click && __click('退出登录')`)
-  await waitFor(`document.querySelector('.account-tag') && document.querySelector('.account-tag').textContent.trim() === '游客' && !document.body.innerText.includes(${JSON.stringify(nickPwd)})`)
+  await waitFor(`location.pathname === '/me' || document.body.innerText.includes('未绑定任何账号')`)
+  await openMe()
+  await waitFor(`window.__tag && __tag() === '游客'`)
   await inject()
   const tagAfter = await evalJs('window.__tag && __tag()')
   const nickAfter = await evalJs('window.__nick && __nick()')
-  const coinsAfter = await evalJs(`((document.querySelectorAll('.asset-card strong')[0] || {}).textContent || '')`)
   const textAfter = await evalJs('window.__text && __text()')
   const ok =
     bound &&
+    !meHasLogout &&
+    openedSet &&
     nickBefore === nickPwd &&
-    tagCancel === '账密' &&
-    nickCancel === nickBefore &&
+    stillSettings &&
     tagAfter === '游客' &&
     nickAfter !== nickPwd &&
     !textAfter.includes(nickPwd) &&
     textAfter.includes('未绑定任何账号')
   record(
     'FE-13',
-    '账密已绑定与退出确认',
+    '账密已绑定与设置页退出确认',
     ok,
-    `登录=${login.detail}；已绑定列表=${bound ? '有账密和用户名' : text.slice(0, 160)}；取消后标签=${tagCancel || '无'}，昵称=${nickCancel || '无'}；确认后标签=${tagAfter || '无'}，昵称=${nickAfter || '无'}，金币=${coinsAfter || '无'}（退出前昵称 ${nickBefore || '无'}，金币 ${coinsBefore || '无'}）`,
+    `登录=${login.detail}；已绑定列表=${bound ? '有账密和用户名' : text.slice(0, 160)}；个人中心退出登录=${meHasLogout ? '有' : '无'}；取消后仍在设置页=${stillSettings ? '是' : '否'}；确认后标签=${tagAfter || '无'}，昵称=${nickAfter || '无'}（退出前昵称 ${nickBefore || '无'}）`,
   )
 }
 
@@ -724,29 +755,185 @@ await send('Network.clearBrowserCookies')
   await inject()
   await evalJs(`__fill('昵称', '游客新名')`)
   await sleep(100)
+  await setFile(pngPath)
+  await sleep(200)
   await evalJs(`window.__click && __click('保存')`)
   await waitFor(`location.pathname === '/me'`)
   await waitFor(`window.__meReady && window.__meReady()`)
   await inject()
   const nickSaved = await evalJs('window.__nick && __nick()')
-  await evalJs(`window.__click && __click('Google 升级')`)
-  await waitFor(`window.__tag && __tag() === 'Google'`)
+  const avatarSaved = await evalJs('window.__avatar && __avatar()')
+  await evalJs('window.__clickAvatar && __clickAvatar()')
+  await waitFor(`location.pathname === '/login'`)
+  await inject()
+  await evalJs(`window.__click && __click('TT')`)
+  await waitFor(`location.pathname === '/me'`)
+  await waitFor(`window.__tag && __tag() === 'TikTok'`)
   await inject()
   const uid2 = await evalJs('window.__uid && __uid()')
   const nick2 = await evalJs('window.__nick && __nick()')
+  const avatar2 = await evalJs('window.__avatar && __avatar()')
   const tag = await evalJs('window.__tag && __tag()')
-  const ok = opened && nickSaved === '游客新名' && uid && uid2 === uid && nick2 === '游客新名' && tag === 'Google'
+  const ok =
+    opened &&
+    nickSaved === '游客新名' &&
+    uid &&
+    uid2 === uid &&
+    String(nick2).startsWith('tiktok用户') &&
+    nick2 !== '游客新名' &&
+    String(avatar2).includes('avatar_file') &&
+    avatar2 !== avatarSaved &&
+    tag === 'TikTok'
   record(
     'FE-14',
-    '游客改昵称后升级仍保留',
+    '游客改资料后 TT 登录展示三方资料',
     ok,
-    `改名前 userID=${uid || '无'}；保存后昵称=${nickSaved || '无'}；升级后 userID=${uid2 || '无'}，昵称=${nick2 || '无'}，标签=${tag || '无'}`,
+    `改名前 userID=${uid || '无'}；保存后昵称=${nickSaved || '无'}，头像=${avatarSaved || '无'}；登录后 userID=${uid2 || '无'}，昵称=${nick2 || '无'}，头像=${avatar2 || '无'}，标签=${tag || '无'}`,
+  )
+}
+
+// FE-15
+{
+  await open(`${base}/`, `document.body && document.body.innerText.length > 0`)
+  await clearLocal()
+  await evalJs(`localStorage.setItem('glstr:lang', 'zh'); true`)
+  const opened = await openMe()
+  await waitFor(`window.__five && __five()`)
+  await evalJs('window.__clickAvatar && __clickAvatar()')
+  const onLogin = await waitFor(`location.pathname === '/login'`)
+  await inject()
+  const hasGoogle = await evalJs(`!!__btn('Google')`)
+  const hasFacebook = await evalJs(`!!__btn('Facebook')`)
+  const hasTT = await evalJs(`!!__btn('TT')`)
+  const text = await evalJs('window.__text && __text()')
+  const buttons = await evalJs(`[...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean).join('|')`)
+  const noPassword = !(text || '').includes('账密') && !(text || '').includes('密码')
+  const ok = opened && onLogin && hasGoogle && hasFacebook && hasTT && noPassword
+  record(
+    'FE-15',
+    '登录页三个选项',
+    ok,
+    `进入登录页=${onLogin ? '是' : '否'}；Google=${hasGoogle ? '有' : '无'}；Facebook=${hasFacebook ? '有' : '无'}；TT=${hasTT ? '有' : '无'}；按钮=${buttons || '无'}；无账密=${noPassword ? '是' : '否'}`,
+  )
+}
+
+// FE-16
+{
+  await open(`${base}/`, `document.body && document.body.innerText.length > 0`)
+  await clearLocal()
+  await evalJs(`localStorage.setItem('glstr:lang', 'zh'); true`)
+  const login = await passwordLogin(`rd008fe${nonce}g`)
+  await waitFor(`document.body && !document.body.innerText.includes('加载中') && !!document.querySelector('.user-card')`)
+  await inject()
+  await evalJs('window.__clickAvatar && __clickAvatar()')
+  await sleep(400)
+  const pathNow = await evalJs('location.pathname')
+  const edit = await evalJs(`(window.__text && __text() || '').includes('编辑资料')`)
+  const ok = login.ok && pathNow === '/me' && edit
+  record('FE-16', '已登录点头像不进登录页', ok, `登录=${login.detail}；点头像后路径=${pathNow}（期望 /me）；编辑资料=${edit ? '有' : '无'}`)
+}
+
+// FE-17
+{
+  await open(`${base}/`, `document.body && document.body.innerText.length > 0`)
+  await clearLocal()
+  await evalJs(`localStorage.setItem('glstr:lang', 'zh'); true`)
+  await openMe()
+  await waitFor(`window.__five && __five()`)
+  const uid = await evalJs('window.__uid && __uid()')
+  await evalJs('window.__clickAvatar && __clickAvatar()')
+  await waitFor(`location.pathname === '/login'`)
+  await inject()
+  const failRaw = await evalJs(
+    `fetch('/drama_walker/auth/oauth/mock', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', Authorization: localStorage.getItem('glstr:token') ? 'Bearer ' + localStorage.getItem('glstr:token') : '' }, body: JSON.stringify({ provider: 'meta', mock_id_token: 'bad-token', platform: 'web', channel: 'organic' }) }).then((r) => r.text())`,
+  )
+  let failJson = {}
+  try {
+    failJson = JSON.parse(failRaw || '{}')
+  } catch {
+    failJson = { raw: failRaw }
+  }
+  const failCode = failJson.error_code ?? failJson.code
+  const stillLogin = (await evalJs('location.pathname')) === '/login'
+  await evalJs(`window.__clickIncludes && __clickIncludes('返回')`)
+  const back = await waitFor(`location.pathname === '/me'`)
+  await waitFor(`window.__tag && __tag() === '游客'`)
+  await inject()
+  const tag = await evalJs('window.__tag && __tag()')
+  const uid2 = await evalJs('window.__uid && __uid()')
+  const ok = failCode !== 0 && failCode !== '0' && stillLogin && back && tag === '游客' && uid && uid2 === uid
+  record(
+    'FE-17',
+    '登录失败与返回仍为游客',
+    ok,
+    `失败返回=${failRaw || '无'}；失败后仍在登录页=${stillLogin ? '是' : '否'}；返回后路径=${await evalJs('location.pathname')}；标签=${tag || '无'}；userID ${uid || '无'} → ${uid2 || '无'}`,
+  )
+}
+
+// FE-18
+{
+  await open(`${base}/`, `document.body && document.body.innerText.length > 0`)
+  await clearLocal()
+  await evalJs(`localStorage.setItem('glstr:lang', 'zh'); true`)
+  const login = await passwordLogin(`rd008fe${nonce}s`)
+  const opened = login.ok && (await open(`${base}/settings`, `document.body && document.body.innerText.includes('设置')`))
+  await inject()
+  const hasLogout = opened && (await evalJs(`!!__btn('退出登录')`))
+  const ok = login.ok && opened && hasLogout
+  record('FE-18', '已登录设置页有退登', ok, `登录=${login.detail}；退出登录=${hasLogout ? '有' : '无'}`)
+}
+
+// FE-19
+{
+  await open(`${base}/`, `document.body && document.body.innerText.length > 0`)
+  await clearLocal()
+  await evalJs(`localStorage.setItem('glstr:lang', 'zh'); true`)
+  const opened = await openMe()
+  await waitFor(`window.__five && __five()`)
+  await evalJs('window.__clickAvatar && __clickAvatar()')
+  const onLogin = await waitFor(`location.pathname === '/login'`)
+  await inject()
+  const fbClicked = onLogin && (await evalJs(`window.__click && __click('Facebook')`))
+  await waitFor(`location.pathname === '/me'`)
+  await waitFor(`window.__tag && __tag() === 'Meta'`)
+  await inject()
+  const nickMeta = await evalJs('window.__nick && __nick()')
+  const avatarMeta = await evalJs('window.__avatar && __avatar()')
+  const openedSet = await open(`${base}/settings`, `document.body && document.body.innerText.includes('设置')`)
+  await waitFor(`!!__btn('退出登录')`)
+  await inject()
+  dialogAccept = true
+  await evalJs(`window.__click && __click('退出登录')`)
+  await waitFor(`location.pathname === '/me' || document.body.innerText.includes('未绑定任何账号')`)
+  await openMe()
+  await waitFor(`window.__tag && __tag() === '游客'`)
+  await inject()
+  const tagAfter = await evalJs('window.__tag && __tag()')
+  const nickAfter = await evalJs('window.__nick && __nick()')
+  const avatarAfter = await evalJs('window.__avatar && __avatar()')
+  const textAfter = await evalJs('window.__text && __text()')
+  const ok =
+    opened &&
+    onLogin &&
+    fbClicked &&
+    openedSet &&
+    String(nickMeta).startsWith('meta用户') &&
+    tagAfter === '游客' &&
+    nickAfter !== nickMeta &&
+    !String(nickAfter).startsWith('meta用户') &&
+    avatarAfter !== avatarMeta &&
+    textAfter.includes('未绑定任何账号')
+  record(
+    'FE-19',
+    '三方登录后设置页退登回到游客',
+    ok,
+    `进入登录页=${onLogin ? '是' : '否'}；Facebook=${fbClicked ? '已点' : '失败'}；退登前昵称=${nickMeta || '无'}，头像=${avatarMeta || '无'}；确认后标签=${tagAfter || '无'}，昵称=${nickAfter || '无'}，头像=${avatarAfter || '无'}`,
   )
 }
 
 const names = {
   'FE-01': '个人中心五区块布局',
-  'FE-02': '头部用户卡片',
+  'FE-02': '头部用户卡片与头像入口',
   'FE-03': '功能宫格跳转',
   'FE-04': '加载失败与重试',
   'FE-05': '资产展示与跳转付费墙',
@@ -755,10 +942,15 @@ const names = {
   'FE-08': '设置项迁出个人中心',
   'FE-09': '设置页切换英文',
   'FE-10': '已登录通知开关与首次奖励',
-  'FE-11': '游客设置页无通知开关',
-  'FE-12': '游客账号区与 Meta 升级',
-  'FE-13': '账密已绑定与退出确认',
-  'FE-14': '游客改昵称后升级仍保留',
+  'FE-11': '游客设置页无通知开关和退登',
+  'FE-12': '游客账号区与 Facebook 登录',
+  'FE-13': '账密已绑定与设置页退出确认',
+  'FE-14': '游客改资料后 TT 登录展示三方资料',
+  'FE-15': '登录页三个选项',
+  'FE-16': '已登录点头像不进登录页',
+  'FE-17': '登录返回仍为游客',
+  'FE-18': '已登录设置页有退登',
+  'FE-19': '三方登录后设置页退登回到游客',
 }
 for (const [id, name] of Object.entries(names)) {
   if (!rows.some((r) => r.id === id)) record(id, name, false, '未执行')

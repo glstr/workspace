@@ -15,10 +15,16 @@
     --base-url      服务根地址，缺省 http://127.0.0.1:8883
                     也可设环境变量 BASE_URL；同时给出时以 --base-url 为准
 
-脚本按 BE-01 至 BE-19 请求接口，覆盖修改接口 GET /drama_walker/me 与新增接口
-（修改昵称、上传头像、读取头像、设置通知开关）的正向与反向用例，并跑 RG-01、RG-02、
-RG-03 回归。RG-03 覆盖浏览器账密登录后同时带游客 cookie 与账密 Bearer 的路径。
+脚本按 BE-01 至 BE-34 请求接口，覆盖修改接口 GET /drama_walker/me、
+POST /drama_walker/auth/oauth/mock、POST /drama_walker/auth/oauth/google、
+POST /drama_walker/auth/guest，以及新增接口（修改昵称、上传头像、读取头像、
+设置通知开关）的正向与反向用例，并跑 RG-01、RG-02、RG-03 回归。
+RG-03 覆盖浏览器账密登录后同时带游客 cookie 与账密 Bearer 的路径。
 每次运行使用新的设备指纹与用户名，可重复执行。
+三方登录成功后断言 nickname 与 avatar_url 为该渠道资料，不断言升级后仍显示游客昵称。
+游客签发正向断言返回的 account_type、user_id 以及随后 /me 读到的账号类型；
+映射用户已是正式号时，再次签发得到的是游客，而不是原正式号。
+反向用例用未注册设备，断言失败且不返回可用 token。不断言内部函数名。
 
 标准输出是一份测试报告：前面是全部用例的总结（用例总数、通过数、未通过数，
 以及每条用例的名称、接口和是否通过），后面是每条用例的明细（名称、测试接口、
@@ -49,6 +55,7 @@ GUEST_PATH = "/drama_walker/auth/guest"
 AUTH_REGISTER_PATH = "/drama_walker/auth/register"
 AUTH_LOGIN_PATH = "/drama_walker/auth/login"
 OAUTH_MOCK_PATH = "/drama_walker/auth/oauth/mock"
+OAUTH_GOOGLE_PATH = "/drama_walker/auth/oauth/google"
 LOGOUT_PATH = "/drama_walker/auth/logout"
 PUSH_PATH = "/drama_walker/reward/push"
 
@@ -64,7 +71,7 @@ JPEG_OVERSIZE = b"\xff\xd8\xff\xe0" + b"\x00" * (2 * 1024 * 1024)
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="RD008 HTTP 接口测试（BE-01 至 BE-19，回归 RG-01、RG-02、RG-03）",
+        description="RD008 HTTP 接口测试（BE-01 至 BE-34，回归 RG-01、RG-02、RG-03）",
         epilog="使用说明见本文件开头的文档字符串。",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -306,29 +313,33 @@ def run(args: argparse.Namespace) -> int:
 
     # BE-04 mock 升级后 /me
     _, gtoken, guid = new_guest(base, f"rd008-{nonce}-be04")
+    mock_sub = f"rd008{nonce}"
     mock = request(
         base,
         "POST",
         OAUTH_MOCK_PATH,
-        {"provider": "meta", "mock_id_token": f"mock:meta:rd008{nonce}", "platform": "web", "channel": "organic"},
+        {"provider": "meta", "mock_id_token": f"mock:meta:{mock_sub}", "platform": "web", "channel": "organic"},
         token=gtoken,
     )
     mtoken = str(mock.field("token") or "")
     r = me(base, mtoken)
     bindings = r.field("bindings") if isinstance(r.field("bindings"), list) else []
     has_meta = any(isinstance(item, dict) and item.get("method") == "meta" for item in bindings)
+    expect_meta_nick = f"meta用户{mock_sub}"
     report.add(
         "BE-04",
         "mock 升级后用新 token 读取当前用户",
         f"GET {ME_PATH}",
         "游客 mock 升级 Meta 后，用升级返回的 token 读取当前用户",
-        "code=0；user_id 等于升级前游客；account_type 为 oauth_meta；bindings 含 meta",
-        f"游客 {guid} mock meta；GET {ME_PATH} 使用新 token",
+        "code=0；user_id 等于升级前游客；account_type 为 oauth_meta；bindings 含 meta；nickname 为 meta用户加 subject；avatar_url 非空",
+        f"游客 {guid} mock meta subject={mock_sub}；GET {ME_PATH} 使用新 token",
         f"mock={mock.raw.strip()}；me={r.raw.strip()}",
         r.ok()
         and str(as_int(r.field("user_id")) or r.field("user_id")) == str(as_int(guid) or guid)
         and str(r.field("account_type") or "") == "oauth_meta"
-        and has_meta,
+        and has_meta
+        and str(r.field("nickname") or "") == expect_meta_nick
+        and str(r.field("avatar_url") or "") != "",
     )
 
     # BE-05 改昵称
@@ -590,6 +601,320 @@ def run(args: argparse.Namespace) -> int:
         and r.ok()
         and r.field("notify_enabled") in (False, "false", 0)
         and as_int(r.field("reward")) == 0,
+    )
+
+    # BE-20 mock Meta 正向
+    _, gtoken, guid = new_guest(base, f"rd008-{nonce}-be20")
+    sub20 = f"be20{nonce}"
+    body = {"provider": "meta", "mock_id_token": f"mock:meta:{sub20}", "platform": "web", "channel": "organic"}
+    r = request(base, "POST", OAUTH_MOCK_PATH, body, token=gtoken)
+    mock_avatar = str(r.field("avatar_url") or "")
+    report.add(
+        "BE-20",
+        "mock 升级 Meta 返回三方昵称和头像",
+        f"POST {OAUTH_MOCK_PATH}",
+        "游客 mock 升级 Meta",
+        "error_code=0；user_id 不变；nickname 为 meta用户加 subject；avatar_url 非空",
+        json.dumps(body, ensure_ascii=False),
+        r.raw.strip(),
+        r.ok()
+        and str(as_int(r.field("user_id")) or r.field("user_id")) == str(as_int(guid) or guid)
+        and str(r.field("nickname") or "") == f"meta用户{sub20}"
+        and mock_avatar != ""
+        and str(r.field("token") or "") != "",
+    )
+    mock_avatar_token = str(r.field("token") or "")
+
+    # BE-21 mock 令牌格式错误
+    _, gtoken, _ = new_guest(base, f"rd008-{nonce}-be21")
+    body = {"provider": "meta", "mock_id_token": "bad-token", "platform": "web", "channel": "organic"}
+    r = request(base, "POST", OAUTH_MOCK_PATH, body, token=gtoken)
+    report.add(
+        "BE-21",
+        "mock 令牌格式错误被拒绝",
+        f"POST {OAUTH_MOCK_PATH}",
+        "mock_id_token 格式错误",
+        "error_code 非 0；不返回可用 token",
+        json.dumps(body, ensure_ascii=False),
+        r.raw.strip(),
+        (not r.ok()) and str(r.field("token") or "") == "",
+    )
+
+    # BE-22 mock TikTok 正向
+    _, gtoken, guid = new_guest(base, f"rd008-{nonce}-be22")
+    sub22 = f"be22{nonce}"
+    body = {"provider": "tiktok", "mock_id_token": f"mock:tiktok:{sub22}", "platform": "web", "channel": "organic"}
+    r = request(base, "POST", OAUTH_MOCK_PATH, body, token=gtoken)
+    after = me(base, str(r.field("token") or ""))
+    report.add(
+        "BE-22",
+        "mock 升级 TikTok 返回三方昵称和头像",
+        f"POST {OAUTH_MOCK_PATH}",
+        "游客 mock 升级 TikTok",
+        "error_code=0；nickname 为 tiktok用户加 subject；avatar_url 非空",
+        json.dumps(body, ensure_ascii=False),
+        f"{r.raw.strip()}；再读={after.raw.strip()}",
+        r.ok()
+        and str(r.field("nickname") or "") == f"tiktok用户{sub22}"
+        and str(r.field("avatar_url") or "") != ""
+        and str(after.field("nickname") or "") == f"tiktok用户{sub22}"
+        and str(after.field("avatar_url") or "") != "",
+    )
+
+    # BE-23 游客先改资料再 mock，/me 展示三方资料
+    _, gtoken, guid = new_guest(base, f"rd008-{nonce}-be23")
+    request(base, "POST", UPDATE_PATH, {"nickname": "游客新名"}, token=gtoken)
+    raw, ctype = multipart("file", "avatar.png", PNG_1X1, "image/png")
+    uploaded = request(base, "POST", AVATAR_PATH, token=gtoken, raw_body=raw, content_type=ctype)
+    old_avatar = str(uploaded.field("avatar_url") or "")
+    sub23 = f"be23{nonce}"
+    mock = request(
+        base,
+        "POST",
+        OAUTH_MOCK_PATH,
+        {"provider": "meta", "mock_id_token": f"mock:meta:{sub23}", "platform": "web", "channel": "organic"},
+        token=gtoken,
+    )
+    r = me(base, str(mock.field("token") or ""))
+    report.add(
+        "BE-23",
+        "游客改资料后 mock 登录展示三方头像昵称",
+        f"GET {ME_PATH}",
+        "游客先改昵称并上传头像，再 mock 升级 Meta",
+        "登录后 nickname 为 meta用户加 subject，不等于游客改过的昵称；avatar_url 不等于升级前上传地址",
+        f"游客 {guid} 先改昵称并上传头像；mock meta {sub23}；GET {ME_PATH}",
+        f"upload={uploaded.raw.strip()}；mock={mock.raw.strip()}；me={r.raw.strip()}",
+        r.ok()
+        and str(r.field("nickname") or "") == f"meta用户{sub23}"
+        and str(r.field("nickname") or "") != "游客新名"
+        and str(r.field("avatar_url") or "") != ""
+        and str(r.field("avatar_url") or "") != old_avatar,
+    )
+
+    # BE-24 Google 测试令牌正向
+    device_id, gtoken, guid = new_guest(base, f"rd008-{nonce}-be24")
+    sub24 = f"be24{nonce}"
+    body = {"id_token": f"test-google:{sub24}", "device_id": device_id}
+    r = request(base, "POST", OAUTH_GOOGLE_PATH, body, token=gtoken)
+    google_token = str(r.field("token") or "")
+    report.add(
+        "BE-24",
+        "Google 测试令牌绑定成功",
+        f"POST {OAUTH_GOOGLE_PATH}",
+        "游客提交本地测试令牌 test-google:subject",
+        "code=0；返回 token；user_id 与游客相同",
+        json.dumps(body, ensure_ascii=False),
+        r.raw.strip(),
+        r.ok()
+        and google_token != ""
+        and str(as_int(r.field("user_id")) or r.field("user_id")) == str(as_int(guid) or guid),
+    )
+
+    # BE-25 Google 非法令牌
+    device_id, gtoken, _ = new_guest(base, f"rd008-{nonce}-be25")
+    body = {"id_token": "invalid", "device_id": device_id}
+    r = request(base, "POST", OAUTH_GOOGLE_PATH, body, token=gtoken)
+    report.add(
+        "BE-25",
+        "Google 非法令牌被拒绝",
+        f"POST {OAUTH_GOOGLE_PATH}",
+        "提交非法 id_token",
+        "code 非 0；不返回可用 token",
+        json.dumps(body, ensure_ascii=False),
+        r.raw.strip(),
+        (not r.ok()) and str(r.field("token") or "") == "",
+    )
+
+    # BE-26 Google 登录后 /me
+    r = me(base, google_token)
+    report.add(
+        "BE-26",
+        "Google 登录后读取当前用户含三方资料",
+        f"GET {ME_PATH}",
+        "Google 测试令牌登录成功后读取当前用户",
+        "nickname 为 google用户加 subject；avatar_url 非空；account_type 为 google",
+        f"GET {ME_PATH} 使用 BE-24 token subject={sub24}",
+        r.raw.strip(),
+        r.ok()
+        and str(r.field("nickname") or "") == f"google用户{sub24}"
+        and str(r.field("avatar_url") or "") != ""
+        and str(r.field("account_type") or "") in ("google", "oauth_google"),
+    )
+
+    # BE-27 读取 mock 写入的头像
+    name = mock_avatar.rsplit("/", 1)[-1] if mock_avatar else "missing.png"
+    path = AVATAR_FILE_PREFIX + name
+    r = request(base, "GET", path, expect_json=False)
+    report.add(
+        "BE-27",
+        "读取 mock 登录写入的头像",
+        f"GET /drama_walker/profile/avatar_file/{{name}}",
+        "用 BE-20 返回的 avatar_url 文件名读取 mock 头像",
+        "HTTP 200；正文长度大于 0",
+        f"GET {path} token_present={bool(mock_avatar_token)}",
+        f"status={r.status} content-type={r.content_type} body={r.raw}",
+        r.status == 200 and "bytes>" in r.raw and not r.raw.startswith("<binary 0"),
+    )
+
+    # BE-28 mock provider 非法
+    _, gtoken, _ = new_guest(base, f"rd008-{nonce}-be28")
+    body = {"provider": "facebook", "mock_id_token": "mock:facebook:x", "platform": "web", "channel": "organic"}
+    r = request(base, "POST", OAUTH_MOCK_PATH, body, token=gtoken)
+    report.add(
+        "BE-28",
+        "mock provider 非法被拒绝",
+        f"POST {OAUTH_MOCK_PATH}",
+        "provider 非法",
+        "error_code 非 0",
+        json.dumps(body, ensure_ascii=False),
+        r.raw.strip(),
+        not r.ok(),
+    )
+
+    # BE-29 Google 正式号后再次游客签发得到游客
+    device_id, gtoken, guid = new_guest(base, f"rd008-{nonce}-be29")
+    sub29 = f"be29{nonce}"
+    google = request(
+        base,
+        "POST",
+        OAUTH_GOOGLE_PATH,
+        {"id_token": f"test-google:{sub29}", "device_id": device_id},
+        token=gtoken,
+    )
+    formal_id = str(as_int(google.field("user_id")) or google.field("user_id") or guid)
+    guest_body = {"device_id": device_id}
+    r = request(base, "POST", GUEST_PATH, guest_body)
+    new_guest_token = str(r.field("token") or "")
+    new_guest_id = str(as_int(r.field("user_id")) or r.field("user_id") or "")
+    after = me(base, new_guest_token)
+    report.add(
+        "BE-29",
+        "Google 正式号后再次游客签发得到游客",
+        f"POST {GUEST_PATH}",
+        "设备映射用户已是 Google 正式号时再次游客签发",
+        "code=0；account_type=guest；user_id 不等于原正式号；再用新 token 读当前用户 account_type 为 guest",
+        f"游客 {guid} Google 绑定 subject={sub29} 后 POST {GUEST_PATH} {json.dumps(guest_body)}",
+        f"google={google.raw.strip()}；guest={r.raw.strip()}；me={after.raw.strip()}",
+        google.ok()
+        and r.ok()
+        and str(r.field("account_type") or "") == "guest"
+        and new_guest_id != ""
+        and new_guest_id != formal_id
+        and new_guest_token != ""
+        and after.ok()
+        and str(after.field("account_type") or "") == "guest"
+        and str(as_int(after.field("user_id")) or after.field("user_id") or "") == new_guest_id,
+    )
+    be29_device = device_id
+    be29_formal_id = formal_id
+    be29_new_token = new_guest_token
+    be29_subject = sub29
+
+    # BE-30 设备不存在
+    missing_id = f"missing-{nonce}"
+    guest_body = {"device_id": missing_id}
+    r = request(base, "POST", GUEST_PATH, guest_body)
+    report.add(
+        "BE-30",
+        "设备不存在时游客签发失败",
+        f"POST {GUEST_PATH}",
+        "设备不存在",
+        "code 非 0；msg 含设备不存在；不返回可用 token",
+        json.dumps(guest_body, ensure_ascii=False),
+        r.raw.strip(),
+        (not r.ok())
+        and "设备不存在" in str(r.payload.get("msg") or r.payload.get("error_msg") or r.raw)
+        and str(r.field("token") or "") == "",
+    )
+
+    # BE-31 设备仍对应游客时复用
+    device_id, gtoken, guid = new_guest(base, f"rd008-{nonce}-be31")
+    guest_body = {"device_id": device_id}
+    r = request(base, "POST", GUEST_PATH, guest_body)
+    report.add(
+        "BE-31",
+        "设备仍对应游客时再次签发复用原游客",
+        f"POST {GUEST_PATH}",
+        "设备仍对应游客时再次游客签发",
+        "code=0；account_type=guest；user_id 与第一次游客签发相同",
+        f"第一次游客 {guid}；再次 POST {GUEST_PATH} {json.dumps(guest_body)}",
+        r.raw.strip(),
+        r.ok()
+        and str(r.field("account_type") or "") == "guest"
+        and str(as_int(r.field("user_id")) or r.field("user_id") or "") == str(as_int(guid) or guid)
+        and str(r.field("token") or "") != "",
+    )
+
+    # BE-32 mock Meta 正式号后再次游客签发得到游客
+    device_id, gtoken, guid = new_guest(base, f"rd008-{nonce}-be32")
+    sub32 = f"be32{nonce}"
+    mock = request(
+        base,
+        "POST",
+        OAUTH_MOCK_PATH,
+        {"provider": "meta", "mock_id_token": f"mock:meta:{sub32}", "platform": "web", "channel": "organic"},
+        token=gtoken,
+    )
+    formal_id = str(as_int(mock.field("user_id")) or mock.field("user_id") or guid)
+    guest_body = {"device_id": device_id}
+    r = request(base, "POST", GUEST_PATH, guest_body)
+    new_guest_token = str(r.field("token") or "")
+    new_guest_id = str(as_int(r.field("user_id")) or r.field("user_id") or "")
+    after = me(base, new_guest_token)
+    report.add(
+        "BE-32",
+        "Meta 正式号后再次游客签发得到游客",
+        f"POST {GUEST_PATH}",
+        "设备映射用户已是 Meta mock 正式号时再次游客签发",
+        "code=0；account_type=guest；user_id 不等于升级后的正式号；再用新 token 读当前用户不是 oauth_meta",
+        f"游客 {guid} mock meta subject={sub32} 后 POST {GUEST_PATH} {json.dumps(guest_body)}",
+        f"mock={mock.raw.strip()}；guest={r.raw.strip()}；me={after.raw.strip()}",
+        mock.ok()
+        and r.ok()
+        and str(r.field("account_type") or "") == "guest"
+        and new_guest_id != ""
+        and new_guest_id != formal_id
+        and new_guest_token != ""
+        and after.ok()
+        and str(after.field("account_type") or "") == "guest"
+        and str(after.field("account_type") or "") != "oauth_meta",
+    )
+
+    # BE-33 账密退登后回到原游客
+    device_id, gtoken, guid = new_guest(base, f"rd008-{nonce}-be33")
+    uname = f"rd008{nonce}g"
+    ptoken = new_password_user(base, uname)
+    logout = request(base, "POST", LOGOUT_PATH, {}, token=ptoken)
+    guest_body = {"device_id": device_id}
+    r = request(base, "POST", GUEST_PATH, guest_body)
+    report.add(
+        "BE-33",
+        "账密退登后游客签发回到原游客",
+        f"POST {GUEST_PATH}",
+        "账密登录并退出后，用原设备再次游客签发",
+        "code=0；account_type=guest；user_id 等于该设备升级前的原游客",
+        f"原游客 {guid}；账密 {uname} 退出后 POST {GUEST_PATH} {json.dumps(guest_body)}",
+        f"logout={logout.raw.strip()}；guest={r.raw.strip()}",
+        logout.ok()
+        and r.ok()
+        and str(r.field("account_type") or "") == "guest"
+        and str(as_int(r.field("user_id")) or r.field("user_id") or "") == str(as_int(guid) or guid),
+    )
+
+    # BE-34 同一 Google subject 再次登录回到原账号
+    body = {"id_token": f"test-google:{be29_subject}", "device_id": be29_device}
+    r = request(base, "POST", OAUTH_GOOGLE_PATH, body, token=be29_new_token)
+    report.add(
+        "BE-34",
+        "同一 Google subject 再次登录回到原账号",
+        f"POST {OAUTH_GOOGLE_PATH}",
+        "Google 正式号退登并新开游客后，同一 subject 再次绑定",
+        "code=0；user_id 等于原来的 Google 正式号",
+        f"新游客 token 再绑定 subject={be29_subject}；{json.dumps(body, ensure_ascii=False)}",
+        r.raw.strip(),
+        r.ok()
+        and str(as_int(r.field("user_id")) or r.field("user_id") or "") == be29_formal_id
+        and str(r.field("token") or "") != "",
     )
 
     # RG-01 设置页发奖后现有 push 不能再领
