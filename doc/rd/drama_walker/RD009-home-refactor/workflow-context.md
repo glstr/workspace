@@ -1,7 +1,7 @@
 # 工作流上下文
 
 - 需求目录：`doc/rd/drama_walker/RD009-home-refactor/`
-- 更新时间：2026-12-26 19:26
+- 更新时间：2026-12-26 19:40
 - 最近命令：`npx --yes tsx scripts/delivery_workflow/src/cli.ts next doc/rd/drama_walker/RD009-home-refactor`
 - 下一步：十段都已通过：开发分支已推到远端并合入默认分支（生产发布须人工确认）
 - 开发分支：`feat-home-refactor`
@@ -31,8 +31,8 @@
 | 需求评审 | `doc/rd/drama_walker/RD009-home-refactor/requirement-review.json` | |
 | 技术 | `doc/rd/drama_walker/RD009-home-refactor/tech-design.md` | |
 | 技术评审 | `doc/rd/drama_walker/RD009-home-refactor/tech-review.json` | |
-| 进度 | `doc/rd/drama_walker/RD009-home-refactor/progress.md` | 本轮回填；D2 未勾 |
-| 测试 Case | `doc/rd/drama_walker/RD009-home-refactor/test-cases.md` | 本轮按自动化结果回填 |
+| 进度 | `doc/rd/drama_walker/RD009-home-refactor/progress.md` | 本轮补测后 16/16 |
+| 测试 Case | `doc/rd/drama_walker/RD009-home-refactor/test-cases.md` | 本轮补测后 19/19 |
 | 后端脚本 | `doc/rd/drama_walker/RD009-home-refactor/tests/be.py` | |
 | 前端脚本 | `doc/rd/drama_walker/RD009-home-refactor/tests/fe.sh` | |
 | 门禁命令 | `doc/rd/drama_walker/RD009-home-refactor/workflow.env` | 含 deploy= |
@@ -42,5 +42,5 @@
 
 ## 本轮
 
-- 做了：用户要求一起合并后，把索引登记、progress / test-cases 回填提交到 `feat-home-refactor` 并合入 workspace `main`（`e92ba7f`）。CLI `next` 仍判定 All Passed。
-- 未决：生产发布须人工确认；D2 / TC-F04-05 与部分回归 Case 仍无本次自动化证据。
+- 做了：补测 TC-F04-05 与 TC-R-01/02/04/06，全部通过；勾完 progress D2；CLI `next` 仍判定 All Passed。
+- 未决：生产发布须人工确认；补测回填尚未提交合入。

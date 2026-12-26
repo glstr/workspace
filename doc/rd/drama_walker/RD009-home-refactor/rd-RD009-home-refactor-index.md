@@ -10,7 +10,7 @@
 | 技术设计文档 | [tech-design.md](./tech-design.md) | 架构、改动点、接口、测试方案 |
 | 测试 Case | [test-cases.md](./test-cases.md) | 场景、步骤、预期、完成情况 |
 | 后端脚本 | [tests/be.py](./tests/be.py) | HTTP 用例，本阶段只落盘 |
-| 进度 | [progress.md](./progress.md) | 十段门禁通过后回填；D2 仍待 TC-F04-05 证据 |
+| 进度 | [progress.md](./progress.md) | 十段门禁通过后回填；16/16 已完成 |
 | 本索引 | [rd-RD009-home-refactor-index.md](./rd-RD009-home-refactor-index.md) | |
 | 工作流上下文 | [workflow-context.md](./workflow-context.md) | 续跑入口，不是四件套 |
 
@@ -23,3 +23,4 @@
 | 2026-12-26 | v0.1 | glstr | 初始创建：澄清文档与需求文档 |
 | 2026-12-26 | v0.2 | glstr | 需求评审通过；补技术设计、测试 Case 与 HTTP 脚本 |
 | 2026-12-26 | v0.3 | glstr | 登记到 rd-index.md 与 drama_walker-index.md |
+| 2026-12-26 | v0.4 | glstr | 补测剩余 Case 并勾完 progress D2 |
