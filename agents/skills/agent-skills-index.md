@@ -40,8 +40,8 @@ agents/skills/
 │       └── dimensions.md          # 维度定义、报告骨架、官方入口
 ├── delivery-workflow/             # 需求到部署就绪的十段 Delivery Gate
 │   └── SKILL.md                   # Delivery CLI 为唯一真源；先 next；RD vs Scratch；人批 CR
-├── visual-research-doc/           # 调研/技术方案可视化整理（适量图+表+附录）
-│   ├── SKILL.md                   # 图文表混排；图题不进目录；附录原始参考
+├── visual-research-doc/           # 调研/技术方案重整（关系图、对照表、精炼正文）
+│   ├── SKILL.md                   # 关系必画、对比必表；飞书原地更新并回读；保留来源
 │   └── references/
 │       └── diagram-catalog.md     # 图类型选型、数量与目录规则、飞书/本地写法
 ├── illustrated-doc/               # 通用图文文档生成（四类可视化+名词解释）
@@ -73,7 +73,7 @@ agents/skills/
 | 10 | **ai-coding-landscape** | 用户询问 **AI Coding 主流方式 / 落地 / 新思路 / 成熟应用模式 / 优缺点**、知识库、规格流程、**harness**，或应用方式（计划模式、worktree、云端 issue、MCP、hooks、评审）时，检索思路、开源库与落地 case。应用模式必须写怎么用、优点、缺点，且每条利弊附来源；基线目录必须再经实时检索核对，不直接改仓库 | [ai-coding-landscape/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/agents/skills/ai-coding-landscape/SKILL.md) |
 | 11 | **overseas-payment-research** | 用户要求调研**海外支付平台**（苹果 App Store、Google Play、Stripe、PayPal 等）的能力、基础概念、商品价格、接入、一次性与订阅促销、扣费失败、支付方式和汇率时，按官方文档成文。安装或联调 Stripe CLI 不走本 Skill | [overseas-payment-research/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/agents/skills/overseas-payment-research/SKILL.md) |
 | 12 | **delivery-workflow** | 用户要求**从需求做到部署就绪**、检查某个 RD 下一阶段，或落地本仓 AI 交付工作流。先跑 Delivery CLI `next`，只做下一阶段；页面/自述不算 All Passed。开新需求仍走 rd-workflow；只启动服务仍走 local-deployer | [delivery-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/agents/skills/delivery-workflow/SKILL.md) |
-| 13 | **visual-research-doc** | 用户要求**整理/重写调研或技术方案文档**、飞书文档「可视化 / 加流程图 / 用图表呈现」、或点名架构图、数据流转、状态机、ER 图时：适量流程图/架构图（建议 3～6 张，非全文皆图）、对照用表、**图题/表题不进目录**、文末附录原始参考；写入飞书走 feishu-cli | [visual-research-doc/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/agents/skills/visual-research-doc/SKILL.md) |
+| 13 | **visual-research-doc** | 用户要求**整理/重写调研或技术方案**、重整飞书图文文档时：**关键关系画图，方案和指标对比用表**；对象表补职责与约束。正文精炼准确，图表题不进目录，文末保留来源，飞书原地更新后回读验证。 | [visual-research-doc/SKILL.md](visual-research-doc/SKILL.md) |
 | 14 | **illustrated-doc** | 用户要求**生成/撰写/起草文档**，或文档需配**流程图、架构图、对象关系图、功能/数据对照表、名词解释**时：有流程必画流程图、有架构必画架构图、有对象关系必画关系图、有对比必用表；文字准确简练；新名词必须有名词解释。调研飞书重写优先 visual-research-doc；RD 立项走 rd-workflow | [illustrated-doc/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/agents/skills/illustrated-doc/SKILL.md) |
 | 15 | **tech-info-summarize** | 用户要求**技术信息摘要**、补 RD027 pending 条目的应用场景/原理/指标/局限，或说「给技术信息补摘要」时：拉 pending → 写四维 → PATCH 回写 | [tech-info-summarize/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/agents/skills/tech-info-summarize/SKILL.md) |
 | 16 | **project-code-review** | 用户要求**代码评审 / CR / review 分支、PR、diff / 合并前看改动**。对固定点以来的 diff 做规范、需求、安全三轴并排报告。不写 `cr.json`，不自评合入；门禁仍由人批 | [project-code-review/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-code-review/SKILL.md) |
