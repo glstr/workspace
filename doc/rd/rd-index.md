@@ -84,6 +84,12 @@
   - [tech-design.md 技术设计](./drama_walker/RD008-profile-refactor/tech-design.md)
   - [progress.md 进度](./drama_walker/RD008-profile-refactor/progress.md)
   - [test-cases.md 测试 Case](./drama_walker/RD008-profile-refactor/test-cases.md)
+- [RD009 首页重构](./drama_walker/RD009-home-refactor/) - 把首页收成居中站名介绍、搜索框和内容区；内容区默认 1 个 popular 3×3 banner，其下 you may also like 两列无限下拉
+  - [rd-RD009-home-refactor-index.md](./drama_walker/RD009-home-refactor/rd-RD009-home-refactor-index.md)
+  - [requirement.md 需求文档](./drama_walker/RD009-home-refactor/requirement.md)
+  - [tech-design.md 技术设计](./drama_walker/RD009-home-refactor/tech-design.md)
+  - [progress.md 进度](./drama_walker/RD009-home-refactor/progress.md)
+  - [test-cases.md 测试 Case](./drama_walker/RD009-home-refactor/test-cases.md)
 
 ### [配置后台（drama_operations）](./drama_operations/drama_operations-index.md)
 
