@@ -17,7 +17,7 @@ agents/skills/
 ├── knowledge-builder/             # 知识库目录与文档骨架构建
 │   └── SKILL.md                   # 仅 main/domain/base；每目录唯一index-xxx
 ├── local-deployer/                # 本地部署与启动全栈服务
-│   └── SKILL.md                   # scripts/start_all.sh 统一启动：start/stop/restart/status/logs/health
+│   └── SKILL.md                   # futty_golang/scripts/start_all.sh 统一启动：start/stop/restart/status/logs/health
 ├── mysql-schema-applier/          # MySQL 容器内建表/扩表/schema 同步助手
 │   └── SKILL.md                   # 双轨验证（SQL dump直导+Go InitSchema）+ 列/索引/字符集/幂等 5项校验
 ├── rd-workflow/                   # RD 需求落地：对照 RD005；新增功能 = 需求→技术→代码→progress
@@ -38,7 +38,7 @@ agents/skills/
 │   ├── SKILL.md                   # 九维调研步骤：能力、概念、价格、接入、促销、扣费失败、汇率
 │   └── references/
 │       └── dimensions.md          # 维度定义、报告骨架、官方入口
-├── delivery-workflow/             # 需求到部署就绪的七段 Delivery Gate
+├── delivery-workflow/             # 需求到部署就绪的十段 Delivery Gate
 │   └── SKILL.md                   # Delivery CLI 为唯一真源；先 next；RD vs Scratch；人批 CR
 ├── visual-research-doc/           # 调研/技术方案可视化整理（适量图+表+附录）
 │   ├── SKILL.md                   # 图文表混排；图题不进目录；附录原始参考

@@ -34,7 +34,7 @@ infra/{db,cache,rpc,...}  基础设施
 
 ### 3.2 模块划分
 
-仓库业务落盘只使用：`front_end`、`ios_app`、`back_end`、`scripts`、`sql`、`doc`、`data`。详见 [spec-directory-structure.md](./spec-directory-structure.md)。
+代码仓 `futty_golang/` 的业务落盘只使用：`front_end`、`ios_app`、`back_end`、`scripts`、`sql`。workspace 根另有 `doc/`、`data/`、`agents/`。从 workspace 引用代码时带 `futty_golang/` 前缀。详见 [spec-directory-structure.md](./spec-directory-structure.md)。
 
 | 模块 | 路径 | 说明 |
 |------|------|------|

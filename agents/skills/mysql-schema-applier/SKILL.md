@@ -8,7 +8,7 @@ description: "在 snow_mysql Docker 容器或本机 MySQL 内建表，双轨验�
 ## 1. 作用与触发时机
 
 在 MySQL 数据库中执行「建表 / 增量扩表 / 同步表结构」操作，针对本项目的统一约定：
-- **用户 snow / 库 snow / 密码 301025**（`back_end/conf/snow.conf` 内配置，DB必须保持一致）
+- **用户 snow / 库 snow / 密码 301025**（`futty_golang/back_end/conf/snow.conf` 内配置，DB必须保持一致）
 - **DDL 永远使用 CREATE TABLE IF NOT EXISTS**（幂等，可反复执行，绝不 DROP / DROP COLUMN / 缩短字段）
 - **双轨校验**：①先导入静态 SQL（快） ②再跑 Go InitSchema（与后端启动链路同源，证明后端启动也OK）
 - **字符集强制 utf8mb3**（utf8mb4 emoji 会在 SeaweedFS 路径或飞书同步链路引入编码问题，全项目统一用 utf8mb3）
@@ -18,7 +18,7 @@ description: "在 snow_mysql Docker 容器或本机 MySQL 内建表，双轨验�
 | 场景 | 是否必须 Invoke |
 |------|----------------|
 | 用户说「建表 / 导入表 / 初始化数据库 / 同步 schema / 应用 DDL」 | ✅ 是 |
-| 新增 DB Repo（back_end/repo/<领域>/*.go）后需要写入真实 DB | ✅ 是（每次 Repo 层改动必跑） |
+| 新增 DB Repo（futty_golang/back_end/repo/<领域>/*.go）后需要写入真实 DB | ✅ 是（每次 Repo 层改动必跑） |
 | 后端启动 panic「Table doesn't exist / Unknown column」 | ✅ 是（优先排查 schema 同步） |
 | 单纯查询表/走接口测试 | ❌ 否（local-deployer 或手动 curl 即可） |
 | 知识库文档同步（不连真实 DB） | ❌ 否（走 knowledge-aware） |
@@ -37,8 +37,8 @@ description: "在 snow_mysql Docker 容器或本机 MySQL 内建表，双轨验�
   mysql -h 127.0.0.1 -u root -p301025 -e "SHOW DATABASES; USE snow;"
   ```
   必须出现 `Database=snow` + `User=snow` 两行；缺 → 先 §4 第1、2条处理。
-- [ ] **③ 静态 SQL dump 文件存在性**：`ls -la scripts/sql/snow_schema.sql` 必须存在；若不存在或已过期 → **先 `./scripts/init_mysql_schema.sh --dump` 重新 dump（从各 Repo 的 `create*TableDDL` 常量实时生成，保证 SQL 与代码同源）**。
-- [ ] **④ Go 一键脚本编译通过**：`bash -n scripts/init_mysql_schema.sh` 通过 + `scripts/init_mysql_schema.sh --dry` 不报错，保证 InitSchema 链路可用。
+- [ ] **③ 静态 SQL dump 文件存在性**：`ls -la futty_golang/scripts/sql/snow_schema.sql` 必须存在；若不存在或已过期 → **先 `futty_golang/scripts/init_mysql_schema.sh --dump` 重新 dump（从各 Repo 的 `create*TableDDL` 常量实时生成，保证 SQL 与代码同源）**。
+- [ ] **④ Go 一键脚本编译通过**：`bash -n futty_golang/scripts/init_mysql_schema.sh` 通过 + `futty_golang/scripts/init_mysql_schema.sh --dry` 不报错，保证 InitSchema 链路可用。
 
 ---
 
@@ -55,23 +55,23 @@ description: "在 snow_mysql Docker 容器或本机 MySQL 内建表，双轨验�
 --only picture         → 仅建 local_picture_metadata（RD004）
 --only baby,picture    → 逗号分隔，两张都建
 # SQL dump 模式同样支持 --only
-./scripts/init_mysql_schema.sh --dump --only baby
+futty_golang/scripts/init_mysql_schema.sh --dump --only baby
 ```
 
 ### 3.1 第一轨：容器/本机直导静态 SQL（最快）
 ```bash
 # 场景 A：优先走 docker exec（本项目默认已启用 snow_mysql 容器）
-docker exec -i snow_mysql mysql -usnow -p301025 snow < scripts/sql/snow_schema.sql
+docker exec -i snow_mysql mysql -usnow -p301025 snow < futty_golang/scripts/sql/snow_schema.sql
 
 # 场景 B：本机 MySQL（未装 docker / 直接连远程 RDS 等）
-mysql -h <db_host> -P <db_port> -u snow -p301025 snow < scripts/sql/snow_schema.sql
+mysql -h <db_host> -P <db_port> -u snow -p301025 snow < futty_golang/scripts/sql/snow_schema.sql
 ```
-> ⚠️ 注意：若指定 `--only baby`，先 `./scripts/init_mysql_schema.sh --dump --only baby` 生成**只含 baby_profile** 的 DDL 文件，再用对应文件导。
+> ⚠️ 注意：若指定 `--only baby`，先 `futty_golang/scripts/init_mysql_schema.sh --dump --only baby` 生成**只含 baby_profile** 的 DDL 文件，再用对应文件导。
 
 ### 3.2 第二轨：Go 一键脚本 InitSchema（与后端同源验证）
 ```bash
-./scripts/init_mysql_schema.sh            # 全量 InitSchema（所有 Service）
-./scripts/init_mysql_schema.sh --only baby   # 仅跑 BabyService.InitSchema()
+futty_golang/scripts/init_mysql_schema.sh            # 全量 InitSchema（所有 Service）
+futty_golang/scripts/init_mysql_schema.sh --only baby   # 仅跑 BabyService.InitSchema()
 ```
 必须看到输出末尾：`🎉 All done. N schemas initialized successfully.`（N≥1）
 
@@ -107,9 +107,9 @@ mysql -h <db_host> -P <db_port> -u snow -p301025 snow < scripts/sql/snow_schema.
 | `ERROR 1067: Invalid default value for 'xxx'` | 5.7/8.0 sql_mode（NO_ZERO_DATE）冲突 | 把默认 datetime 全改成 BIGINT UNSIGNED + unix ms（遵循 §1 红线，**不允许退回 DATETIME**） |
 | `ERROR 1071: Specified key was too long; max key length is 767 bytes` | 没开 innodb_large_prefix 或唯一键列过长 | ① 用 `utf8mb3`（最大每字符 3 字节 → UNIQUE(64×3 + DATE×3 + BIGINT×2) = 210 字节 够）② 若字段更大用 prefix，例：`UNIQUE (file_path(768))`（RD004 local_picture_metadata 已这样做） |
 | `ERROR 1062: Duplicate entry 'xxx'` | CREATE TABLE 之前就有脏数据违反 UNIQUE KEY（极少，走 IF NOT EXISTS 一般不触发） | 先 `SELECT COUNT(*) FROM 表;` 看是否已有老数据；是新增 UNIQUE 键 → 先去重再 `ALTER TABLE ADD UNIQUE KEY`（本 Skill 只做 CREATE TABLE IF NOT EXISTS，ALTER 走 DB DBA 规范手动执行后再回填到 Repo） |
-| Go 脚本 `InitSchema() failed` 但 SQL 导成功 | 大概率是 DB 句柄连不上 / 配置 host 不对（snow.conf 写了 `localhost` 但 Docker 容器 IP 不可达） | 检查 `back_end/conf/snow.conf` 的 SqlConf.Host 必须是 `127.0.0.1`（本机 Docker 端口映射）或容器宿主机真实 IP；`./scripts/init_mysql_schema.sh -v --dry` 看配置加载结果 |
+| Go 脚本 `InitSchema() failed` 但 SQL 导成功 | 大概率是 DB 句柄连不上 / 配置 host 不对（snow.conf 写了 `localhost` 但 Docker 容器 IP 不可达） | 检查 `futty_golang/back_end/conf/snow.conf` 的 SqlConf.Host 必须是 `127.0.0.1`（本机 Docker 端口映射）或容器宿主机真实 IP；`futty_golang/scripts/init_mysql_schema.sh -v --dry` 看配置加载结果 |
 | `zsh: command not found: mysql`（但 docker 有） | 本机没装 mysql 客户端，正常 | 全部用 `docker exec -i snow_mysql mysql ...` 即可，不需要本机 mysql 命令 |
-| `Column count doesn't match value count`（极少） | 手改了 SQL dump 文件导致列错位 | 不要手工改 SQL；**重新 `./scripts/init_mysql_schema.sh --dump` 从 Repo 常量重新生成**（唯一真源是代码里的 `create*TableDDL` 常量，静态 SQL 只是镜像） |
+| `Column count doesn't match value count`（极少） | 手改了 SQL dump 文件导致列错位 | 不要手工改 SQL；**重新 `futty_golang/scripts/init_mysql_schema.sh --dump` 从 Repo 常量重新生成**（唯一真源是代码里的 `create*TableDDL` 常量，静态 SQL 只是镜像） |
 
 ---
 
@@ -158,9 +158,10 @@ done
 
 ### 6.4 关联知识库
 - DB 规范（utf8mb3/unix ms/软删除双字段/禁止 DROP）：[spec-db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-db-schema.md)
-- 目录结构规范（scripts/tools / scripts/sql 落点）：[spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
+- 目录结构规范（futty_golang/scripts/tools / futty_golang/scripts/sql 落点）：[spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
 
 ### 6.5 Skill 自检 & 质量标准
 - Skill 构建规范 & L0/L1 三级验证：[spec-skill.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-skill.md)
 - Skill 一键校验脚本（L0 12项自动化 + L1 6项）：[validate_skill.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/validate_skill.sh)
 - 本 Skill 索引条目：[agent-skills-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/agent-skills-index.md)
+

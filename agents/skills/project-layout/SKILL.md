@@ -7,7 +7,9 @@ description: "新建、移动或选择路径时先读知识库目录规范；写
 
 新建、移动、选择路径时，目录怎么放、Go 怎么分包，都以知识库正文为准。本 Skill 只规定先读哪一份、按什么顺序落文件。禁止凭本 Skill 或记忆复述目录表、分层表后再落盘。
 
-建表、改表仍走 `mysql-schema-applier`，SQL 落在 `sql/`。
+workspace 根下的代码在 `futty_golang/`。从 workspace 写路径或命令时使用 `futty_golang/back_end/`、`futty_golang/front_end/`、`futty_golang/scripts/`、`futty_golang/sql/`。知识库里的 `back_end/` 等名称是相对 `futty_golang/` 的目录。
+
+建表、改表仍走 `mysql-schema-applier`，SQL 落在 `futty_golang/sql/`。
 
 ## 1. 作用与触发时机
 

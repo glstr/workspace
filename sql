@@ -1,1 +1,0 @@
-futty_golang/sql

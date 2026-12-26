@@ -4,6 +4,8 @@
 
 本文档规定 `futty_golang` 项目的代码与资源目录的功能划分、命名约定和放置原则。所有新增代码、脚本、SQL、配置、数据文件均需遵循本规范放置到对应目录下。
 
+workspace 根目录是需求与知识库所在处：`doc/`、`agents/`、`data/`，代码仓在 `futty_golang/`。`front_end`、`back_end`、`scripts`、`sql`、`ios_app`、`minigame` 只存在于 `futty_golang/` 下。从 workspace 根引用代码时写成 `futty_golang/back_end/...`、`futty_golang/front_end/...`、`futty_golang/scripts/...`、`futty_golang/sql/...`。下面各节的 `back_end/`、`front_end/` 等路径，是相对 `futty_golang/` 的目录名。
+
 Agent 落盘时必须 Invoke Skill [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md)。架构分层说明见 [spec-architecture.md](./spec-architecture.md)。仓库业务落盘的七个目录与 [项目总体设计](./overview-futty.md) §3.2 一致；`agents/` 只放 Skill 与 command，不是业务落盘目录。
 
 ## 2. 规范顶级目录（强制，名称不可改）
@@ -296,15 +298,18 @@ agents/                     # AI Agent 配置（Skill / command）
 
 | 文件 | 约束摘要 |
 |------|----------|
-| `requirement.md` | 写清需求背景、业务场景、业务功能、交互流程 |
-| `tech-design.md` | 写清系统架构、技术方案、功能拆解、接口协议 |
+| `clarification.md` | 写清提出人、修改背景、修改的项目、具体内容和边界。先于需求文档 |
+| `requirement.md` | 基于需求澄清，写清需求背景、业务场景、业务功能、交互流程 |
+| `requirement-review.json` | 需求文档经人工明确通过后写入；未通过不能进入技术文档 |
+| `tech-design.md` | 需求评审通过后，写清系统架构、技术方案、功能拆解、接口协议 |
+| `tech-review.json` | 技术文档经人工明确通过后写入；未通过不能进入执行方案 |
 | `progress.md` | 拆分具体任务，按完成状态勾选跟踪进度 |
 | `test-cases.md` | 罗列测试 Case；每条含场景、操作步骤、预期结果、测试完成情况 |
 | `rd-RD<NNN>-<名称>-index.md` | 登记上述文档链接 |
 
-开新需求走 `rd-workflow`；缺件不算文档齐全。同目录另有 `workflow-context.md`，记下当前七段进展和下一轮要读的上下文文件，供后续从该文件续跑。它不是四件套，也不代替 Delivery CLI。
+开新需求走 `rd-workflow`；缺件不算文档齐全。需求文档和技术文档各自还要人工评审通过。同目录另有 `workflow-context.md`，记下当前十段进展和下一轮要读的上下文文件，供后续从该文件续跑。它不是四件套，也不代替 Delivery CLI。
 
-推进已有 RD 的七段门禁走 `delivery-workflow`；规则见 [spec-ai-delivery.md](../spec-ai-delivery.md)。单次 Agent 施工可写 `.scratch/<feature>/`，人确认后再并回本目录。仓库根 `GLOSSARY.md`、`docs/adr/`、`docs/agents/` 为 Matt/pstack 约定，不替代 `doc/rd/`。
+推进已有 RD 的十段门禁走 `delivery-workflow`；规则见 [spec-ai-delivery.md](../spec-ai-delivery.md)。单次 Agent 施工可写 `.scratch/<feature>/`，人确认后再并回本目录。仓库根 `GLOSSARY.md`、`docs/adr/`、`docs/agents/` 为 Matt/pstack 约定，不替代 `doc/rd/`。
 
 ## 8. 历史遗留目录（后续清理建议）
 
@@ -355,6 +360,7 @@ agents/                     # AI Agent 配置（Skill / command）
 
 | 日期 | 更新人 | 更新内容 |
 |------|-------|---------|
+| 2026-12-26 | AI | §7.1：需求目录增加澄清文档和需求/技术人工评审证据；门禁改为十段 |
 | 2026-12-13 | AI | §7.1：需求目录增加 `workflow-context.md`，作为续跑入口，不是四件套 |
 | 2026-12-13 | AI | 目录规则只留在本文；从 spec-architecture 收进顶级目录、目录树和 data/ 分类 |
 | 2026-12-13 | AI | 知识库文件改为 index-xxx / spec-xxx / overview-xxx，规则见 spec-file-naming |

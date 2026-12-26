@@ -4,7 +4,7 @@
 # 使用说明
 #   bash doc/rd/drama_walker/RD006-device-auth/tests/fe.sh [前端地址]
 #
-# 前置：已用 scripts/start_all.sh start-ch 启动 drama_walker 前端 :5174 与 API :8883。
+# 前置：已用 futty_golang/scripts/start_all.sh start-ch 启动 drama_walker 前端 :5174 与 API :8883。
 # 默认前端地址 http://127.0.0.1:5174，也可用环境变量 FE_URL。
 # 用本机 Google Chrome 无头模式，经 DevTools 协议走真实页面：
 #   FE-01 打开登录页

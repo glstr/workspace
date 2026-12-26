@@ -1,7 +1,7 @@
 # RD026 AI Coding 全流程工作台 — 技术设计
 
 > 前置：同目录 [requirement.md](./requirement.md)。范围不超出 PRD §2.3。  
-> **相对飞书 TD 的硬覆盖**：门禁真相源为 **TypeScript CLI**（`scripts/delivery_workflow/`），不再使用 `delivery_workflow.sh`。页面服务仍为 Go。
+> **相对飞书 TD 的硬覆盖**：门禁真相源为 **TypeScript CLI**（`futty_golang/scripts/delivery_workflow/`），不再使用 `delivery_workflow.sh`。页面服务仍为 Go。
 
 ---
 
@@ -25,7 +25,7 @@
 
 | PRD F | 功能名称 | 方案章节 | 前后端落点 |
 |-------|----------|----------|------------|
-| F01 | 七段顺序门禁 | §4 §5 | `scripts/delivery_workflow/src/` |
+| F01 | 七段顺序门禁 | §4 §5 | `futty_golang/scripts/delivery_workflow/src/` |
 | F02 | 需求文档门禁 | §5.1 | 同上 evaluate |
 | F03 | 技术文档门禁 | §5.1 | 同上 |
 | F04 | 执行方案门禁 | §5.1 | progress 分组检查 |
@@ -36,7 +36,7 @@
 | F09 | 交互工作台 | §6.1 | `front_end/.../AICodingWorkflow/` |
 | F10 | 项目管理页 | §6.2 | `front_end/.../AICodingProjects/` |
 | F11 | 查询与门禁 API | §3 §4 | `back_end/projects/ai-workbench/` |
-| F12 | 流程 CLI 与 Skill | §5 §7 | `scripts/delivery_workflow/` + `agents/skills/delivery-workflow/` |
+| F12 | 流程 CLI 与 Skill | §5 §7 | `futty_golang/scripts/delivery_workflow/` + `agents/skills/delivery-workflow/` |
 
 ---
 
@@ -48,7 +48,7 @@ flowchart LR
   FE2["/ai-coding/projects"] --> API
   API --> Svc[delivery Go service]
   Svc --> RD[doc/rd]
-  Svc --> TS["scripts/delivery_workflow TS CLI"]
+  Svc --> TS["futty_golang/scripts/delivery_workflow TS CLI"]
   TS --> RD
   Skills[delivery-workflow Skill] -.-> TS
 ```
@@ -56,7 +56,7 @@ flowchart LR
 | 路径 | 职责 |
 |------|------|
 | `doc/rd/RD*/` | 文档真源 + `workflow.env` + 可选 `cr.json` |
-| `scripts/delivery_workflow/` | 七段判定 / next / status / self-test（JSON 输出） |
+| `futty_golang/scripts/delivery_workflow/` | 七段判定 / next / status / self-test（JSON 输出） |
 | `back_end/projects/ai-workbench/` | list/detail/stats/gate API；exec 调 CLI |
 | `front_end/.../AICodingWorkflow` + `AICodingProjects` | 交互台 + 项目管理 |
 | `rd-workflow` / `delivery-workflow` | Agent 写文档与跑门禁 |
@@ -86,7 +86,7 @@ flowchart LR
 ### 5.1 落点与命令
 
 ```
-scripts/delivery_workflow/
+futty_golang/scripts/delivery_workflow/
   package.json
   tsconfig.json
   src/cli.ts
@@ -98,9 +98,9 @@ scripts/delivery_workflow/
 入口（仓库根）：
 
 ```bash
-npx --yes tsx scripts/delivery_workflow/src/cli.ts status <需求目录>
-npx --yes tsx scripts/delivery_workflow/src/cli.ts next <需求目录>
-npx --yes tsx scripts/delivery_workflow/src/cli.ts self-test
+npx --yes tsx futty_golang/scripts/delivery_workflow/src/cli.ts status <需求目录>
+npx --yes tsx futty_golang/scripts/delivery_workflow/src/cli.ts next <需求目录>
+npx --yes tsx futty_golang/scripts/delivery_workflow/src/cli.ts self-test
 ```
 
 也可：`node --import tsx` 或先 `npm run build` 后 `node dist/cli.js`。
@@ -143,7 +143,7 @@ npx --yes tsx scripts/delivery_workflow/src/cli.ts self-test
 
 ### 5.5 移除 bash
 
-删除 `scripts/delivery_workflow.sh`；全仓引用改为 TS CLI。
+删除 `futty_golang/scripts/delivery_workflow.sh`；全仓引用改为 TS CLI。
 
 ---
 
