@@ -1,7 +1,7 @@
 # 工作流上下文
 
 - 需求目录：`doc/rd/drama_walker/RD009-home-refactor/`
-- 更新时间：2026-12-26 19:23
+- 更新时间：2026-12-26 19:26
 - 最近命令：`npx --yes tsx scripts/delivery_workflow/src/cli.ts next doc/rd/drama_walker/RD009-home-refactor`
 - 下一步：十段都已通过：开发分支已推到远端并合入默认分支（生产发布须人工确认）
 - 开发分支：`feat-home-refactor`
@@ -20,7 +20,7 @@
 | 代码 | 通过 | |
 | 代码评审 | 通过 | 无阻塞项 |
 | 自动化测试 | 通过 | 前端与后端测试脚本通过 |
-| 部署 | 通过 | workspace `main` `ae2fcb9`；futty_golang `master` `2489810`。不等于生产发布 |
+| 部署 | 通过 | workspace `main` `e92ba7f`；futty_golang `master` `2489810`。不等于生产发布 |
 
 ## 上下文文件
 
@@ -42,5 +42,5 @@
 
 ## 本轮
 
-- 做了：用户确认后，把 RD009 登记进 `doc/rd/rd-index.md` 与 `doc/rd/drama_walker/drama_walker-index.md`。
-- 未决：生产发布须人工确认；索引登记、progress / test-cases 回填尚未再提交。
+- 做了：用户要求一起合并后，把索引登记、progress / test-cases 回填提交到 `feat-home-refactor` 并合入 workspace `main` `e92ba7f`。CLI `next` 仍判定 All Passed。
+- 未决：生产发布须人工确认；D2 / TC-F04-05 与部分回归 Case 仍无本次自动化证据。
