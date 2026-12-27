@@ -1,6 +1,6 @@
 ---
 name: "knowledge-builder"
-description: "构建/维护知识库：正文目录 main=项目整体规范与清单；base=技术规范与架构设计；domain=各子域技术规范与清单。知识库自身规则是 doc/knowledge/spec-knowledge.md。索引 index-xxx，规范 spec-xxx，清单 manifest-xxx，架构设计 overview-xxx。工作流入口是 doc/knowledge/main/spec-ai-delivery.md。Invoke when 创建/更新项目知识库、doc/knowledge 目录结构，或新增 domain/main/base 文档。"
+description: "构建/维护知识库：正文目录 main=项目整体规范与清单；base=跨端的项目级规范与清单（Skill、scripts、项目代码清单）；domain=各端、各子域规范与清单（后端技术规范在 domain/back_end/base）。知识库自身规则是 doc/knowledge/spec-knowledge.md。只有三种文件：索引 index-xxx（目录入口，写文件描述与使用场景），规范 spec-xxx（某方向的修改规范），清单 manifest-xxx（某方向的目录清单与边界，修改后更新）。工作流入口是 doc/knowledge/main/spec-ai-delivery.md。Invoke when 创建/更新项目知识库、doc/knowledge 目录结构，或新增 domain/main/base 文档。"
 ---
 
 # Knowledge Builder
@@ -47,18 +47,19 @@ doc/
 │   │   ├── manifest-concepts.md
 │   │   ├── manifest-domain.md         # 领域划分
 │   │   └── spec-directory-structure.md / spec-ai-delivery.md
-│   ├── base/                          # 技术规范与架构设计
+│   ├── base/                          # 跨端的项目级规范与清单
 │   │   ├── index-base.md
-│   │   ├── manifest-api.md
-│   │   ├── manifest-codebase.md
-│   │   └── overview-futty.md / spec-architecture.md / spec-code-packaging.md / spec-http-api.md / …
+│   │   ├── manifest-codebase.md       # 顶层目录与端口
+│   │   └── spec-skill.md / spec-directory-scripts.md
 │   └── domain/                        # 各子域
 │       ├── index-domain.md
+│       ├── back_end/base/             # 后端公用：spec-architecture / spec-code-packaging / spec-http-api / spec-db-schema / spec-storage-protocol / spec-directory / spec-directory-sql / manifest-codebase
 │       ├── back_end/<drama|snow_world>/<主题>/ …
+│       ├── <front_end|ios_app|minigame>/base/spec-directory.md   # 各端目录规范
 │       ├── front_end/<drama|snow_world>/<主题>/ …
 │       ├── minigame/                  # 不再分子目录
-│       └── ios_app/                   # 不再分子目录，每个 App 一份 overview
-│       # 每一级子域目录都有 base/，放该子域公用的 spec-xxx 与 manifest-xxx
+│       └── ios_app/                   # 不再分子目录
+│       # 每一级子域目录本层只放索引、base/ 和下一级子域；spec-xxx 与 manifest-xxx 放 base/
 ├── rd/
 └── template/
 ```
@@ -68,12 +69,12 @@ doc/
 | 目录 | 写什么 | 不写什么 |
 |------|--------|----------|
 | **main** | 项目整体规范与清单：目录规范、工作流、整体概念清单 | 代码、接口、错误码、数据、架构这类技术正文 |
-| **base** | 代码规范、接口协议规范、错误码规范、数据规范、架构设计、Skill 规范 | 项目目录、交付流程这类整体规范 |
-| **domain** | 每个子域自己的总体设计、专题文件；规范和清单放在该子域的 `base/` | 用子域文件覆盖 `main` 的项目整体规范 |
+| **base** | 跨端、不属于任何子域的规范与清单：Skill 规范、scripts 目录规范、项目代码清单 | 只对某一端或某个子域生效的规范和清单 |
+| **domain** | 每个子域一个目录；规范和清单放在该子域的 `base/` | 用子域文件覆盖 `main` 的项目整体规范 |
 
 ### 3.2 继承规则（硬约束）
 
-读取顺序以 `index-knowledge.md` 的使用规则为准。代码分包规范、代码规范、函数流程规范：从当前子域的 `base/` 逐级向上找，有对应文件就按子域执行，没有则读项目级 `base`。目录规范和项目工作流只读 `main`。架构设计、接口协议、数据规范、Skill 规范的项目级正文读 `base`。知识库目录和文件规则只读 `spec-knowledge.md`。整体概念读 `main/manifest-concepts.md`。
+读取顺序以 `index-knowledge.md` 的使用规则为准。代码分包规范、代码规范、函数流程规范：从当前子域的 `base/` 逐级向上找，有对应文件就按子域执行，用最近的那份，都没有再读项目级 `base`。目录规范和项目工作流只读 `main`。后端架构、接口协议、数据规范在 `domain/back_end/base/`，各端目录规范在 `domain/<端>/base/spec-directory.md`，Skill 规范在项目级 `base`。知识库目录和文件规则只读 `spec-knowledge.md`。整体概念读 `main/manifest-concepts.md`。
 
 ### 3.3 文件命名（硬约束）
 
@@ -81,15 +82,17 @@ doc/
 
 | 类型 | 格式 | xxx |
 |------|------|-----|
-| 索引 | `index-xxx.md` | 所在目录相对 `doc/knowledge` 的路径，`/` 换成 `-`。根目录用 `knowledge` |
-| 规范 | `spec-xxx.md` | 规范名 |
-| 清单 | `manifest-xxx.md` | 这份清单的具体内容，例如 `concepts`、`api`、`codebase`。禁止裸名 `manifest.md` |
-| 架构设计 | `overview-xxx.md` | 项目名或子项目名。仓库级是 `futty` |
+| 类型 | 格式 | xxx | 写什么 |
+|------|------|-----|--------|
+| 索引 | `index-xxx.md` | 所在目录相对 `doc/knowledge` 的路径，`/` 换成 `-`。根目录用 `knowledge` | 目录入口：目录放什么，每个文件与子目录的描述、使用场景 |
+| 规范 | `spec-xxx.md` | 规范名 | 某方向的修改规范：约定、步骤、模板、禁止项 |
+| 清单 | `manifest-xxx.md` | 清单名：内容类别（`concepts`、`domain`、`api`、`codebase`）或功能方向（如 `llm`）。禁止裸名 `manifest.md` | 某方向的目录清单与边界：有哪些、在哪、属于谁 |
 
-1. **每个目录只保留一个索引文件**。
-2. 禁止 `index.md`、`路径名-index`。
-3. 清单按内容命名。目录不默认生成 `manifest-<目录名>.md`。
-4. 新增/删除正文后，更新本目录唯一索引；若已有对应内容清单，再更新该清单。视情况更新上级索引。
+1. **只有这三种文件**。不写 `overview-xxx`，不写 `llm.md` 这类无前缀专题文件：要遵守的约定写进 spec，有哪些、在哪、边界在哪写进 manifest。
+2. **每个目录只保留一个索引文件**。禁止 `index.md`、`路径名-index`。
+3. 索引用表格登记每个文件和子目录：名称与链接、描述、使用场景（什么时候读）。
+4. 清单按方向命名。目录不默认生成 `manifest-<目录名>.md`。
+5. 新增/删除/改名文件后，更新本目录唯一索引；做完某方向的修改后，更新对应清单。视情况更新上级索引。
 
 ### 3.4 子域目录推荐正文（非索引）
 
@@ -100,7 +103,7 @@ doc/
 | back_end | `domain/back_end/<drama|snow_world>/<主题>/` | 后端 projects 与 application |
 | front_end | `domain/front_end/<drama|snow_world>/<主题>/` | Web 工程与页面 |
 | minigame | `domain/minigame/` | 小游戏，不再分子目录 |
-| ios_app | `domain/ios_app/` | iOS App，不再分子目录，每个 App 一份 `overview-<工程名>.md` |
+| ios_app | `domain/ios_app/` | iOS App，不再分子目录，各 App 写在 `base/manifest-codebase.md` |
 
 同一主题前后端都有代码时，两端各建一个目录；只有一端有代码时，只在那一端建。
 
@@ -108,9 +111,9 @@ doc/
 
 | 文件 | 用途 |
 |------|------|
-| `overview-<主题>.md` | 总体设计：功能、边界、核心流程。`<主题>` 是项目名（上层目录可没有） |
-| `index-domain-<代码端>-<产品线>-<主题>.md` | 本目录唯一索引，登记 overview、专题文件、`base/` 索引和下一级子域 |
-| `base/index-domain-<代码端>-<产品线>-<主题>-base.md` | `base/` 的唯一索引；暂无内容时写「暂无公用规范或清单」 |
+| `index-domain-<代码端>-<产品线>-<主题>.md` | 本目录唯一索引，登记 `base/` 索引和下一级子域 |
+| `base/index-domain-<代码端>-<产品线>-<主题>-base.md` | `base/` 的唯一索引，登记本目录的规范与清单；暂无内容时写「暂无公用规范或清单」 |
+| `base/manifest-codebase.md` | 有代码时必写：定位、边界（属于 / 不属于）、目录清单（路径、页面、端口） |
 
 按需放进 `base/`（须登记进 `base/` 的索引），优先覆盖子域技术规范：
 
@@ -118,10 +121,10 @@ doc/
 |----------|------|
 | `base/manifest-concepts.md` | 本子域概念清单 |
 | `base/manifest-api.md` | 本子域接口清单 |
-| `base/manifest-codebase.md` | 本子域代码清单 |
+| `base/manifest-<方向>.md` | 某个功能方向的范围、边界、目录、流程与接口，例如 `manifest-llm.md` |
 | `base/spec-code-packaging.md` | 本子域代码分包规范 |
 
-详细设计、专题文件（例如 `design.md`、`llm.md`）放在子域目录本层，不放进 `base/`。
+子域目录本层不放正文，只放索引、`base/` 和下一级子域。
 
 未写明的条款继承 §3.2。
 
@@ -139,28 +142,30 @@ doc/
 
 1. 按 `main/manifest-domain.md` 选定代码端与产品线，例如 `back_end/snow_world`
 2. `mkdir -p doc/knowledge/domain/<代码端>/<产品线>/<主题>/base`；上级目录若新建，也各建 `base/`
-3. 写 `overview-<主题>.md`
-4. 写唯一索引 `index-domain-<代码端>-<产品线>-<主题>.md`，以及 `base/` 的索引
-5. 有代码路径时写 `base/manifest-codebase.md`；有接口时写 `base/manifest-api.md`；有概念时写 `base/manifest-concepts.md`
+3. 写 `base/manifest-codebase.md`：定位、边界、目录清单
+4. 写唯一索引 `index-domain-<代码端>-<产品线>-<主题>.md`，以及 `base/` 的索引，都用表格写描述与使用场景
+5. 有接口时写 `base/manifest-api.md`；有概念时写 `base/manifest-concepts.md`；某功能方向内容多时写 `base/manifest-<方向>.md`
 6. 在上级索引追加一行，上级目录若新建则逐级补索引直到 `index-domain.md`；同时更新 `main/manifest-domain.md`
-7. 若用户要同步架构总览，再改 `base/spec-architecture.md`（须用户明确要求同步时，或本任务即改知识库）
+7. 新增后端模块时改 `domain/back_end/base/manifest-codebase.md`，新增作品墙路由时改 `domain/front_end/snow_world/base/manifest-codebase.md`，新增顶层目录或端口时改项目级 `base/manifest-codebase.md`（须用户明确要求同步时，或本任务即改知识库）
 
 ### 4.3 新增 main / base 文档
 
 1. 正文写入对应目录
-2. 更新该目录的索引。整体概念写入 `main/manifest-concepts.md`。接口写入 `base/manifest-api.md`。代码路径写入项目级 `base/manifest-codebase.md`；子域的代码路径写入该子域 `base/manifest-codebase.md`。
+2. 更新该目录的索引。整体概念写入 `main/manifest-concepts.md`。接口写入 `domain/back_end/snow_world/base/manifest-api.md`。代码路径写入项目级 `base/manifest-codebase.md`；子域的代码路径写入该子域 `base/manifest-codebase.md`。
 
 ### 4.4 索引格式示例
 
 ```markdown
-# index-domain-<项目>
+# knowledge-domain-<代码端>-<产品线>-<主题>-base 索引
 
-<一句话分类说明>
+<一句话说明本目录放什么>
 
-## 文档
+## 文件
 
-- overview-<项目名>.md - 总体设计
-- manifest-api.md - 接口清单（有则列）
+| 文件 | 描述 | 使用场景 |
+|------|------|----------|
+| [manifest-codebase.md](./manifest-codebase.md) | <主题> 代码清单 | 查本领域做什么、边界在哪、代码在哪时读；增删代码目录或调整边界后更新 |
+| [manifest-api.md](./manifest-api.md) | <主题> 接口清单（有则列） | 查本领域接口时读；增删改接口后更新 |
 ```
 
 ---
@@ -174,7 +179,9 @@ doc/
 | 写成 `manifest.md` 或新建 `spec-knowledge/` | 未按文件名和落点 | 改成 `manifest-xxx.md`；规范留在知识库根目录 |
 | 目录下默认生成 `manifest-<目录名>.md` | 把目录名当成清单内容 | 删掉默认文件；清单改按内容命名，例如 `manifest-concepts` |
 | 整体概念仍写在 `concepts.md` | 概念未迁入清单 | 迁到 `manifest-concepts.md` 后删 `concepts.md` |
-| 把架构设计或代码分包写进 main | 未按 main / base 分工 | 挪到 `base/` |
+| 把架构规范或代码分包写进 main | 未按 main / base 分工 | 挪到 `base/` |
+| 又写了 `overview-xxx` 或无前缀专题文件 | 沿用旧文件类型 | 约定并进对应 spec，有哪些、边界并进对应 manifest，删掉原文件并更新索引 |
+| 索引只有链接没有使用场景 | 沿用旧索引格式 | 改成「名称 / 描述 / 使用场景」表格 |
 | 把 RD 四件套写进 knowledge | 目录混淆 | RD 只放 `doc/rd/` |
 
 ---
@@ -185,5 +192,5 @@ doc/
 - 知识库根索引：[index-knowledge.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/index-knowledge.md)
 - 知识库目录与文件规范：[spec-knowledge.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/spec-knowledge.md)
 - 目录规范正文：[spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
-- 分包规范正文：[spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-code-packaging.md)
+- 分包规范正文：[spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-code-packaging.md)
 - 联动读取：[knowledge-aware/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/knowledge-aware/SKILL.md)

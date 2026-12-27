@@ -45,8 +45,8 @@
 
 ## 二、领域 / 索引 / 调研类文档模板
 
-- [overview 模板](./overview-template.md) - 领域总体设计模板（`knowledge/domain/<代码端>/<产品线>/<主题>/overview-<主题>.md`）
-- [index 模板](./index-template.md) - 索引文档模板（各目录 `<路径>-index.md` 的统一骨架，命名遵循 knowledge-builder 规范）
+- [manifest 模板](./manifest-template.md) - 清单模板：某方向的目录清单与边界（例：`knowledge/domain/<代码端>/<产品线>/<主题>/base/manifest-codebase.md`）
+- [index 模板](./index-template.md) - 索引模板：各目录唯一的 `index-<路径>.md`，表格写描述与使用场景
 - [调研模板 1](./research-template-1.md) / [2](./research-template-2.md) / [3](./research-template-3.md) / [4](./research-template-4.md) - 四种调研报告风格模板
 
 ---

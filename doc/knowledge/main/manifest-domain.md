@@ -59,7 +59,7 @@ snow_world 的三级领域沿用原有划分。某一端没有对应代码的子
 | data-display | `back_end/projects/data-display/` | `domain/back_end/snow_world/data-display/` |
 | fetal_movement | 无独立后端 | — |
 | frontier-intel | `back_end/projects/frontier-intel/` | `domain/back_end/snow_world/frontier-intel/` |
-| portal | `back_end/application/snow_world/`（snow_world 服务入口） | 写在 `domain/back_end/snow_world/overview-snow_world.md` |
+| portal | `back_end/application/snow_world/`（snow_world 服务入口） | 写在 `domain/back_end/snow_world/base/manifest-codebase.md` |
 | snow_baby | 无独立后端，接口由 baby-journal 提供 | — |
 
 ## 3. front_end
@@ -99,16 +99,16 @@ minigame 下不再分子领域。
 
 ## 5. ios_app
 
-ios_app 下不再分子领域，一个工程对应一个 App，知识库里每个 App 一份 `overview-<工程名>.md`。
+ios_app 下不再分子领域，一个工程对应一个 App，四个 App 的定位、边界与代码写在 `domain/ios_app/base/manifest-codebase.md`，内容多的 App 另写 `base/manifest-<工程名>.md`。
 
 **表 7：ios_app 工程**
 
 | 工程 | 所属产品线 | 知识库文件 |
 |------|------------|------------|
-| cotton_candy | snow_world | `domain/ios_app/overview-cotton_candy.md`、`cotton-candy.md` |
-| fetal_movement | snow_world | `domain/ios_app/overview-fetal_movement.md` |
-| snow_baby | snow_world | `domain/ios_app/overview-snow_baby.md` |
-| gldrama | drama | `domain/ios_app/overview-gldrama.md` |
+| cotton_candy | snow_world | `domain/ios_app/base/manifest-codebase.md`、`base/manifest-cotton_candy.md` |
+| fetal_movement | snow_world | `domain/ios_app/base/manifest-codebase.md` |
+| snow_baby | snow_world | `domain/ios_app/base/manifest-codebase.md` |
+| gldrama | drama | `domain/ios_app/base/manifest-codebase.md` |
 
 ## 6. 待对齐项
 
@@ -126,4 +126,4 @@ ios_app 下不再分子领域，一个工程对应一个 App，知识库里每�
 | 一级领域 | back_end / front_end / minigame / ios_app | 按代码端划分的最上层领域 |
 | 二级领域 | drama / snow_world | back_end 与 front_end 下按产品线划分的领域 |
 | 三级领域 | 例如 drama_walker、baby-journal | 产品线下的具体业务主题 |
-| 知识库目录 | `doc/knowledge/domain/...` | 该领域的技术规范、架构设计和代码清单所在目录 |
+| 知识库目录 | `doc/knowledge/domain/...` | 该领域的规范与清单所在目录 |

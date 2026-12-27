@@ -36,13 +36,13 @@ workspace 根下的代码在 `futty_golang/`。从 workspace 写路径或命令�
 
 1. Read [index-main.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/index-main.md)，打开「项目目录结构规范」链接的那一篇。当前是 [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)。索引若改了入口，以索引为准。
 2. Read 该文全文。按它的顶级目录、写入边界和放置决策选顶级目录。
-3. 落点在 `futty_golang/` 子目录里时，按该文 futty_golang 子目录表打开对应的子目录规范，例如 [spec-directory-back_end.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-directory-back_end.md)、[spec-directory-front_end.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-directory-front_end.md)。Read 全文后再定子目录里的落点。
+3. 落点在 `futty_golang/` 子目录里时，按该文 futty_golang 子目录表打开对应的子目录规范，例如 [back_end 目录规范](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-directory.md)、[front_end 目录规范](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/front_end/base/spec-directory.md)。Read 全文后再定子目录里的落点。
 4. 规范里没有对应项：先问人。不要在仓库根发明新的业务顶级目录。
 
 ### 3.2 写 back_end 的 Go：再读分包规范
 
-1. 从知识库 base 索引打开「项目代码分包规范」。当前是 [spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-code-packaging.md)。Read 全文。层序和 `projects/<业务>/{handler,service,repo}` 以 [overview-futty.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/overview-futty.md) §3.1 / §3.2 为准，分包规范只展开落点。
-2. 按本次要改的领域，从 `doc/knowledge/domain/back_end/<产品线>/<领域>/base/` 开始逐级向上，在各级 `base/` 查找 `spec-code-packaging.md`。找到就按离领域最近的那份执行。没有则按上一步的项目级分包规范执行。已知专页：[drama_walker 代码分包规范](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md)。代码规范、函数流程规范同样先找子域 `base/` 里的文件，没有再读项目级 `base/`。目录规范读 `main`，`futty_golang` 子目录再读 `base` 的 `spec-directory-<目录名>.md`。架构设计读 `base`。
+1. 从 `domain/back_end/base/` 的索引打开「后端代码分包规范」。当前是 [spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-code-packaging.md)。Read 全文。层序和 `projects/<业务>/{handler,service,repo}` 以 [spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-architecture.md) §1 为准，分包规范只展开落点。
+2. 按本次要改的领域，从 `doc/knowledge/domain/back_end/<产品线>/<领域>/base/` 开始逐级向上，在各级 `base/` 查找 `spec-code-packaging.md`。找到就按离领域最近的那份执行。没有则按上一步 `domain/back_end/base/` 的分包规范执行。已知专页：[drama_walker 代码分包规范](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md)。代码规范、函数流程规范同样先找子域 `base/` 里的文件，逐级向上到 `domain/back_end/base/`。目录规范读 `main`，`futty_golang` 子目录再读 `domain/<端>/base/spec-directory.md`（sql 读 `domain/back_end/base/spec-directory-sql.md`，scripts 读 `base/spec-directory-scripts.md`）。架构规范读 `domain/back_end/base/spec-architecture.md`。
 3. 按刚确定的那份分包规范里的「新增代码决策」选目录，然后写代码。
 4. 写完后用规范里的依赖方向核对本次新增 import。违反则改落点，不放宽规范。
 
@@ -56,17 +56,18 @@ handler、service、repo、infra 各自允许做什么，以规范原文句子�
 |------|----------|------|
 | 落点在目录规范里对不上 | 没读知识库，或用了过期记忆 | 停。重读 §3.1 全文后再落 |
 | 新 Go 包路径分包规范里没有 | 没读分包规范，或只记得旧分层 | 停。重读 §3.2 全文后再落 |
-| 子域有分包专页，新文件却按项目级三层硬套 | 没读子域专页 | 按该子域 `base/spec-code-packaging.md` 落；各级子域都没有专页才用项目级 base |
+| 子域有分包专页，新文件却按项目级三层硬套 | 没读子域专页 | 按该子域 `base/spec-code-packaging.md` 落；各级子域都没有专页才用 `domain/back_end/base/` 的 |
 | 只改了 Go 里的 SQL 字符串 | 表结构没进 `sql/` | 同时走 `mysql-schema-applier` |
 
 ## 5. 对应位置
 
 - 知识库目录与文件规范：[spec-knowledge.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/spec-knowledge.md)
-- 规范索引：[index-base.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/index-base.md)
-- 总体设计：[overview-futty.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/overview-futty.md)
+- 后端规范索引：[index-domain-back_end-base.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/index-domain-back_end-base.md)
+- 架构规范：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-architecture.md)
+- 项目代码清单：[manifest-codebase.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/manifest-codebase.md)
 - 目录规范：[spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
-- futty_golang 子目录规范：在 [index-base.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/index-base.md) 的「目录规范」一节
-- 分包规范：[spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-code-packaging.md)
+- futty_golang 子目录规范：各端 `domain/<端>/base/spec-directory.md`；子目录表见 spec-directory-structure 的 futty_golang 一节
+- 分包规范：[spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-code-packaging.md)
 - drama_walker 专页：[spec-code-packaging.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md)
 - 建表：[mysql-schema-applier/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/mysql-schema-applier/SKILL.md)
 

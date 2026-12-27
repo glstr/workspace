@@ -145,12 +145,12 @@ workflow/
 
 | 目录 | 存放什么 | 子目录规范 |
 |------|----------|------------|
-| `back_end` | 后端代码：Go 服务、配置、CLI | [spec-directory-back_end.md](../base/spec-directory-back_end.md) |
-| `front_end` | 前端代码：Web 工程 | [spec-directory-front_end.md](../base/spec-directory-front_end.md) |
-| `ios_app` | 客户端代码：iOS / Xcode 工程 | [spec-directory-ios_app.md](../base/spec-directory-ios_app.md) |
-| `minigame` | 小游戏代码：Cocos Creator 工程 | [spec-directory-minigame.md](../base/spec-directory-minigame.md) |
+| `back_end` | 后端代码：Go 服务、配置、CLI | [back_end 目录规范](../domain/back_end/base/spec-directory.md) |
+| `front_end` | 前端代码：Web 工程 | [front_end 目录规范](../domain/front_end/base/spec-directory.md) |
+| `ios_app` | 客户端代码：iOS / Xcode 工程 | [ios_app 目录规范](../domain/ios_app/base/spec-directory.md) |
+| `minigame` | 小游戏代码：Cocos Creator 工程 | [minigame 目录规范](../domain/minigame/base/spec-directory.md) |
 | `scripts` | 脚本文件 | [spec-directory-scripts.md](../base/spec-directory-scripts.md) |
-| `sql` | 项目 SQL 文件 | [spec-directory-sql.md](../base/spec-directory-sql.md) |
+| `sql` | 项目 SQL 文件 | [spec-directory-sql.md](../domain/back_end/base/spec-directory-sql.md) |
 
 禁止再造 `frontend/`、`backend/`、`ios/`、`mini_game/` 等别名目录。
 
@@ -192,9 +192,7 @@ flowchart TD
 
 | 位置 | 现状 | 应该在哪 |
 |------|------|----------|
-| `futty_golang/agents/skills/` | Skill 实体副本 | `agents/skills/`；需要时改成软链 |
-| `futty_golang/.agents/skills/` | Skill 实体副本 | `agents/skills/`；需要时改成软链 |
-| `futty_golang/.cursor/skills` | 软链指向 `futty_golang/agents/skills` | 指向 workspace 的 `agents/skills/` |
+| `futty_golang/agents/skills/`、`futty_golang/.agents/skills/`、`futty_golang/.cursor/skills` | 已去掉，不再保留 | 引用从 workspace 的 `agents/skills/` 读取 |
 | `futty_golang/data/gldrama/` | 数据文件 | `data/gldrama/` |
 | `futty_golang/scripts/sql/snow_schema.sql` | 与 `sql/snow_schema.sql` 重复 | `futty_golang/sql/` |
 | `futty_golang/scripts/pytool/` | 早期 Python 工具 | 见 scripts 子目录规范 |
@@ -207,7 +205,7 @@ flowchart TD
 |------|-----------|------------|
 | workspace | 本仓库根目录 | 放 Skill、文档、工作流、数据，并挂载代码子模块 |
 | 代码子模块 | `futty_golang/` | 以 git submodule 挂进 workspace 的代码仓 |
-| 子目录规范 | `base/spec-directory-<目录名>.md` | `futty_golang` 某个子目录内部的目录规范 |
+| 子目录规范 | `domain/<端>/base/spec-directory.md`；sql 在 `domain/back_end/base/spec-directory-sql.md`，scripts 在 `base/spec-directory-scripts.md` | `futty_golang` 某个子目录内部的目录规范 |
 | 软链 | symlink | 指向另一位置的文件系统链接，本身不存实体内容 |
 
 ## 9. 更新记录

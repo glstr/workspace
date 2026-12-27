@@ -114,7 +114,7 @@
 |------|------|
 | Tech | [tech-design.md](./tech-design.md) |
 | 手账 PRD | [RD005 requirement](../../baby-journal/RD002-baby-growth-journal/requirement.md) |
-| 架构 | [spec-architecture.md](../../../knowledge/base/spec-architecture.md) |
+| 架构 | [spec-architecture.md](../../../knowledge/domain/back_end/base/spec-architecture.md) |
 
 | 日期 | 版本 | 说明 |
 |------|------|------|

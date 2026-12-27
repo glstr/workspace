@@ -930,10 +930,10 @@ func BabyCreateHandler(c *gin.Context) {
 
 - 对应 **产品需求文档 PRD**：[requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/requirement.md)
 - 本 RD 索引：[rd-RD002-baby-growth-journal-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/rd-RD002-baby-growth-journal-index.md)
-- 架构 & 目录规范：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-architecture.md) + [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
-- 接口规范（统一响应/错误码）：[spec-http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-http-api.md)
-- 存储协议（SeaweedFS/MySQL/conf 规范）：[spec-storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-storage-protocol.md)
-- DB Schema 规范：[spec-db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-db-schema.md)
+- 架构 & 目录规范：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-architecture.md) + [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
+- 接口规范（统一响应/错误码）：[spec-http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-http-api.md)
+- 存储协议（SeaweedFS/MySQL/conf 规范）：[spec-storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-storage-protocol.md)
+- DB Schema 规范：[spec-db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-db-schema.md)
 - **SeaweedFS 客户端（Hard Rule 必读）**：`dal/db/seaweedfs/rpc.go` + `client.go`（MIME sniff / cleanPath / sha256 去重 / 4 并发模式）
 - 已有 Handler 模板参考：`httpserver/controller/handler/chat.go` / `material.go` / `local_picture.go`
 - 参考本项目既有的 MySQL DDL 风格：RD004 [requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/data-display/RD003-local-picture-metadata/requirement.md)（`local_picture_metadata` 20 列建表 SQL）

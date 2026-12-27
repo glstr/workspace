@@ -52,12 +52,12 @@
 
 ## Standards
 
-对照文件：`doc/knowledge/main/spec-directory-structure.md`、`doc/knowledge/base/spec-code-packaging.md`、`doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md`、`doc/knowledge/base/spec-http-api.md`、`doc/knowledge/base/spec-storage-protocol.md`、`doc/knowledge/main/spec-ai-delivery.md`、`agents/skills/project-code-review/references/standards-baseline.md`。仓库无 `CODING_STANDARDS.md` / `CONTRIBUTING.md`。`doc/knowledge/base/` 尚无独立成篇的代码规范与函数流程规范。领域无单独代码规范或函数流程专页，分包以领域专页为准。
+对照文件：`doc/knowledge/main/spec-directory-structure.md`、`doc/knowledge/domain/back_end/base/spec-code-packaging.md`、`doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md`、`doc/knowledge/domain/back_end/base/spec-http-api.md`、`doc/knowledge/domain/back_end/base/spec-storage-protocol.md`、`doc/knowledge/main/spec-ai-delivery.md`、`agents/skills/project-code-review/references/standards-baseline.md`。仓库无 `CODING_STANDARDS.md` / `CONTRIBUTING.md`。`doc/knowledge/base/` 尚无独立成篇的代码规范与函数流程规范。领域无单独代码规范或函数流程专页，分包以领域专页为准。
 
 - 目录：新增 `front_end/drama_walker/src/pages/Login.tsx`，路由加在 `src/App.tsx`，符合目录规范 §3.2 的 `src/pages/` 与 `App.tsx`。未跟踪测试落在既有 `repo/user/`，未新造顶级目录。
 - 分包：本轮未新增后端业务目录。改动落在技术设计点名的存量路径，以及 `repo/user/auth.go`、`service/user/auth.go`、`internal/account/service.go`。`BoundUserID`、`SetGuestReusable`、`reusableGuestLocked`、`allocGuestLocked` 都在用户仓储内。领域专页要求新文件落在 `handler|service|repo/<领域>/`；存量「领域目录套 handler」不作为新文件样板。`user/handler/handler.go` 只给 mock 响应补 `avatar_url`，仍由该 handler 调既有 service。`handler/user/auth.go` 的 `GuestLogin` 与 Google 绑定入口仍只调 service。
 - 跨层：`internal/account/features_v08.go` 新增 import `repo/user` 写头像文件。领域专页禁止跨领域 import 对方 repo。此处是存量 `internal/account`，且设计指定在 mock 升级时写头像。记入代码CR意见的「判断」，不作为硬违规阻塞。`service/user/auth.go` 通过回调读账号表类型，符合领域 service 入口。
-- HTTP：mock 升级仍走原 JSON 字段，只追加 `avatar_url`。Google 绑定响应封装未改。游客签发路径未改。与 `base/spec-http-api.md` 的通用 `error_code` 约定及 drama_walker 现有 `code`/`error_code` 并存写法一致。
+- HTTP：mock 升级仍走原 JSON 字段，只追加 `avatar_url`。Google 绑定响应封装未改。游客签发路径未改。与 `domain/back_end/base/spec-http-api.md` 的通用 `error_code` 约定及 drama_walker 现有 `code`/`error_code` 并存写法一致。
 - 存储：头像仍落 `data/drama_walker/avatars/`，未把上传文件写入源码目录。符合目录规范对 `data/` 的约定。
 - 气味「重复代码」（判断）：`OAuthMock` 成功路径多处复制了「解锁写头像再回填」片段，见 `features_v08.go` 第 115–133 行、第 170–176 行、第 196–201 行。
 - 气味「神秘命名」等其余项：本轮新增名字如 `SetThirdPartyProfile`、`AccountStillGuest`、`SetGuestReusable`、`applyGoogleProfile`、`loginMock`、`BoundUserID`、`oauthGoogle` 能看出职责。未发现其它需单列的气味。

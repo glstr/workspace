@@ -1,7 +1,7 @@
 # 需求文档 (RD) - RD004 本地图片元信息管理（建表 + 两接口）
 
 > 适用：doc/rd/data-display/RD003-local-picture-metadata/requirement.md  
-> 关联知识库：base/spec-db-schema.md、base/spec-http-api.md、base/spec-architecture.md、domain/back_end/snow_world/data-display/material.md（素材展示）
+> 关联知识库：domain/back_end/base/spec-db-schema.md、domain/back_end/base/spec-http-api.md、domain/back_end/base/spec-architecture.md、domain/back_end/snow_world/data-display/base/manifest-material.md（素材展示）
 
 ---
 
@@ -124,7 +124,7 @@ HTTP GET /snow/get_picture_list?page=1&page_size=20&keyword=2350&ext=jpeg&order_
 ### 5.0 通用说明
 
 - **前缀**：所有接口路径以 `/snow/` 开头（与现有 `/snow/get_material_list` 一致）。
-- **返回格式**：统一 `CommonResponse{error_code, error_msg, request_id}` + 业务字段（见 base/spec-http-api.md）。
+- **返回格式**：统一 `CommonResponse{error_code, error_msg, request_id}` + 业务字段（见 domain/back_end/base/spec-http-api.md）。
 - **请求方式**：
   - 拉取列表：`GET`（简单查询参数）
   - 导入目录：`POST`（body JSON）
@@ -544,14 +544,14 @@ global.GCliResource.SqlDB  →  github.com/go-sql-driver/mysql  →  MySQL 127.0
 
 | 文件 | 需同步的章节 |
 |------|-------------|
-| [doc/knowledge/base/spec-db-schema.md](../../../knowledge/base/spec-db-schema.md) | §3 表结构清单，新增 §3.2 local_picture_metadata |
-| [doc/knowledge/base/spec-http-api.md](../../../knowledge/base/spec-http-api.md) | §2.3 媒体/素材服务或新增 §2.7 本地图片服务，新增 2 条接口 |
-| [doc/knowledge/base/spec-architecture.md](../../../knowledge/base/spec-architecture.md) | §2 模块划分表新增「本地图片素材」一行。目录落点写 [spec-directory-structure.md](../../../knowledge/main/spec-directory-structure.md)，不写进架构规范 |
-| [doc/knowledge/domain/front_end/snow_world/data-display/overview-data-display.md](../../../knowledge/domain/front_end/snow_world/data-display/overview-data-display.md) | 若前端照片墙页接入此接口 → §2.1 上游输入 + §4 核心流程补充 |
+| [doc/knowledge/domain/back_end/base/spec-db-schema.md](../../../knowledge/domain/back_end/base/spec-db-schema.md) | §3 表结构清单，新增 §3.2 local_picture_metadata |
+| [doc/knowledge/domain/back_end/base/spec-http-api.md](../../../knowledge/domain/back_end/base/spec-http-api.md) | §2.3 媒体/素材服务或新增 §2.7 本地图片服务，新增 2 条接口 |
+| [doc/knowledge/domain/back_end/base/spec-architecture.md](../../../knowledge/domain/back_end/base/spec-architecture.md) | §2 模块划分表新增「本地图片素材」一行。目录落点写 [spec-directory-structure.md](../../../knowledge/main/spec-directory-structure.md)，不写进架构规范 |
+| [doc/knowledge/domain/front_end/snow_world/data-display/base/manifest-codebase.md](../../../knowledge/domain/front_end/snow_world/data-display/base/manifest-codebase.md) | 若前端照片墙页接入此接口 → §2.1 上游输入 + §4 核心流程补充 |
 
 ### 10.2 关联文档链接
 
 - [RD 索引 rd-index.md](../../rd-index.md)
 - [RD001 素材展示参考（接口风格参照）](../../data-display/RD001-material-display/requirement.md)
-- [base/spec-db-schema.md 已有 post_record DDL 参考](../../../knowledge/base/spec-db-schema.md)
+- [domain/back_end/base/spec-db-schema.md 已有 post_record DDL 参考](../../../knowledge/domain/back_end/base/spec-db-schema.md)
 - [local-deployer skill（MySQL Docker 启动命令）](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/local-deployer/SKILL.md)

@@ -82,7 +82,7 @@ description: "Does X. Invoke when user asks for Y, or scenario Z occurs."
 
 ## 5. 对应代码 / 文档位置（链接）
 - 入口文件：[main.go](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/back_end/main.go)
-- 关联知识库：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-architecture.md)
+- 关联知识库：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-architecture.md)
 ```
 
 ### 步骤 4：写入文件（真实路径 = agents/skills/）
@@ -123,7 +123,7 @@ mkdir -p agents/skills/<skill-name>
    - 树形目录追加 <skill-name>/
 2. agents/agent-index.md
    - Skill 快速入口表补充 <skill-name>（如场景适用；否则跳过）
-3. （可选）若 Skill 关联到某个业务领域，补充对应领域的 overview/index 索引
+3. （可选）若 Skill 关联到某个业务领域，在对应领域 `base/` 的清单与索引里登记
    例：short-drama-insight → 若绑定业务领域，补 doc/knowledge/domain/<领域>/ 路径索引
 
 请确认是否同步，或需要补充的同步条目。
@@ -148,7 +148,7 @@ mkdir -p agents/skills/<skill-name>
 |---|------------|------|------|
 | 1 | feishu-cli | agents/skills/feishu-cli/ | 飞书 CLI（lark-cli）集成。调用场景：创建云文档/消息/表格/日历等。 |
 | 2 | knowledge-aware | agents/skills/knowledge-aware/ | 知识库联动（强制读 doc + 改后确认同步）。 |
-| 3 | knowledge-builder | agents/skills/knowledge-builder/ | 知识库正文目录 main/base/domain；自身规范是根目录 spec-knowledge.md；索引 index-xxx，规范 spec-xxx，清单 manifest-xxx，架构设计 overview-xxx。 |
+| 3 | knowledge-builder | agents/skills/knowledge-builder/ | 知识库正文目录 main/base/domain；自身规范是根目录 spec-knowledge.md；只有索引 index-xxx、规范 spec-xxx、清单 manifest-xxx 三种文件。 |
 | 4 | local-deployer | agents/skills/local-deployer/ | 本地部署启动脚本，封装 start_all.sh 启动/停止/重启/status/logs。 |
 | 5 | mysql-schema-applier | agents/skills/mysql-schema-applier/ | MySQL schema 双轨建表与校验。 |
 | 6 | rd-workflow | agents/skills/rd-workflow/ | RD 对照 RD005；新增功能：需求→技术→代码→再勾 progress。 |

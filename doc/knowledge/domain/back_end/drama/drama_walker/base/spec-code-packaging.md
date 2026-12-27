@@ -1,6 +1,6 @@
 # drama_walker 代码分包规范
 
-> 约束 drama_walker 后端的领域名、命名和对象。读者是写该服务 Go 代码的人。同步日期：2026-12-13。层序和目录形态遵守 [项目总体设计](../../../../../base/overview-futty.md) §3.1 / §3.2，以及 [项目代码分包规范](../../../../../base/spec-code-packaging.md)。本文不另起一套目录。未写明的条款继承项目代码分包规范。
+> 约束 drama_walker 后端的领域名、命名和对象。读者是写该服务 Go 代码的人。同步日期：2026-12-13。层序和目录形态遵守 [架构规范](../../../base/spec-architecture.md) §1，以及 [后端代码分包规范](../../../base/spec-code-packaging.md)。本文不另起一套目录。未写明的条款继承项目代码分包规范。
 >
 > 新文件落在 `projects/drama_walker/{handler,service,repo}/<领域>/`。存量若仍是「领域目录套 handler/service/repo」，不作为新文件的样板。用户、钱包、激励的写操作仍共用 `internal/account` 的一把内存锁；领域 service 是 handler 的入口。推荐库的存储对象是 `Memory*`（JSON 文件），内容目录的业务对象在 `repo/content/model`。接入 MySQL 时再增加 `Mysql*` 与 dal 转换，不在内存实现上预置空的 Mysql 类型。
 
@@ -44,7 +44,7 @@ projects/drama_walker/
 | 用户 | `user/` | 设备、鉴权、资料、历史、收藏 |
 | 变现 | `monetize/` | 钱包、会员、解锁、付费墙、用户侧结账 |
 
-领域边界与路由见各领域 `overview.md`。跨领域调用走对方的 `service`，不 import 对方的 `repo` 或 `dal`。
+领域边界与路由见各领域 `base/` 的 `manifest-codebase.md` 与 `manifest-api.md`。跨领域调用走对方的 `service`，不 import 对方的 `repo` 或 `dal`。
 
 **表 2：领域内目录职责**
 

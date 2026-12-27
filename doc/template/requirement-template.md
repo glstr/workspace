@@ -353,12 +353,12 @@ flowchart TD
 ### 12.1 本项目内链（必须填）
 
 - 对应的 **技术设计文档**：`./tech-design.md`（由 rd-template.md 产出，与本 PRD 同目录，写完后补链接）
-- 对应领域知识库：`doc/knowledge/domain/<代码端>/<产品线>/<主题>/overview-<主题>.md`
+- 对应领域知识库：`doc/knowledge/domain/<代码端>/<产品线>/<主题>/base/manifest-codebase.md`
 - 领域代码清单：`doc/knowledge/domain/<代码端>/<产品线>/<主题>/base/manifest-codebase.md`
-- 架构 & 目录规范：[spec-architecture.md](../knowledge/base/spec-architecture.md) + [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)
-- 接口规范：[spec-http-api.md](../knowledge/base/spec-http-api.md)
-- 数据库规范：[spec-db-schema.md](../knowledge/base/spec-db-schema.md)
-- 存储/配置/协议：[spec-storage-protocol.md](../knowledge/base/spec-storage-protocol.md)
+- 架构 & 目录规范：[spec-architecture.md](../knowledge/domain/back_end/base/spec-architecture.md) + [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)
+- 接口规范：[spec-http-api.md](../knowledge/domain/back_end/base/spec-http-api.md)
+- 数据库规范：[spec-db-schema.md](../knowledge/domain/back_end/base/spec-db-schema.md)
+- 存储/配置/协议：[spec-storage-protocol.md](../knowledge/domain/back_end/base/spec-storage-protocol.md)
 - 本 RD 目录下的其他文件：
   - `./rd-RD<XXX>-<名称>-index.md`（目录索引）
   - `./changelog.md`（上线公告 / 版本变更，可选）

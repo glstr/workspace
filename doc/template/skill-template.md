@@ -42,7 +42,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 ## 2. 前置检查清单（执行任何步骤前先做这 1~3 件，避免 80% 低级错误）
 
 - [ ] 检查 <文件/目录/端口> 是否存在：`ls /path/to/file`
-- [ ] 若需读知识库：读取 `doc/knowledge/domain/<代码端>/<产品线>/<主题>/overview-<主题>.md` + 同目录的 `index-domain-<代码端>-<产品线>-<主题>.md`
+- [ ] 若需读知识库：读取 `doc/knowledge/domain/<代码端>/<产品线>/<主题>/index-domain-<代码端>-<产品线>-<主题>.md`，再按索引读 `base/manifest-codebase.md`
 - [ ] 检查环境变量或依赖：例如 `which lark-cli` / `command -v node || echo "node 未安装"`
 
 ---
@@ -96,7 +96,7 @@ description: "Does X specific thing clearly. Invoke when user asks for Y specifi
 | 📘 知识库总入口 | 本项目 doc 索引 | [doc-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/doc-index.md) |
 | 📘 Skill 构建验证规范 | 写 Skill 之前的依据 & 验证通过标准 | [spec-skill.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-skill.md) |
 | 🛠️ 自动化验证脚本 | 创建 Skill 后一键合规检查 | [validate_skill.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/validate_skill.sh) |
-| 📚 关联 domain 知识 | （可选：对应业务领域总体设计）| [overview-<主题>.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/<代码端>/<产品线>/<主题>/overview-<主题>.md) |
+| 📚 关联 domain 知识 | （可选：对应业务领域代码清单）| [manifest-codebase.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/<代码端>/<产品线>/<主题>/base/manifest-codebase.md) |
 | 🧾 关联 RD | （可选：对应需求文档）| [requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/<分类>/RD<xxx>/requirement.md) |
 | 📁 references/ | （可选）深度参考文件链接 | `references/<your>.md` |
 | 📁 templates/ | （可选）可复用模板链接 | `templates/<your>.md` |

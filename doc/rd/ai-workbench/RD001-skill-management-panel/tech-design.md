@@ -25,7 +25,7 @@
 
 ⚠️ 技术负责人仍是「待定」。
 
-响应格式以本仓库为准：`error_code`、`error_msg`、`request_id`，业务字段与它们平级。见 `doc/knowledge/base/spec-http-api.md`。
+响应格式以本仓库为准：`error_code`、`error_msg`、`request_id`，业务字段与它们平级。见 `doc/knowledge/domain/back_end/base/spec-http-api.md`。
 
 ---
 
@@ -451,7 +451,7 @@ P1（F08～F10）另估 3 人日，不计入本表。
 | 规范 | [spec-skill.md](../../../knowledge/base/spec-skill.md) |
 | 脚本 | [validate_skill.sh](../../../scripts/validate_skill.sh) |
 | 工厂 Skill | [skill-factory/SKILL.md](../../../../agents/skills/skill-factory/SKILL.md) |
-| HTTP 约定 | [spec-http-api.md](../../../knowledge/base/spec-http-api.md) |
+| HTTP 约定 | [spec-http-api.md](../../../knowledge/domain/back_end/base/spec-http-api.md) |
 
 | 日期 | 版本 | 修改人 | 变更说明 |
 |------|------|--------|----------|

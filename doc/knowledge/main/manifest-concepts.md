@@ -30,7 +30,7 @@
 | projects | 按业务分类的 handler → service → repo |
 | infra | 存储 client、日志、配置等横切能力 |
 
-细则见 [spec-code-packaging.md](../base/spec-code-packaging.md)。模块划分见 [spec-architecture.md](../base/spec-architecture.md)。
+细则见 [spec-code-packaging.md](../domain/back_end/base/spec-code-packaging.md)。模块划分见 [back_end 代码清单](../domain/back_end/base/manifest-codebase.md)，分层见 [spec-architecture.md](../domain/back_end/base/spec-architecture.md)。
 
 ## 名词解释
 

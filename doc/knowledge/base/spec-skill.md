@@ -60,7 +60,7 @@ Skill 内容严格分层到 3 个加载阶段，每一阶段的 token 预算都�
 
 Agent 是执行者，不是读者。
 
-- ✅ 好：`步骤 1：用 Read 工具读取 doc/knowledge/base/spec-http-api.md → 步骤 2：用 grep 在 router.go 查找 → 步骤 3：输出知识库同步清单，等待用户明确确认后再写入`
+- ✅ 好：`步骤 1：用 Read 工具读取 doc/knowledge/domain/back_end/base/spec-http-api.md → 步骤 2：用 grep 在 router.go 查找 → 步骤 3：输出知识库同步清单，等待用户明确确认后再写入`
 - ❌ 坏：`本 Skill 主要用于同步知识库，用户在修改代码之后通常会需要知道哪些地方需要同步，然后再由 Agent 决定如何操作……`（讲了一堆道理，Agent 不知道做什么）
 
 ---
@@ -192,7 +192,7 @@ description: "<黄金公式，What + When>"
 
 ## 5. 代码 / 文档位置（硬链接跳转，链接用 file:/// 绝对路径）
 - 入口脚本：[start_all.sh](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/scripts/start_all.sh)
-- 关联知识库：[spec-http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-http-api.md)
+- 关联知识库：[spec-http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/domain/back_end/base/spec-http-api.md)
 
 ## 6. 最小完整示例（可选但强推荐：把最常见的 1 个端到端场景跑通示例写这里）
 - 输入：用户原话 "启动项目"

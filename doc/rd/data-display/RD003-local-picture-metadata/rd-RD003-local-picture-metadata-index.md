@@ -94,10 +94,10 @@ import (
 
 按 knowledge-aware 流程，**开发完成后**才更新：
 
-1. [doc/knowledge/base/spec-db-schema.md](../../../knowledge/base/spec-db-schema.md) → §3.2 新增 `local_picture_metadata` 表结构
-2. [doc/knowledge/base/spec-http-api.md](../../../knowledge/base/spec-http-api.md) → 新增 §2.7 本地图片服务，写 2 条接口
-3. [doc/knowledge/base/spec-architecture.md](../../../knowledge/base/spec-architecture.md) → 接口路由表补 2 行
-4. [doc/knowledge/domain/front_end/snow_world/data-display/overview-data-display.md](../../../knowledge/domain/front_end/snow_world/data-display/overview-data-display.md)（或在 `domain/front_end/snow_world/` 下新建 picture 子领域）→ 若前端照片墙页接入此接口，需要补流程与数据模型
+1. [doc/knowledge/domain/back_end/base/spec-db-schema.md](../../../knowledge/domain/back_end/base/spec-db-schema.md) → §3.2 新增 `local_picture_metadata` 表结构
+2. [doc/knowledge/domain/back_end/base/spec-http-api.md](../../../knowledge/domain/back_end/base/spec-http-api.md) → 新增 §2.7 本地图片服务，写 2 条接口
+3. [doc/knowledge/domain/back_end/base/spec-architecture.md](../../../knowledge/domain/back_end/base/spec-architecture.md) → 接口路由表补 2 行
+4. [doc/knowledge/domain/front_end/snow_world/data-display/base/manifest-codebase.md](../../../knowledge/domain/front_end/snow_world/data-display/base/manifest-codebase.md)（或在 `domain/front_end/snow_world/` 下新建 picture 子领域）→ 若前端照片墙页接入此接口，需要补流程与数据模型
 
 ## 7. 注意事项 / 已知风险速记
 
