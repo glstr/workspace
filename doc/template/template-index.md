@@ -14,7 +14,7 @@
 
 ## 一、需求落地标准四件套（✅ 推荐流程：PRD → Tech → 测试 Case 骨架 → 开发 → 勾进度 / 勾测试）
 
-本项目所有新需求默认产出 **四份业务文档 + 一份索引**，放在同一 `doc/rd/<分类>/RD<XXX>-<名称>/` 目录下（见 `spec-directory-structure.md` §7.1）：
+本项目所有新需求默认产出 **四份业务文档 + 一份索引**，放在同一 `doc/rd/<分类>/RD<XXX>-<名称>/` 目录下（见 `spec-directory-structure.md` §4.1）：
 
 | 文档 | 模板 / 样板 | 谁写 | 必须写清 | 产出时间 |
 |-----|------------|-----|----------|---------|
@@ -45,7 +45,7 @@
 
 ## 二、领域 / 索引 / 调研类文档模板
 
-- [overview 模板](./overview-template.md) - 领域总体设计模板（`knowledge/domain/<项目>/<主题>/overview-<项目名>.md`）
+- [overview 模板](./overview-template.md) - 领域总体设计模板（`knowledge/domain/<代码端>/<产品线>/<主题>/overview-<主题>.md`）
 - [index 模板](./index-template.md) - 索引文档模板（各目录 `<路径>-index.md` 的统一骨架，命名遵循 knowledge-builder 规范）
 - [调研模板 1](./research-template-1.md) / [2](./research-template-2.md) / [3](./research-template-3.md) / [4](./research-template-4.md) - 四种调研报告风格模板
 

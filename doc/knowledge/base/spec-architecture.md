@@ -21,7 +21,7 @@ flowchart TB
 
 ## 2. 模块划分
 
-各模块的目录见 [spec-directory-structure.md](../main/spec-directory-structure.md) §5.2 与 §7.1。本文只写模块负责什么。
+后端模块的目录见 [spec-directory-back_end.md](./spec-directory-back_end.md)，需求分类见 [spec-directory-structure.md](../main/spec-directory-structure.md) §4.1。本文只写模块负责什么。
 
 | 模块 | 功能 |
 |------|------|
@@ -119,4 +119,4 @@ func XXXHandler(c *gin.Context) {
 1. `infra/sqlkit` WHERE 拼接是否缺 `=` 需复核。
 2. 部分 `infra/rpc`、cache 仍为占位。
 3. ES 初始化是否已挂入 snow_world 启动链需按配置确认。
-4. 知识库 `domain/<项目>/<主题>/` 内若仍写旧扁平 `service/` 路径，目录以 [spec-directory-structure.md](../main/spec-directory-structure.md) 为准，分包以 [spec-code-packaging.md](./spec-code-packaging.md) 为准。
+4. 知识库 `domain/back_end/<产品线>/<主题>/` 内若仍写旧扁平 `service/` 路径，目录以 [spec-directory-structure.md](../main/spec-directory-structure.md) 为准，分包以 [spec-code-packaging.md](./spec-code-packaging.md) 为准。

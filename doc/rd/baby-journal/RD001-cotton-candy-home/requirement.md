@@ -128,9 +128,9 @@ Navbar Tab「🍡 棉花糖」
 
 ## 10. 附件
 
-- 对应领域文档：[doc/knowledge/domain/baby-journal/cotton-candy.md](../../knowledge/domain/baby-journal/cotton-candy.md)
-- 关联代码索引：[doc/knowledge/domain/baby-journal/knowledge-domain-baby-journal-index.md](../../knowledge/domain/baby-journal/knowledge-domain-baby-journal-index.md)
-- 架构文档 §6 前端路由表：[doc/knowledge/main/spec-architecture.md](../../knowledge/main/spec-architecture.md)
+- 对应领域文档：[doc/knowledge/domain/ios_app/cotton-candy.md](../../../knowledge/domain/ios_app/cotton-candy.md)
+- 关联代码清单：[doc/knowledge/domain/ios_app/base/manifest-codebase.md](../../../knowledge/domain/ios_app/base/manifest-codebase.md)
+- 架构文档 §6 前端路由表：[doc/knowledge/base/spec-architecture.md](../../../knowledge/base/spec-architecture.md)
 
 
 ## 验收（历史补齐）

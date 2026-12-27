@@ -190,7 +190,7 @@ F01～F04 在一条依赖链上，合成一组，不拆分：
 
 不改动：`back_end/application/drama_walker/router.go`（路由已在 RD006 注册，路径不变）、`back_end/projects/drama_walker/repo/user/auth.go`（绑定与会话逻辑不变，只被复用）、`/drama_walker/auth/oauth/mock` 链路与账号页「三方 mock」区块、Meta 校验、`front_end/drama_walker/src/config/api.ts`。
 
-落点依据：后端按 `doc/knowledge/domain/drama/drama_walker/back_end/spec-code-packaging.md` §1（新文件落 `projects/drama_walker/{handler,service,repo}/user/`；领域配置放 `service/<领域>/` 内，见表 2）、表 2 `repo/dal/rpc/`（请求外部服务并转换对象）、§5 层间依赖（handler 只依赖 service，service 不 import dal）。前端按 `doc/knowledge/main/spec-directory-structure.md` 的 `src/components/`、`src/pages/`、`src/config/`（环境变量映射）。
+落点依据：后端按 `doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md` §1（新文件落 `projects/drama_walker/{handler,service,repo}/user/`；领域配置放 `service/<领域>/` 内，见表 2）、表 2 `repo/dal/rpc/`（请求外部服务并转换对象）、§5 层间依赖（handler 只依赖 service，service 不 import dal）。前端按 `doc/knowledge/base/spec-directory-front_end.md` §2 的 `src/components/`、`src/pages/`、`src/config/`（环境变量映射）。
 
 ### 4.3 配置项
 

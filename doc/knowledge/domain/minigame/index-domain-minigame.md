@@ -1,15 +1,10 @@
 # knowledge-domain-minigame 索引
 
+小游戏领域：`futty_golang/minigame/` Cocos Creator 工程，以及微信小游戏相关能力。本领域不再分子领域。目录见 [spec-directory-minigame.md](../../base/spec-directory-minigame.md)。
 
-本方向清单见 [manifest-minigame.md](./manifest-minigame.md)。
-
-小游戏项目。含仓库 `minigame/` 工程与后端/作品墙相关的微信小游戏能力。
-
+代码清单见 [manifest-codebase.md](./base/manifest-codebase.md)。
 
 ## 文档
 
-- [overview-minigame.md](./overview-minigame.md) - 项目总体设计
-
-## 主题
-
-- [wechat-minigame](./wechat-minigame/index-domain-minigame-wechat-minigame.md) - 微信小游戏（作品墙演示 + `projects/wechat-minigame`）
+- [base](./base/index-domain-minigame-base.md) - 本领域公用的规范与清单
+- [overview-minigame.md](./overview-minigame.md) - 小游戏总体设计

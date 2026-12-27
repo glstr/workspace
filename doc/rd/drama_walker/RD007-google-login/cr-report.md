@@ -3,7 +3,7 @@
 固定点：futty_golang `master`（merge-base `3bdb408`），分支 `feat-google-login`，改动未提交
 变更：`workflow.env` 里 11 条 `code=` 路径。修改 5 个（`git -C futty_golang diff master -- <路径>`），新建未跟踪 6 个（读全文）。工作区里与本需求无关的改动不在范围内。
 规格：本目录 `requirement.md`（F01–F04、AC-01–AC-11）、`tech-design.md`（§4、§5）
-规范：`doc/knowledge/domain/drama/drama_walker/back_end/spec-code-packaging.md`（领域专页）、`doc/knowledge/main/spec-directory-structure.md`、气味基线、安全基线
+规范：`doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md`（领域专页）、`doc/knowledge/main/spec-directory-structure.md`、气味基线、安全基线
 辅助验证：`go build` / `go vet` / `go test ./projects/drama_walker/...` 全部通过（新包没有单测）。另用 `go test -overlay` 挂了一个只在内存里的临时测试，没有写进磁盘，直接调 `GoogleTokenVerifier.Subject` 跑了 15 个场景，结果见 Security 节。
 
 ## 代码实现的功能

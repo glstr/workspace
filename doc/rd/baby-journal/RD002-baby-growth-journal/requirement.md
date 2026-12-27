@@ -617,9 +617,9 @@ Top 10 必须提前写好：
 ### 12.1 本项目内链（必须填）
 
 - 对应的 **技术设计文档**：[tech-design.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/tech-design.md)
-- 领域知识库（未来创建后补）：`doc/knowledge/domain/baby-growth/overview.md`
-- 领域代码索引（未来创建后补）：`doc/knowledge/domain/baby-growth/knowledge-domain-baby-growth-index.md`
-- 架构 & 目录规范：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-architecture.md) + `spec-directory-structure.md`
+- 领域知识库：后端 `doc/knowledge/domain/back_end/snow_world/baby-journal/overview-baby-journal.md`，Web `doc/knowledge/domain/front_end/snow_world/baby-journal/overview-baby-journal.md`
+- 领域代码清单：各自目录下的 `manifest-codebase.md`
+- 架构 & 目录规范：[spec-architecture.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-architecture.md) + `spec-directory-structure.md`
 - 接口规范：[spec-http-api.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-http-api.md)
 - 数据库规范：[spec-db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-db-schema.md)
 - 存储/配置/协议：[spec-storage-protocol.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-storage-protocol.md)

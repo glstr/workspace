@@ -52,7 +52,7 @@
 
 ## Standards
 
-对照文件：`doc/knowledge/main/spec-directory-structure.md`、`doc/knowledge/main/spec-code-packaging.md`、`doc/knowledge/domain/drama/drama_walker/back_end/spec-code-packaging.md`、`doc/knowledge/base/spec-http-api.md`、`doc/knowledge/base/spec-storage-protocol.md`、`doc/knowledge/spec-ai-delivery.md`、`agents/skills/project-code-review/references/standards-baseline.md`。仓库无 `CODING_STANDARDS.md` / `CONTRIBUTING.md`。`doc/knowledge/base/` 尚无独立成篇的代码规范与函数流程规范。领域无单独代码规范或函数流程专页，分包以领域专页为准。
+对照文件：`doc/knowledge/main/spec-directory-structure.md`、`doc/knowledge/base/spec-code-packaging.md`、`doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md`、`doc/knowledge/base/spec-http-api.md`、`doc/knowledge/base/spec-storage-protocol.md`、`doc/knowledge/main/spec-ai-delivery.md`、`agents/skills/project-code-review/references/standards-baseline.md`。仓库无 `CODING_STANDARDS.md` / `CONTRIBUTING.md`。`doc/knowledge/base/` 尚无独立成篇的代码规范与函数流程规范。领域无单独代码规范或函数流程专页，分包以领域专页为准。
 
 - 目录：新增 `front_end/drama_walker/src/pages/Login.tsx`，路由加在 `src/App.tsx`，符合目录规范 §3.2 的 `src/pages/` 与 `App.tsx`。未跟踪测试落在既有 `repo/user/`，未新造顶级目录。
 - 分包：本轮未新增后端业务目录。改动落在技术设计点名的存量路径，以及 `repo/user/auth.go`、`service/user/auth.go`、`internal/account/service.go`。`BoundUserID`、`SetGuestReusable`、`reusableGuestLocked`、`allocGuestLocked` 都在用户仓储内。领域专页要求新文件落在 `handler|service|repo/<领域>/`；存量「领域目录套 handler」不作为新文件样板。`user/handler/handler.go` 只给 mock 响应补 `avatar_url`，仍由该 handler 调既有 service。`handler/user/auth.go` 的 `GuestLogin` 与 Google 绑定入口仍只调 service。

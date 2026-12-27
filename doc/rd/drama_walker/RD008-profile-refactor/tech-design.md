@@ -288,7 +288,7 @@ F01～F06 合成一组，不拆分。原因：
 
 ### 4.2 全部改动点
 
-路径相对仓库根。落点依据：后端新改动按 `doc/knowledge/domain/drama/drama_walker/back_end/spec-code-packaging.md` §1；路由只在 `application/drama_walker/router.go` 注册。前端按 `doc/knowledge/main/spec-directory-structure.md` §3.2 的 `src/pages/`、`src/config/`、`src/App.tsx`。本轮新增登录页落在现有页面目录 `front_end/drama_walker/src/pages/Login.tsx`。不改知识库。账号页 `Account.tsx` 不列入改动。
+路径相对仓库根。落点依据：后端新改动按 `doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md` §1；路由只在 `application/drama_walker/router.go` 注册。前端按 `doc/knowledge/base/spec-directory-front_end.md` §2 的 `src/pages/`、`src/config/`、`src/App.tsx`。本轮新增登录页落在现有页面目录 `front_end/drama_walker/src/pages/Login.tsx`。不改知识库。账号页 `Account.tsx` 不列入改动。
 
 F02、F03 既有页面与资料写接口本轮不改实现，只回归。下面列出本轮要动的文件，以及为读准落点仍有效的存量文件。已合入的存量文件本轮不改其实现：`internal/account/store.go` 仍承载账号内存模型，`user/repo/model/user.go` 仍承载用户资料结构，`front_end/drama_walker/public/images/default-avatar.svg` 仍供个人中心默认头像使用。
 

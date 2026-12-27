@@ -158,7 +158,7 @@ done
 
 ### 6.4 关联知识库
 - DB 规范（utf8mb3/unix ms/软删除双字段/禁止 DROP）：[spec-db-schema.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-db-schema.md)
-- 目录结构规范（futty_golang/scripts/tools / futty_golang/scripts/sql 落点）：[spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md)
+- SQL 文件落点：[spec-directory-sql.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-directory-sql.md)；脚本落点：[spec-directory-scripts.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-directory-scripts.md)
 
 ### 6.5 Skill 自检 & 质量标准
 - Skill 构建规范 & L0/L1 三级验证：[spec-skill.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/base/spec-skill.md)

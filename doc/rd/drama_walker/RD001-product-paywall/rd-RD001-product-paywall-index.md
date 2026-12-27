@@ -25,7 +25,7 @@ RD006 商品管理与付费墙。文档按 `doc/template/requirement-template.md
 
 - `doc/knowledge/base/spec-http-api.md`：API-01～09
 - `doc/knowledge/base/spec-db-schema.md`：`product`、`pay_order`、`pay_subscription`、`stripe_event`
-- `doc/knowledge/main/spec-architecture.md`：主页入口与 `/pay` 路由
+- `doc/knowledge/base/spec-architecture.md`：主页入口与 `/pay` 路由
 
 ### 四件套补齐链接
 

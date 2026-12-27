@@ -1,6 +1,6 @@
 # 子领域 Overview 文档模板
 
-> 适用：knowledge/domain/<领域>/<子领域>/overview.md
+> 适用：knowledge/domain/<代码端>/<产品线>/<主题>/overview-<主题>.md
 
 ---
 

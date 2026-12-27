@@ -41,7 +41,7 @@
 | 1 | <例：照片散落在 5 个 App> | 朋友圈/相册/微信群/备忘录/Excel | 手机丢失=不可逆损失；无法凑成完整时间线 |
 | 2 | … | … | … |
 
-> 附：如有调研、用户访谈、竞品分析原文，链接放 §12 附件。结论性内容写在这里；领域沉淀写入 `doc/knowledge/domain/<领域>/`。
+> 附：如有调研、用户访谈、竞品分析原文，链接放 §12 附件。结论性内容写在这里；领域沉淀写入 `doc/knowledge/domain/<代码端>/<产品线>/<主题>/`。
 
 ### 2.2 业务目标（北极星指标）
 
@@ -353,8 +353,8 @@ flowchart TD
 ### 12.1 本项目内链（必须填）
 
 - 对应的 **技术设计文档**：`./tech-design.md`（由 rd-template.md 产出，与本 PRD 同目录，写完后补链接）
-- 对应领域知识库：[doc/knowledge/domain/<领域>/overview.md](../knowledge/domain/<领域>/overview.md)
-- 领域代码索引：`doc/knowledge/domain/<领域>/knowledge-domain-<领域>-index.md`
+- 对应领域知识库：`doc/knowledge/domain/<代码端>/<产品线>/<主题>/overview-<主题>.md`
+- 领域代码清单：`doc/knowledge/domain/<代码端>/<产品线>/<主题>/base/manifest-codebase.md`
 - 架构 & 目录规范：[spec-architecture.md](../knowledge/base/spec-architecture.md) + [spec-directory-structure.md](../knowledge/main/spec-directory-structure.md)
 - 接口规范：[spec-http-api.md](../knowledge/base/spec-http-api.md)
 - 数据库规范：[spec-db-schema.md](../knowledge/base/spec-db-schema.md)

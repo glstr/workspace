@@ -132,7 +132,7 @@ application/*/router → projects/*/handler → projects/*/service → projects/
 
 跨分类复用 → 放 `common`；单分类内能力 → 放对应分类 project，不要再建旧式顶层包（baby/pay/aicoding 等已废弃）。
 
-`drama_walker` 有领域分包专页。四个领域的名字、职责和对象见 [drama_walker 代码分包规范](../domain/drama/drama_walker/back_end/spec-code-packaging.md)。该领域按专页执行。
+`drama_walker` 有领域分包专页。四个领域的名字、职责和对象见 [drama_walker 代码分包规范](../domain/back_end/drama/drama_walker/base/spec-code-packaging.md)。该领域按专页执行。
 
 ## 4. infra（基础设施）
 

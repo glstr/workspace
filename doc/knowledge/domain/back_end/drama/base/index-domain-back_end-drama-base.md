@@ -1,0 +1,5 @@
+# knowledge-domain-back_end-drama-base 索引
+
+`back_end/drama` 公用的规范（`spec-xxx`）与清单（`manifest-xxx`）。新增时放在本目录，并登记到本索引。
+
+暂无公用规范或清单。

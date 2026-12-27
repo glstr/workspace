@@ -34,7 +34,7 @@ infra/{db,cache,rpc,...}  基础设施
 
 ### 3.2 模块划分
 
-代码仓 `futty_golang/` 的业务落盘只使用：`front_end`、`ios_app`、`back_end`、`scripts`、`sql`。workspace 根另有 `doc/`、`data/`、`agents/`。从 workspace 引用代码时带 `futty_golang/` 前缀。详见 [spec-directory-structure.md](../main/spec-directory-structure.md)。
+代码仓 `futty_golang/` 的业务落盘只使用：`back_end`、`front_end`、`ios_app`、`minigame`、`scripts`、`sql`。workspace 根另有 `agents/`、`doc/`、`workflow/`、`data/`。从 workspace 引用代码时带 `futty_golang/` 前缀。详见 [spec-directory-structure.md](../main/spec-directory-structure.md)。
 
 | 模块 | 路径 | 说明 |
 |------|------|------|
@@ -49,11 +49,12 @@ infra/{db,cache,rpc,...}  基础设施
 
 ## 4. 领域间划分
 
-知识库 `domain/` **按产品项目**三分：
+知识库 `domain/` 按 [manifest-domain.md](../main/manifest-domain.md) 的领域划分，一级按代码端：
 
-- **domain/snow_world/** - 作品墙门户、手账、AI 工作台、数据展示、前沿情报、common 及关联 iOS
-- **domain/drama/** - 内容分发/变现/制作/分销（walker、operations、maker、seller、gldrama iOS）
+- **domain/back_end/** - 后端，下分 `drama`（walker、operations、maker、seller）与 `snow_world`（手账、AI 工作台、数据展示、前沿情报、common）
+- **domain/front_end/** - Web 前端，下分 `drama`（walker、operations、maker）与 `snow_world`（门户及各分类页面）
 - **domain/minigame/** - 小游戏（`minigame/` + wechat-minigame）
+- **domain/ios_app/** - iOS 客户端（snow_baby、cotton_candy、fetal_movement、gldrama）
 
 知识库目录与文件规则见 [spec-knowledge.md](../spec-knowledge.md)。
 

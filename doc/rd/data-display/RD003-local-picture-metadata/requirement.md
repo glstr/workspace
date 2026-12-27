@@ -1,7 +1,7 @@
 # 需求文档 (RD) - RD004 本地图片元信息管理（建表 + 两接口）
 
 > 适用：doc/rd/data-display/RD003-local-picture-metadata/requirement.md  
-> 关联知识库：base/spec-db-schema.md、base/spec-http-api.md、main/spec-architecture.md、domain/data-display/material.md（素材展示）
+> 关联知识库：base/spec-db-schema.md、base/spec-http-api.md、base/spec-architecture.md、domain/back_end/snow_world/data-display/material.md（素材展示）
 
 ---
 
@@ -544,14 +544,14 @@ global.GCliResource.SqlDB  →  github.com/go-sql-driver/mysql  →  MySQL 127.0
 
 | 文件 | 需同步的章节 |
 |------|-------------|
-| [doc/knowledge/base/spec-db-schema.md](../../knowledge/base/spec-db-schema.md) | §3 表结构清单，新增 §3.2 local_picture_metadata |
-| [doc/knowledge/base/spec-http-api.md](../../knowledge/base/spec-http-api.md) | §2.3 媒体/素材服务或新增 §2.7 本地图片服务，新增 2 条接口 |
-| [doc/knowledge/main/spec-architecture.md](../../knowledge/main/spec-architecture.md) | §2 模块划分表新增「本地图片素材」一行。目录落点写 [spec-directory-structure.md](../../knowledge/main/spec-directory-structure.md)，不写进架构规范 |
-| [doc/knowledge/domain/data-display/overview.md](../../knowledge/domain/data-display/overview.md) | 若前端照片墙页接入此接口 → §2.1 上游输入 + §4 核心流程补充 |
+| [doc/knowledge/base/spec-db-schema.md](../../../knowledge/base/spec-db-schema.md) | §3 表结构清单，新增 §3.2 local_picture_metadata |
+| [doc/knowledge/base/spec-http-api.md](../../../knowledge/base/spec-http-api.md) | §2.3 媒体/素材服务或新增 §2.7 本地图片服务，新增 2 条接口 |
+| [doc/knowledge/base/spec-architecture.md](../../../knowledge/base/spec-architecture.md) | §2 模块划分表新增「本地图片素材」一行。目录落点写 [spec-directory-structure.md](../../../knowledge/main/spec-directory-structure.md)，不写进架构规范 |
+| [doc/knowledge/domain/front_end/snow_world/data-display/overview-data-display.md](../../../knowledge/domain/front_end/snow_world/data-display/overview-data-display.md) | 若前端照片墙页接入此接口 → §2.1 上游输入 + §4 核心流程补充 |
 
 ### 10.2 关联文档链接
 
 - [RD 索引 rd-index.md](../../rd-index.md)
 - [RD001 素材展示参考（接口风格参照）](../../data-display/RD001-material-display/requirement.md)
-- [base/spec-db-schema.md 已有 post_record DDL 参考](../../knowledge/base/spec-db-schema.md)
+- [base/spec-db-schema.md 已有 post_record DDL 参考](../../../knowledge/base/spec-db-schema.md)
 - [local-deployer skill（MySQL Docker 启动命令）](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/local-deployer/SKILL.md)

@@ -1,6 +1,6 @@
 ---
 name: "knowledge-aware"
-description: "代码/架构改动前先读 index-knowledge：知识库规则读 spec-knowledge；目录和工作流读 main；代码规范、接口协议、错误码、数据规范、架构设计、分包、Skill 读 base。代码分包、代码规范、函数流程若子域有专页则按子域。工作流读 doc/knowledge/main/spec-ai-delivery.md。用户明确要求同步时才更新知识库。Invoke 用于新增/修改代码、阅读代码、或影响架构/接口/协议/领域逻辑时。"
+description: "代码/架构改动前先读 index-knowledge：知识库规则读 spec-knowledge；目录和工作流读 main；代码规范、接口协议、错误码、数据规范、架构设计、分包、Skill 读 base。代码分包、代码规范、函数流程若子域 base/ 有专页则按子域。工作流读 doc/knowledge/main/spec-ai-delivery.md。用户明确要求同步时才更新知识库。Invoke 用于新增/修改代码、阅读代码、或影响架构/接口/协议/领域逻辑时。"
 ---
 
 # Knowledge Aware（知识库联动）
@@ -55,28 +55,29 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 
 | 关键词/操作 | 位置 |
 |-------------|------|
-| 作品墙 / snow_world 门户 | `domain/snow_world/`（门户见 `portal/`） |
-| 宝宝手账 / baby / 棉花糖 | `domain/snow_world/baby-journal/`（棉花糖见 `cotton-candy.md`；iOS 见同项目下 cotton_candy/snow_baby/fetal_movement） |
-| AI 工作台 / Skill / 第二大脑 / 门禁 | `domain/snow_world/ai-workbench/` |
-| 数据展示 / material / 素材 / es / kibana / A/B | `domain/snow_world/data-display/` |
-| 前沿 / 雷达 / 情报 | `domain/snow_world/frontier-intel/` |
-| chat / gemini / llm / router / video / file / cmd / debug | `domain/snow_world/common/` |
-| 分发 / 变现 / drama_walker | `domain/drama/drama_walker/`（`front_end/` + `back_end/{user,content,monetize,growth}/`） |
-| 配置后台 / 商品模板 / 广告 / 画像 | `domain/drama/drama_operations/` |
-| 内容制作 / 短剧台 / 互动小说 / 地图 | `domain/drama/drama_maker/` |
-| 分销 | `domain/drama/drama_seller/` |
-| gldrama iOS | `domain/drama/gldrama/` |
+| 作品墙 / snow_world 门户 | `domain/front_end/snow_world/portal/`；后端入口见 `domain/back_end/snow_world/overview-snow_world.md` |
+| 宝宝手账 / baby | 后端 `domain/back_end/snow_world/baby-journal/`；Web `domain/front_end/snow_world/baby-journal/` |
+| AI 工作台 / Skill / 第二大脑 / 门禁 | `domain/back_end/snow_world/ai-workbench/`、`domain/front_end/snow_world/ai-workbench/` |
+| 数据展示 / material / 素材 / es / kibana / A/B | `domain/back_end/snow_world/data-display/`、`domain/front_end/snow_world/data-display/` |
+| 前沿 / 雷达 / 情报 | `domain/back_end/snow_world/frontier-intel/`、`domain/front_end/snow_world/frontier-intel/` |
+| chat / gemini / llm / router / video / file / cmd / debug | `domain/back_end/snow_world/common/` |
+| 分发 / 变现 / drama_walker | 后端 `domain/back_end/drama/drama_walker/`（`{user,content,monetize,growth}/`）；Web `domain/front_end/drama/drama_walker/` |
+| 配置后台 / 商品模板 / 广告 / 画像 | `domain/back_end/drama/drama_operations/`、`domain/front_end/drama/drama_operations/` |
+| 内容制作 / 短剧台 / 互动小说 / 地图 | `domain/back_end/drama/drama_maker/`、`domain/front_end/drama/drama_maker/` |
+| 分销 | `domain/back_end/drama/drama_seller/` |
+| iOS / gldrama / snow_baby / 棉花糖 / 胎动 | `domain/ios_app/`（棉花糖场景见 `cotton-candy.md`） |
 | 微信小游戏 / 超休闲 / minigame | `domain/minigame/` |
-| API / 接口 / /snow/ | `base/spec-http-api.md` |
+| API / 接口 / /snow/ | `base/manifest-api.md`、`base/spec-http-api.md` |
 | MySQL / 表 / DDL | `base/spec-db-schema.md` |
 | 配置 / 协议 / 存储 / ES / MQ / 日志 | `base/spec-storage-protocol.md` |
-| 整体概念 / 产品线 / 总分层用语 | `main/concepts.md` |
+| 整体概念 / 产品线 / 总分层用语 | `main/manifest-concepts.md` |
+| 领域划分 / 某业务属于哪个领域 | `main/manifest-domain.md` |
 | 架构 / 模块 / 启动 | `base/spec-architecture.md` |
 | 项目总览 / 总体设计 | `base/overview-futty.md` |
 | 代码分包 / 分层细则 | 子域有 `spec-code-packaging.md` 则按子域；否则 `base/spec-code-packaging.md` |
-| 目录落盘规范 | `main/spec-directory-structure.md` |
-| 交付门禁 / Delivery CLI / All Passed / Scratch | `doc/knowledge/main/spec-ai-delivery.md`（领域工作台见 `domain/snow_world/ai-workbench/`） |
-| 代码规范 / 函数流程规范 | 先找当前子域目录下的对应文件；没有则读 `base/` 索引里登记的项目级正文 |
+| 目录落盘规范 | `main/spec-directory-structure.md`；futty_golang 子目录读 `base/spec-directory-<目录名>.md` |
+| 交付门禁 / Delivery CLI / All Passed / Scratch | `doc/knowledge/main/spec-ai-delivery.md`（领域工作台见 `domain/back_end/snow_world/ai-workbench/`） |
+| 代码规范 / 函数流程规范 | 从当前子域的 `base/` 逐级向上找对应文件；都没有则读项目级 `base/` 索引里登记的正文 |
 | 需求 RDxxx | `doc/rd/<分类>/RDxxx/`（见 `doc/rd/rd-index.md`） |
 
 **第三步：** 读相关代码；知识库与代码冲突时**以代码为准**，写入时再标 ⚠️ 差异。
@@ -102,16 +103,16 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 
 | 改动 | 写入 |
 |------|------|
-| 路由 / handler | `base/spec-http-api.md` + 对应 `domain/<项目>/<主题>/overview-<项目名>.md`；架构章节有变再改 `base/spec-architecture.md` |
+| 路由 / handler | `base/manifest-api.md`、`base/spec-http-api.md` + 对应 `domain/back_end/<产品线>/<主题>/overview-<主题>.md`；架构章节有变再改 `base/spec-architecture.md` |
 | 请求/响应结构 | `base/spec-http-api.md` + 子域数据模型说明 |
 
 ### 4.2 子域
 
 | 改动 | 写入 |
 |------|------|
-| `service` / `projects/<领域>` 等 | `domain/<项目>/<主题>/` 下正文 + **唯一** `index-domain-<项目>-<主题>.md` + `manifest-<主题>.md` |
-| 子域代码分包 / 子域代码规范 / 子域函数流程 | 写在该子域目录，并登记该子域唯一索引和清单。没有子域文件时不在子域里复制项目级正文 |
-| 新增子域 | 先选 `snow_world|drama|minigame`，再建 `<主题>/overview-<主题>.md` + `manifest-<主题>.md` + `index-domain-<项目>-<主题>.md`；更新对应项目索引与 `index-domain.md`；**禁止**再写 `index.md` |
+| `service` / `projects/<领域>` 等 | `domain/<代码端>/<产品线>/<主题>/` 下正文 + **唯一** `index-domain-<代码端>-<产品线>-<主题>.md`；代码路径写入该目录 `base/manifest-codebase.md` |
+| 子域代码分包 / 子域代码规范 / 子域函数流程 | 写在该子域的 `base/`，并登记 `base/` 的索引。没有子域文件时不在子域里复制项目级正文 |
+| 新增子域 | 按 `main/manifest-domain.md` 先选代码端 `back_end|front_end|minigame|ios_app`，back_end / front_end 再选产品线 `drama|snow_world`，再建 `<主题>/overview-<主题>.md` + 唯一索引；只在有代码的那一端建目录；不默认生成 `manifest-<主题>.md`；更新上级索引与 `main/manifest-domain.md`；**禁止**再写 `index.md` |
 
 ### 4.3 base
 
@@ -119,14 +120,14 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 |------|------|
 | conf / 外部依赖 / 日志协议 | `base/spec-storage-protocol.md` |
 | MySQL / repo/db | `base/spec-db-schema.md` |
-| 项目级代码规范 / 函数流程规范 / 错误码规范 | `base/` 下新建对应正文，并登记 `index-base.md` 与 `manifest-base.md` |
-| 整体架构 / 模块划分 / 代码分包 | `base/overview-futty.md`、`base/spec-architecture.md`、`base/spec-code-packaging.md`，并更新 `index-base.md` 与 `manifest-base.md` |
+| 项目级代码规范 / 函数流程规范 / 错误码规范 | `base/` 下新建对应正文，并登记 `index-base.md`；有对应内容清单时再更新该清单 |
+| 整体架构 / 模块划分 / 代码分包 | `base/overview-futty.md`、`base/spec-architecture.md`、`base/spec-code-packaging.md`，并更新 `index-base.md` |
 
 ### 4.4 main
 
 | 改动 | 写入 |
 |------|------|
-| 整体概念 | `main/concepts.md`，并更新 `index-main.md` 与 `manifest-main.md` |
+| 整体概念 | `main/manifest-concepts.md`，并更新 `index-main.md` |
 | 目录规范 | `main/spec-directory-structure.md`，并更新 `index-main.md` |
 | 项目工作流 | `main/spec-ai-delivery.md`，并更新 `index-main.md` 与 `index-knowledge.md` |
 
@@ -140,7 +141,7 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 
 | 动作 | 写入 |
 |------|------|
-| 新路由 / 页面 | `base/spec-architecture.md` 前端路由 + 对应 domain overview；关联代码写入该子域**唯一路径索引**和 `manifest-<主题>.md` |
+| 新路由 / 页面 | `base/spec-architecture.md` 前端路由 + 对应 domain overview；关联代码写入该子域 `base/manifest-codebase.md`，并登记 `base/` 的索引 |
 
 ---
 
@@ -149,8 +150,9 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 遵守 `knowledge-builder`：
 
 - 知识库正文目录是 `main` / `base` / `domain`，自身规范是根目录的 `spec-knowledge.md`
-- 每目录**一个**索引：`index-<母目录路径>.md`（例：`index-domain-snow_world-data-display.md`）
-- `main`、`base`、`domain` 及其子域目录各有 `manifest-xxx.md`，`xxx` 是清单内容
+- 每目录**一个**索引：`index-<母目录路径>.md`（例：`index-domain-back_end-snow_world-data-display.md`）
+- 清单按内容命名 `manifest-xxx.md`，例如 `manifest-concepts`、`manifest-domain`、`manifest-api`、`manifest-codebase`。目录不默认生成 `manifest-<目录名>.md`
+- 子域的 `spec-xxx` 与 `manifest-xxx` 放在该子域的 `base/`；每级子域目录都有 `base/`
 - 禁止知识库内使用裸 `index.md` 作索引
 - 子域未规定 → 再上溯 `base` 或 `main`
 
@@ -167,7 +169,7 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 | 现象 | 处理 |
 |------|------|
 | 去读 methodology/personal/candidate | 停止；知识库无此三目录，改读 spec-knowledge.md / main / base / domain |
-| 同步时又创建 `index.md` | 只写 `index-domain-<项目>-<主题>.md` |
+| 同步时又创建 `index.md` | 只写 `index-domain-<代码端>-<产品线>-<主题>.md` |
 | 主动弹同步清单 | 删除该段输出，只交代码说明 |
 | 子域规则与项目架构冲突 | 以 `base` 的架构设计为准，改子域文档；细则规范以该子域专页为准 |
 
@@ -186,6 +188,6 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 
 **「新增 POST /snow/material_post」**
 
-1. 读 `domain/data-display/`（含 `material.md`）、`base/spec-http-api.md`、`base/spec-architecture.md`
+1. 读 `domain/back_end/snow_world/data-display/`（含 `material.md`）、`base/spec-http-api.md`、`base/spec-architecture.md`
 2. 改 handler / service / router
-3. 只交付代码说明；用户再说「同步」时才更新 `spec-http-api.md`、material 总体设计、`index-domain-snow_world-data-display.md` 和 `manifest-data-display.md`
+3. 只交付代码说明；用户再说「同步」时才更新 `manifest-api.md`、`spec-http-api.md`、material 总体设计、`index-domain-back_end-snow_world-data-display.md` 和该目录的 `base/manifest-codebase.md`

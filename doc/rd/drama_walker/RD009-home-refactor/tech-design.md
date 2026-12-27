@@ -166,7 +166,7 @@ F01～F05 合成一组，不拆分。原因：五个功能都落在首页 `/`；
 
 ### 4.2 全部改动点
 
-路径相对仓库根。落点依据：前端按 `doc/knowledge/main/spec-directory-structure.md` §3.2 的 `src/pages/`、`src/components/`、`src/config/`。后端内容领域存量仍在 `back_end/projects/drama_walker/content/{handler,service,repo}/`，见 `doc/knowledge/domain/drama/drama_walker/back_end/content/overview-drama_walker.md`；本版只改这些已有文件，不新造目录。目录种子按 `spec-directory-structure.md` §6.2 仍用 `data/gldrama/`。路由文件本版不改，列表路径保持原样。
+路径相对仓库根。落点依据：前端按 `doc/knowledge/base/spec-directory-front_end.md` §2 的 `src/pages/`、`src/components/`、`src/config/`。后端内容领域存量仍在 `back_end/projects/drama_walker/content/{handler,service,repo}/`，见 `doc/knowledge/domain/back_end/drama/drama_walker/content/overview-content.md`；本版只改这些已有文件，不新造目录。目录种子按 `spec-directory-structure.md` §5.2 仍用 `data/gldrama/`。路由文件本版不改，列表路径保持原样。
 
 | 顺序 | 功能点 | 改动点（文件） | 变更 | 内容 | 影响面 | 现有流程 | 现有功能 |
 |------|--------|----------------|------|------|--------|----------|----------|

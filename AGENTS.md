@@ -4,15 +4,15 @@
 
 ## 先读
 
-- 知识库入口：`doc/knowledge/index-knowledge.md`。知识库目录和文件规则读 `doc/knowledge/spec-knowledge.md`。项目整体规范读 `main/`。技术规范和架构设计读 `base/`。子域读 `domain/`。代码分包、代码规范、函数流程：子域有专页就按子域，没有则读 `base/`。
-- 目录规范：`doc/knowledge/main/spec-directory-structure.md`。新建或移动路径前读全文。
+- 知识库入口：`doc/knowledge/index-knowledge.md`。知识库目录和文件规则读 `doc/knowledge/spec-knowledge.md`。项目整体规范读 `main/`。技术规范和架构设计读 `base/`。子域读 `domain/`。代码分包、代码规范、函数流程：从当前子域的 `base/` 逐级向上找，有专页就按子域，没有则读 `base/`。
+- 目录规范：`doc/knowledge/main/spec-directory-structure.md`。新建或移动路径前读全文。落点在 `futty_golang/` 子目录里时，再读 `doc/knowledge/base/spec-directory-<目录名>.md`。
 - 代码分包：`doc/knowledge/base/spec-code-packaging.md`。写 `futty_golang/back_end/` 的 Go 时再读。
 - Agent Skill 索引：`agents/agent-index.md`。新建 Skill 落在 `agents/skills/<name>/SKILL.md`。
-- 交付门禁：`doc/knowledge/main/spec-ai-delivery.md`。已有需求目录时先读该目录的 `workflow-context.md`，再跑 `npx --yes tsx workflow/src/cli.ts next <需求目录>`。
+- 交付门禁：`doc/knowledge/main/spec-ai-delivery.md`。开新需求或续跑前先跑 `npx --yes tsx workflow/src/cli.ts worktree-init <RD<NNN>-<短名>>`。工作树默认关闭，需求澄清写明开启或主工作区已有其他需求在跑时才建；建了就进入它输出的工作树，所有修改都在工作树里做。已有需求目录时先读该目录的 `workflow-context.md`，再跑 `npx --yes tsx workflow/src/cli.ts next <需求目录>`。开启了工作树的需求完成后，在主工作区跑 `worktree-clean <RD<NNN>-<短名>>` 清理。
 
 ## 落盘
 
-- 前端、后端、脚本、SQL、iOS 在 `futty_golang/` 下，从本仓库引用时写成 `futty_golang/back_end/...` 这种路径。
+- 后端、前端、iOS、小游戏、脚本、SQL 在 `futty_golang/` 下，从本仓库引用时写成 `futty_golang/back_end/...` 这种路径。
 - 知识库、RD、模板在 `doc/`。
 - 运行时数据在 `data/`。数据目录由根目录 `data.conf` 指定。
 - 门禁 CLI 在 `workflow/`。

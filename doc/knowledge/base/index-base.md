@@ -2,14 +2,30 @@
 
 **base**：项目级技术规范与架构设计。目录规范和项目工作流见 [main](../main/index-main.md)。读取顺序以 [index-knowledge.md](../index-knowledge.md) 为准。
 
-本方向清单见 [manifest-base.md](./manifest-base.md)。
+接口清单见 [manifest-api.md](./manifest-api.md)。代码清单见 [manifest-codebase.md](./manifest-codebase.md)。
 
 子域下若有代码分包规范、代码规范或函数流程规范，该子域按子域文件执行；没有则用本目录的项目级正文。接口协议、数据规范、Skill 规范不按子域覆盖。
+
+## 清单
+
+- [接口清单](./manifest-api.md) - 项目级 HTTP 接口
+- [代码清单](./manifest-codebase.md) - 后端、前端、SQL、iOS 与 Skill 路径
 
 ## 架构设计
 
 - [项目总体设计](./overview-futty.md) - 项目整体功能与架构说明
 - [模块划分与架构说明](./spec-architecture.md) - 模块职责、分层、数据流、端口与前端路由。目录不在本文
+
+## 目录规范
+
+项目顶层目录规范在 [main/spec-directory-structure.md](../main/spec-directory-structure.md)。下面是 `futty_golang` 各子目录内部的目录规范。
+
+- [back_end 目录规范](./spec-directory-back_end.md) - actions / conf / application / projects / infra 与新增 Go 文件落点
+- [front_end 目录规范](./spec-directory-front_end.md) - 一个 Web 工程一个子目录；工程内 src 结构
+- [ios_app 目录规范](./spec-directory-ios_app.md) - 一个 Xcode 工程一个子目录
+- [minigame 目录规范](./spec-directory-minigame.md) - Cocos Creator 工程结构
+- [scripts 目录规范](./spec-directory-scripts.md) - 脚本落点与命名
+- [sql 目录规范](./spec-directory-sql.md) - SQL 文件落点与写法
 
 ## 代码规范
 

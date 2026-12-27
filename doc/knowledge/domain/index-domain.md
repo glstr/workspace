@@ -1,15 +1,14 @@
 # domain 索引
 
-**domain**：各个子域。每个子域一个目录，放该子域的技术规范、架构设计和清单。
+**domain**：各个子域。目录按 [manifest-domain.md](../main/manifest-domain.md) 的领域划分组织：一级按代码端，`back_end` 与 `front_end` 下再按产品线 `drama`、`snow_world` 分子领域。
 
-`domain` 按产品项目分为三个：`snow_world`、`drama`、`minigame`；其下再按主题落子目录。  
-每层只保留一个索引，文件名规则见 [spec-knowledge.md](../spec-knowledge.md)。  
-本方向清单见 [manifest-domain.md](./manifest-domain.md)。
+每层只保留一个索引，文件名规则见 [spec-knowledge.md](../spec-knowledge.md)。每一级子域目录都有 `base/`，放该子域公用的 `spec-xxx` 与 `manifest-xxx`；总体设计、专题文件和索引留在子域目录本层。
 
-代码分包规范、代码规范、函数流程规范：当前子域目录下有对应文件就按子域执行，没有则按 [index-knowledge.md](../index-knowledge.md) 的项目级正文。目录规范和项目工作流只读 `main`。架构设计、接口协议、数据规范、Skill 规范的项目级正文只读 `base`。
+代码分包规范、代码规范、函数流程规范：从当前子域的 `base/` 逐级向上找，有对应文件就按子域执行，没有则按 [index-knowledge.md](../index-knowledge.md) 的项目级正文。目录规范和项目工作流读 `main`。架构设计、接口协议、数据规范、Skill 规范的项目级正文读 `base`。
 
-## 项目列表
+## 领域
 
-- [snow_world](./snow_world/index-domain-snow_world.md) - 作品墙与门户能力：手账、AI 工作台、数据展示、前沿情报、公共能力及关联原生端
-- [drama](./drama/index-domain-drama.md) - 内容分发/制作/变现：walker、operations、maker、seller 与相关客户端
-- [minigame](./minigame/index-domain-minigame.md) - 小游戏：微信小游戏与 `minigame/` 工程
+- [back_end](./back_end/index-domain-back_end.md) - 后端：drama、snow_world
+- [front_end](./front_end/index-domain-front_end.md) - Web 前端：drama、snow_world
+- [minigame](./minigame/index-domain-minigame.md) - 小游戏
+- [ios_app](./ios_app/index-domain-ios_app.md) - iOS 客户端

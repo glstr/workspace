@@ -333,7 +333,7 @@
 |------|------|
 | Tech Design | [tech-design.md](./tech-design.md) |
 | 本索引 | [rd-RD001-skill-management-panel-index.md](./rd-RD001-skill-management-panel-index.md) |
-| Skill 规范 | [spec-skill.md](../../knowledge/base/spec-skill.md) |
+| Skill 规范 | [spec-skill.md](../../../knowledge/base/spec-skill.md) |
 | 校验脚本 | [validate_skill.sh](../../../scripts/validate_skill.sh) |
 | Skill 索引 | [agent-skills-index.md](../../../../agents/skills/agent-skills-index.md) |
 | Skill 模板 | [skill-template.md](../../template/skill-template.md) |
