@@ -37,6 +37,10 @@ export interface GateReport {
   needs_human?: boolean
   /** 后端自动化测试打出的测试报告；总结在前，用例明细在后 */
   test_report?: string
+  /** 需求目录是否在为它建的独立工作树里，且 workspace 与子模块在同名分支上 */
+  env_ready?: boolean
+  /** env_ready 时的工作树根目录 */
+  worktree?: string
 }
 
 export interface WorkflowEnv {

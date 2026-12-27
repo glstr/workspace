@@ -248,19 +248,29 @@ const CLARIFY_FIELDS = [
   ['边界', '需求澄清没有边界'],
 ] as const
 
-/** 技术评审默认关闭。只有澄清里写明开启才要人工确认。 */
-function techReviewEnabled(clarifyBody: string): boolean {
-  const chunk = sliceHeading(clarifyBody, '技术评审')
+/** 澄清里的开关：`## <标题>` 一节或 `<标题>：` 一行写明开启才算开启，默认关闭。 */
+function clarifySwitch(clarifyBody: string, heading: string, inlineRe: RegExp): boolean {
+  const chunk = sliceHeading(clarifyBody, heading)
   const section = (chunk || '')
     .split('\n')
     .filter((line) => !/^#+\s*/.test(line.trim()))
     .join('\n')
     .trim()
-  const inline = clarifyBody.match(/技术(?:文档)?(?:人工)?评审\s*[:：]\s*([^\n]+)/)
+  const inline = clarifyBody.match(inlineRe)
   const value = (section || inline?.[1] || '').replace(/\s+/g, '')
   if (!value) return false
   if (/不开启|关闭|否|不要|无需/.test(value)) return false
-  return /开启|打开|^是$|需要人工/.test(value)
+  return /开启|打开|^是$|需要/.test(value)
+}
+
+/** 技术评审默认关闭。只有澄清里写明开启才要人工确认。 */
+function techReviewEnabled(clarifyBody: string): boolean {
+  return clarifySwitch(clarifyBody, '技术评审', /技术(?:文档)?(?:人工)?评审\s*[:：]\s*([^\n]+)/)
+}
+
+/** 工作树默认关闭。澄清里写明开启，才要求在独立工作树里做。 */
+export function worktreeEnabled(clarifyBody: string): boolean {
+  return clarifySwitch(clarifyBody, '工作树', /工作树\s*[:：]\s*([^\n]+)/)
 }
 
 /** 需求澄清：提出人、背景、项目、具体内容、边界都要写明。 */
@@ -451,7 +461,7 @@ function resolveHttpScript(
       }
     }
   }
-  return { file: null, named: tokens[0], shell: false }
+  return { file: null, named: tokens[0] ?? null, shell: false }
 }
 
 function caseMissingInScript(script: string, ids: string[]): string[] {
@@ -1142,7 +1152,7 @@ function git(repo: string, args: string[]): string | null {
 }
 
 /** 开发分支须已推到 origin，且被 origin 的默认分支包含。 */
-function deployGap(repo: string, branch: string, fetch: boolean): string | null {
+export function deployGap(repo: string, branch: string, fetch: boolean): string | null {
   if (git(repo, ['rev-parse', '--git-dir']) === null) return `不是 git 仓库: ${repo}`
   if (fetch) git(repo, ['fetch', '-q', 'origin'])
   const head = git(repo, ['symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD'])

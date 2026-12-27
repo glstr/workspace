@@ -42,7 +42,7 @@ description: "按 RD005 写 PRD/Tech/progress/test-cases 四件套；新增功�
    3. 同步在 `test-cases.md` 为新 F 补 TC 骨架（完成情况先 `[ ]`）；
    4. 文档齐了再写代码；**禁止**先写代码再补文档；
    5. **代码落地并自测后**，再更新 `progress.md` 勾选，并在 `test-cases.md` 填写实际结果与完成情况。
-8. **缺任一四件套文件 → 文档不齐全，不能进入开发门禁**（与 `spec-directory-structure.md` §7.1 / `knowledge-builder` 一致）。
+8. **缺任一四件套文件 → 文档不齐全，不能进入开发门禁**（与 `spec-directory-structure.md` §4.1 / `knowledge-builder` 一致）。
 
 ---
 
@@ -75,7 +75,7 @@ description: "按 RD005 写 PRD/Tech/progress/test-cases 四件套；新增功�
      - `doc/rd/baby-journal/RD002-baby-growth-journal/tech-design.md`（架构/方案/§2 映射/接口/§11 任务）
      - `doc/rd/baby-journal/RD002-baby-growth-journal/progress.md`（按 F 分组勾选）
      - `doc/template/test-cases-template.md`（场景/步骤/预期/完成情况）
-- [ ] **确认目录规范**：Read `doc/knowledge/main/spec-directory-structure.md` §7 / §7.1，确认 rd 四件套硬约束。
+- [ ] **确认目录规范**：Read `doc/knowledge/main/spec-directory-structure.md` §4 / §4.1，确认 rd 四件套硬约束。
 - [ ] **向用户确认 3 个必要参数（缺一不可）**（若用户原话里已给出可跳过对应提问）：
   1. **RD 名称**（2~10 个中文词或英文短名，用于生成 kebab-case 目录后缀，例：「宝宝成长日记」→ `baby-growth-journal`）
   2. **一句话核心价值**（填到 PRD §1 卡片 + Tech Design §1 卡片，例：「为棉花糖 App 新增 0~5 岁宝宝生长曲线+身高体重记录」）
@@ -99,7 +99,9 @@ description: "按 RD005 写 PRD/Tech/progress/test-cases 四件套；新增功�
    - 目录名：`RD{newNNN}-{kebab-case-of-name}`；
      - 中文名称转 kebab-case 规则：取 3~8 个核心词拼音，用连字符；若用户给了英文名直接用；
      - 例：「宝宝成长日记」→ `baby-growth-journal`；「素材展示页优化」→ `material-display-v2`；
-   - 用 `RunCommand` 执行 `mkdir -p doc/rd/{category}/RD{newNNN}-{kebab}`；
+   - **先让环境就绪，再建目录**：在主工作区执行 `npx --yes tsx workflow/src/cli.ts worktree-init RD{newNNN}-{kebab}`。工作树默认关闭：输出 `required=false` 就在主工作区继续。主工作区已经有其他需求在跑时（主工作区或 `futty_golang` 在别的需求分支上，或有别的需求目录的未提交改动），输出 `required=true`，并在 `<workspace 同级>/workspace-worktrees/feat-{kebab}` 新建工作树，workspace 和子模块 `futty_golang` 都切到同名分支 `feat-{kebab}`；之后进入 JSON 里的 `worktree` 目录，本需求的所有文档和代码都在工作树里改。退出码非 0 就停下来，按 `next_action` 处理；
+   - 写 `clarification.md` 时写明 `## 工作树`：用户没要求就写 `关闭`，明确要求才写 `开启`。写了开启的，写完后再跑一次 `worktree-init`，它会建工作树并把这个需求目录从主工作区搬进去；
+   - 在当前工作区（主工作区或工作树）用 `RunCommand` 执行 `mkdir -p doc/rd/{category}/RD{newNNN}-{kebab}`；
    - 若分类目录尚无 `<category>-index.md`，按现有分类索引格式补建；
    - 校验返回码 0，若错误 → 映射 §4 失败处理表。
 
@@ -318,7 +320,7 @@ description: "按 RD005 写 PRD/Tech/progress/test-cases 四件套；新增功�
 | 📘 测试 Case 模板 | 主流程步骤 5b 复制源 | [test-cases-template.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/template/test-cases-template.md) |
 | 📘 模板索引（四件套定位说明） | 用于回答「各模板区别是什么」 | [template-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/template/template-index.md) |
 | 📘 RD 总索引（同步清单的目标文件） | 步骤 7 同步清单写入目标 | [rd-index.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/rd-index.md) |
-| 📘 目录结构规范 §7 / §7.1 | 检查 RD 四件套硬约束 | [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md) |
+| 📘 目录结构规范 §4 / §4.1 | 检查 RD 四件套硬约束 | [spec-directory-structure.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/main/spec-directory-structure.md) |
 | 📚 参考真实 RD001 小需求 | 1 周以内小需求写法参考 | [RD001 requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/data-display/RD001-material-display/requirement.md) |
 | 📚 参考真实 RD003 中等需求 | MVP/P1 分层写法参考 | [RD003 requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD001-cotton-candy-home/requirement.md) |
 | 📚 格式样板 RD005 需求 | 后续 requirement.md 照此写，必须有 §4.2 功能拆解与 §7 验收标准 | [RD005 requirement.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/doc/rd/baby-journal/RD002-baby-growth-journal/requirement.md) |

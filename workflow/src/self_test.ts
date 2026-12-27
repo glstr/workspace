@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { evaluate } from './evaluate.js'
 import type { StageName } from './types.js'
+import { branchFor, cleanWorktree, initWorktree, worktreeDir, worktreeGap } from './worktree.js'
 
 function write(p: string, body: string) {
   fs.mkdirSync(path.dirname(p), { recursive: true })
@@ -169,6 +170,182 @@ function gitFixture(dir: string, stage: 'local' | 'pushed' | 'merged'): string {
     run(repo, 'push', '-q', 'origin', 'master')
   }
   return `deploy=${repo} feat-demo\n`
+}
+
+/** 带子模块的 workspace：远端两个裸仓库，主工作区已初始化子模块，并有被忽略的 data/ 与 .local/。 */
+function worktreeFixture(dir: string): string {
+  const env = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: '0',
+    GIT_AUTHOR_NAME: 'gate',
+    GIT_AUTHOR_EMAIL: 'gate@example.com',
+    GIT_COMMITTER_NAME: 'gate',
+    GIT_COMMITTER_EMAIL: 'gate@example.com',
+  }
+  const run = (cwd: string, ...args: string[]) =>
+    execFileSync('git', ['-c', 'protocol.file.allow=always', ...args], { cwd, stdio: 'ignore', env })
+  const subRemote = path.join(dir, 'sub.git')
+  const wsRemote = path.join(dir, 'ws.git')
+  const seed = path.join(dir, 'seed')
+  const main = path.join(dir, 'workspace')
+  fs.mkdirSync(seed, { recursive: true })
+  run(dir, 'init', '-q', '--bare', '-b', 'master', subRemote)
+  run(dir, 'init', '-q', '--bare', '-b', 'main', wsRemote)
+  const subSeed = path.join(dir, 'sub-seed')
+  fs.mkdirSync(subSeed)
+  run(subSeed, 'init', '-q', '-b', 'master')
+  write(path.join(subSeed, 'a.txt'), 'a\n')
+  run(subSeed, 'add', '.')
+  run(subSeed, 'commit', '-q', '-m', 'sub base')
+  run(subSeed, 'push', '-q', subRemote, 'master')
+  run(seed, 'init', '-q', '-b', 'main')
+  run(seed, 'submodule', 'add', '-q', subRemote, 'futty_golang')
+  write(path.join(seed, 'data.conf'), '{"data_dir": "data"}\n')
+  write(path.join(seed, '.gitignore'), '/data/\n/.local/\n')
+  write(path.join(seed, 'doc', 'rd', 'demo', '.keep'), '')
+  write(path.join(seed, 'workflow', 'src', 'cli.ts'), '// fixture\n')
+  run(seed, 'add', '.')
+  run(seed, 'commit', '-q', '-m', 'ws base')
+  run(seed, 'push', '-q', wsRemote, 'main')
+  run(dir, 'clone', '-q', '--recurse-submodules', wsRemote, main)
+  run(path.join(main, 'futty_golang'), 'remote', 'set-head', 'origin', 'master')
+  write(path.join(main, 'data', 'keep.txt'), 'keep\n')
+  write(path.join(main, '.local', 'google-oauth.env'), 'X=1\n')
+  return main
+}
+
+function worktreeCases(base: string, fail: { n: number }) {
+  const check = (label: string, ok: boolean, detail = '') => {
+    if (ok) console.log(`PASS ${label}`)
+    else {
+      console.error(`FAIL ${label}${detail ? `: ${detail}` : ''}`)
+      fail.n++
+    }
+  }
+  const env = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: '0',
+    GIT_AUTHOR_NAME: 'gate',
+    GIT_AUTHOR_EMAIL: 'gate@example.com',
+    GIT_COMMITTER_NAME: 'gate',
+    GIT_COMMITTER_EMAIL: 'gate@example.com',
+  }
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env }).trim()
+
+  check('分支名取自需求短名', branchFor('RD006-device-auth') === 'feat-device-auth' && branchFor('feat-x-ui') === 'feat-x-ui')
+
+  const main = worktreeFixture(path.join(base, 'wt'))
+  const rdInMain = path.join(main, 'doc', 'rd', 'demo', 'RD001-demo')
+  write(path.join(rdInMain, 'clarification.md'), CLARIFY)
+  const off = initWorktree(main, 'RD001-demo')
+  check(
+    '工作树默认关闭',
+    !off.required && !off.created && worktreeGap(rdInMain) === null && !fs.existsSync(worktreeDir(main, 'feat-demo')),
+    JSON.stringify(off),
+  )
+
+  write(path.join(rdInMain, 'clarification.md'), `${CLARIFY}\n## 工作树\n\n开启\n`)
+  check('需求澄清开启后主工作区里的需求环境未就绪', /需求澄清要求开启工作树/.test(worktreeGap(rdInMain) || ''))
+  const first = initWorktree(main, 'RD001-demo')
+  const wt = first.worktree
+  const sub = path.join(wt, 'futty_golang')
+  const rdInWt = path.join(wt, 'doc', 'rd', 'demo', 'RD001-demo')
+  check(
+    'worktree-init 按需求澄清建工作树与同名分支',
+    first.required &&
+      first.ready &&
+      first.created &&
+      fs.existsSync(path.join(wt, 'data.conf')) &&
+      git(wt, 'branch', '--show-current') === 'feat-demo' &&
+      git(sub, 'branch', '--show-current') === 'feat-demo',
+    JSON.stringify(first),
+  )
+  check(
+    'worktree-init 把需求目录从主工作区搬进工作树',
+    fs.existsSync(path.join(rdInWt, 'clarification.md')) && !fs.existsSync(rdInMain) && git(main, 'status', '--porcelain') === '',
+    JSON.stringify(first.moved),
+  )
+  check(
+    'worktree-init 共享主工作区的 data 与 .local',
+    fs.readFileSync(path.join(wt, 'data', 'keep.txt'), 'utf8') === 'keep\n' &&
+      fs.existsSync(path.join(wt, '.local', 'google-oauth.env')) &&
+      !/(data|\.local)$/m.test(git(wt, 'status', '--porcelain')),
+    git(wt, 'status', '--porcelain'),
+  )
+  const again = initWorktree(wt, 'RD001-demo')
+  check(
+    'worktree-init 重复执行只报告就绪',
+    again.ready && !again.created && fs.realpathSync(again.worktree) === fs.realpathSync(wt),
+  )
+  check('工作树里的需求环境就绪', worktreeGap(rdInWt) === null, worktreeGap(rdInWt) || '')
+
+  const otherRd = path.join(main, 'doc', 'rd', 'demo', 'RD003-other')
+  write(path.join(otherRd, 'clarification.md'), CLARIFY)
+  const busy = initWorktree(main, 'RD004-busy')
+  check(
+    '主工作区已有其他需求在跑时开启工作树',
+    busy.required && busy.created && busy.reasons.some((r) => r.includes('RD003-other')),
+    JSON.stringify(busy.reasons),
+  )
+  check('主工作区里正在跑的需求自己不需要工作树', worktreeGap(otherRd) === null, worktreeGap(otherRd) || '')
+  cleanWorktree(main, 'RD004-busy', true)
+  fs.rmSync(otherRd, { recursive: true })
+
+  write(path.join(sub, 'b.txt'), 'b\n')
+  git(sub, 'add', '.')
+  git(sub, 'commit', '-q', '-m', 'sub feature')
+  git(wt, 'add', '.')
+  git(wt, 'commit', '-q', '-m', 'rd and bump')
+  const group = initWorktree(main, 'feat-demo-ui', 'feat-demo')
+  const groupRd = path.join(group.worktree, 'doc', 'rd', 'demo', 'RD001-demo')
+  fs.mkdirSync(groupRd, { recursive: true })
+  check(
+    'worktree-init --from 从需求分支拉出分组工作树',
+    group.ready &&
+      git(group.worktree, 'rev-parse', 'HEAD') === git(wt, 'rev-parse', 'HEAD') &&
+      git(path.join(group.worktree, 'futty_golang'), 'rev-parse', 'HEAD') === git(sub, 'rev-parse', 'HEAD') &&
+      worktreeGap(groupRd) === null,
+    JSON.stringify(group),
+  )
+  cleanWorktree(main, 'feat-demo-ui', true)
+
+  const blocked = cleanWorktree(main, 'RD001-demo')
+  check(
+    'worktree-clean 未推送时拒绝清理',
+    !blocked.cleaned && fs.existsSync(wt) && blocked.problems.some((p) => p.includes('未推送')),
+    blocked.problems.join(' | '),
+  )
+
+  for (const [dir, def] of [
+    [sub, 'master'],
+    [wt, 'main'],
+  ] as const) {
+    git(dir, 'push', '-q', '-u', 'origin', 'feat-demo')
+    git(dir, 'push', '-q', 'origin', `feat-demo:${def}`)
+  }
+  const cleaned = cleanWorktree(main, 'RD001-demo')
+  check(
+    'worktree-clean 合入后删除工作树和本地分支',
+    cleaned.cleaned &&
+      !fs.existsSync(wt) &&
+      fs.readFileSync(path.join(main, 'data', 'keep.txt'), 'utf8') === 'keep\n' &&
+      git(main, 'branch', '--list', 'feat-demo') === '' &&
+      git(path.join(main, 'futty_golang'), 'branch', '--list', 'feat-demo') === '',
+    JSON.stringify(cleaned),
+  )
+
+  const drop = initWorktree(main, 'RD002-drop', 'main')
+  write(path.join(drop.worktree, 'scratch.txt'), 'x\n')
+  const forced = cleanWorktree(main, 'feat-drop', true)
+  check(
+    'worktree-clean --force 丢弃工作树但保留分支',
+    forced.cleaned &&
+      !fs.existsSync(drop.worktree) &&
+      fs.existsSync(path.join(main, 'data', 'keep.txt')) &&
+      git(main, 'branch', '--list', 'feat-drop') !== '',
+    JSON.stringify(forced),
+  )
 }
 
 function passCr(dir: string) {
@@ -739,6 +916,8 @@ export function selfTest(root: string): number {
     } else {
       console.log('PASS 报告中的阻塞意见回到代码')
     }
+
+    worktreeCases(base, fail)
   } finally {
     fs.rmSync(base, { recursive: true, force: true })
   }

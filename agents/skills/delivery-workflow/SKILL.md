@@ -1,6 +1,6 @@
 ---
 name: "delivery-workflow"
-description: "按十段 Delivery Gate 推进 RD：主 Agent 跑 Delivery CLI 的 next 并调度，每一段交给只带本段上下文的新子 Agent；本段通过就自动做下一段，失败则从导致失败的阶段重做。需求评审必须人工明确通过。技术评审默认关闭，只有需求澄清写明开启才人工确认。Invoke when 从需求做到合入主干、检查 RD 下一阶段、或落地本仓 AI 交付工作流。"
+description: "按十段 Delivery Gate 推进 RD：主 Agent 跑 Delivery CLI 的 next 并调度，每一段交给只带本段上下文的新子 Agent；本段通过就自动做下一段，失败则从导致失败的阶段重做。需求评审必须人工明确通过。技术评审默认关闭，只有需求澄清写明开启才人工确认。独立工作树默认关闭，需求澄清写明开启或主工作区已有其他需求在跑时才开启。Invoke when 从需求做到合入主干、检查 RD 下一阶段、或落地本仓 AI 交付工作流。"
 ---
 
 # 交付工作流
@@ -29,6 +29,7 @@ description: "按十段 Delivery Gate 推进 RD：主 Agent 跑 Delivery CLI 的
 
 - [ ] 读 [GLOSSARY.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/GLOSSARY.md) 中 **Delivery Gate / Delivery CLI / RD / Scratch Work / All Passed**
 - [ ] 需求目录在 `doc/rd/<分类>/RD<NNN>-<名>/`，里面已有或即将写 `requirement.md`
+- [ ] 环境就绪：先跑 `worktree-init`（§3.1 第 1 条）。工作树默认关闭，输出 `required=false` 就在主工作区继续；`required=true` 就进入它建的工作树，不要在主工作区改
 - [ ] 开工先读需求目录里的 `workflow-context.md`；没有就在跑完 `next` 后按 §3.0 建一份
 - [ ] 执行前先跑 **Delivery CLI** `next`；只改 `next_action` 点名的那一阶段。文件和 CLI 不一致时以 CLI 为准，并改写该文件
 - [ ] 本回合结束前用最新 CLI 结果更新 `workflow-context.md`
@@ -51,7 +52,8 @@ description: "按十段 Delivery Gate 推进 RD：主 Agent 跑 Delivery CLI 的
 - 更新时间：YYYY-MM-DD HH:mm
 - 最近命令：`npx --yes tsx workflow/src/cli.ts next <需求目录>`
 - 下一步：<next_action 原文>
-- 开发分支：`<一组写 feat-短名；多组且组之间无依赖时，每组一个 feat-短名-组名。代码阶段之前写「无」>`
+- 工作树：`<未开启写「无，主工作区」；开启写 worktree-init 输出的 worktree 路径>`
+- 开发分支：`<一组写 feat-短名，workspace 与 futty_golang 同名；多组且组之间无依赖时，再列每组的 feat-短名-组名及其工作树。未开启工作树且代码阶段之前写「无」>`
 - 需要人工：是/否
 
 ## 进展
@@ -98,18 +100,24 @@ description: "按十段 Delivery Gate 推进 RD：主 Agent 跑 Delivery CLI 的
 
 ### 3.1 默认入口（先上下文文件，再 CLI）
 
-1. 若用户还没有需求目录，先按 [rd-workflow](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/rd-workflow/SKILL.md) 写 `clarification.md`，再据此写 `requirement.md`，功能用 F 编号，每条有验收。不要先写代码。需求文档写完后先停下来做需求评审，人工明确通过之前不要写技术文档。rd-workflow 会同时落下初始 `workflow-context.md`。
-2. 先读 `workflow-context.md`（没有就先跑 CLI，再按 §3.0 创建）。然后跑 CLI 的 `next`。stdout 为 JSON；看 `next_action` 与 `stages`。这是唯一门禁真源。
-3. 主 Agent 按 §3.6 为 CLI 点名的阶段（§3.2）新建子 Agent，等它返回后再跑 `next` 判断。这一段通过后立刻为下一段新建子 Agent，直到某段失败或十段都通过。需求评审不交给子 Agent 自评，主 Agent 把文档交给人，停下等明确结论。技术评审仅在澄清写明开启时同样交给人。每次阶段结果变化后，主 Agent 按 §3.0 更新 `workflow-context.md`。
-4. 迷路（不知该 grill / 拆票 / 实现）时用 **Ask Matt**（`agents/skills/ask-matt`）。
-5. 写自动化 case（后端用例表、`tests/be.py`、前端自动化脚本）之前，必须先读 §3.2 列出的 poteto-mode 测试相关 skill。其他时候，目标含实跑证据、难题或需要剧本时再用 **Poteto Mode**（`futty_golang/.agents/skills/poteto-mode`）。**Skill 不能代替 Delivery CLI。**
-6. 同一时刻默认只有一个子 Agent 在干活。只有代码段多组且组之间无依赖时，才为每组各建一个子 Agent 并行，各自在自己的分支上做。同仓冲突明显时用 worktree 隔开。
+1. **环境就绪**：开新需求或续跑已有需求，先在主工作区跑 `npx --yes tsx workflow/src/cli.ts worktree-init <RD<NNN>-<短名>>`，由它判断要不要独立工作树。工作树默认关闭，下面两条满足任一条才开启：
+   - 需求澄清写明开启：`clarification.md` 有 `## 工作树` 一节写 `开启`。
+   - 主工作区已经有其他需求在跑：主工作区或 `futty_golang` 切在别的需求的分支上，或主工作区有别的需求目录（`doc/rd/<分类>/RD…`）的未提交改动。
+
+   不需要时输出 `required=false`，什么也不建，在主工作区继续，代码段再开 `feat-<短名>`。需要时输出 `required=true` 和 `reasons`：已建立就只报告路径；没建立就在 `<workspace 同级>/workspace-worktrees/feat-<短名>` 新建工作树，workspace 与子模块 `futty_golang` 同时建并切到同名分支 `feat-<短名>`，`data/` 与 `.local/` 用软链接共享主工作区那份；主工作区里已有这个需求目录的未提交内容时一并搬进工作树（`moved`），主工作区恢复原样。之后进入 JSON 里的 `worktree` 目录，所有修改（文档、代码、`workflow.env`、提交）都在工作树里做，不改主工作区。`next` 发现本该在工作树里的需求还在主工作区时，退出码为 3、`env_ready=false`，不累计重试次数，按 `next_action` 先跑 `worktree-init`。已全部通过的需求不受此限。需求澄清阶段写入 `## 工作树` / `开启` 后，主 Agent 要再跑一次 `worktree-init`。
+2. 若用户还没有需求目录，先按 [rd-workflow](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/rd-workflow/SKILL.md) 写 `clarification.md`，再据此写 `requirement.md`，功能用 F 编号，每条有验收。不要先写代码。需求文档写完后先停下来做需求评审，人工明确通过之前不要写技术文档。rd-workflow 会同时落下初始 `workflow-context.md`。
+3. 先读 `workflow-context.md`（没有就先跑 CLI，再按 §3.0 创建）。然后在需求所在的工作区（开启了工作树就是工作树）跑 CLI 的 `next`。stdout 为 JSON；看 `next_action` 与 `stages`。这是唯一门禁真源。
+4. 主 Agent 按 §3.6 为 CLI 点名的阶段（§3.2）新建子 Agent，等它返回后再跑 `next` 判断。这一段通过后立刻为下一段新建子 Agent，直到某段失败或十段都通过。需求评审不交给子 Agent 自评，主 Agent 把文档交给人，停下等明确结论。技术评审仅在澄清写明开启时同样交给人。每次阶段结果变化后，主 Agent 按 §3.0 更新 `workflow-context.md`。
+5. 迷路（不知该 grill / 拆票 / 实现）时用 **Ask Matt**（`agents/skills/ask-matt`）。
+6. 写自动化 case（后端用例表、`tests/be.py`、前端自动化脚本）之前，必须先读 §3.2 列出的 poteto-mode 测试相关 skill。其他时候，目标含实跑证据、难题或需要剧本时再用 **Poteto Mode**（`futty_golang/.agents/skills/poteto-mode`）。**Skill 不能代替 Delivery CLI。**
+7. 同一时刻默认只有一个子 Agent 在干活。只有代码段多组且组之间无依赖时，才为每组各建一个子 Agent 并行，各自在自己的分组工作树里做（见 §3.2 第 7 条）。
+8. **清理工作树**：只在开启了工作树时做。十段都通过、`progress.md` 的 F 也勾完并合入默认分支后，回到主工作区跑 `npx --yes tsx workflow/src/cli.ts worktree-clean <RD<NNN>-<短名>>`。它先检查每个仓库的工作树没有未提交的改动、开发分支已推到远端且合入默认分支，再删除子模块工作树、workspace 工作树和本地开发分支。`data/`、`.local/` 只删软链接，主工作区那份不动。检查不过时退出码为 2，并在 `problems` 列出原因，先补完部署段再清。需求放弃时加 `--force`：跳过检查直接丢弃工作树，本地分支保留。清理后主工作区默认分支落后时，在主工作区 `git pull --ff-only`。
 
 ### 3.2 十段
 
 前一段没过，不要做后一段。本段通过后，同一回合继续下一段。需求评审除外：必须等人明确通过，不能自动进入下一段。技术评审默认关闭，澄清未写明开启时本段直接通过并进入执行方案；澄清写明开启时，必须等人明确通过。`next` 的 `cause_stage`（与 `rewind_to` 相同）是导致失败的阶段：从那里重新执行，通过后自动进入后续阶段。不要默认退回紧挨着的上一段。`needs_human=true` 时停下来问人从哪一段重开。
 
-1. **需求澄清**：只写 `clarification.md`。必须写明五件事：需求提出人、修改背景、修改的项目、修改的具体内容、边界。任一项空着、写「待定」或「待补充」，就停下来问人，不要编。同时写明技术评审是关闭还是开启：用户没说要开启就写 `## 技术评审` / `关闭`。只有用户明确要开启，才写 `开启`。这一段不写 `requirement.md`。
+1. **需求澄清**：只写 `clarification.md`。必须写明五件事：需求提出人、修改背景、修改的项目、修改的具体内容、边界。任一项空着、写「待定」或「待补充」，就停下来问人，不要编。同时写明技术评审是关闭还是开启：用户没说要开启就写 `## 技术评审` / `关闭`。只有用户明确要开启，才写 `开启`。工作树同理：用户没说要独立工作树就写 `## 工作树` / `关闭`，明确要求才写 `开启`；写了开启，本段结束后主 Agent 跑 `worktree-init`，把需求目录搬进工作树再继续。这一段不写 `requirement.md`。
 2. **需求文档**：基于已通过的 `clarification.md` 写 `requirement.md`。提出人、背景、项目、具体内容和边界要和澄清一致。功能编号、验收之外，必须写**用户动线**和一张 mermaid `flowchart` 动线图。功能列表里的功能如果涉及前端（页面、界面或前端行为），该功能要有对应的**原型图**和**交互图**。原型图必须是实际页面的示意图，按页面从上到下的区块标出每个前端模块及其功能，禁止用流程图。交互图用一块 mermaid 图。写完后进入需求评审，不要接着写技术文档。
 3. **需求评审**：主 Agent 把 `requirement.md` 交给人看。人可以提意见；有意见就回到需求文档按意见修改，改完再交人看。人没有明确说通过，就不能写 `requirement-review.json` 的 `status=approved`，也不能进入技术文档。人工明确通过后，写入 `requirement-review.json`：`status` 为 `approved`，`reviewer` 为人名，`comments` 为空数组，`sha256` 为当前 `requirement.md` 的 sha256。之后若改了需求文档，旧评审失效，必须重新人工确认。Agent 不得代替人写 approved。
 4. **技术文档**：需求评审通过后才改 `tech-design.md`，并同时落盘 HTTP 接口测试脚本（需求目录 `tests/be.py`，用 Python 编写）。点名每个功能编号。整体架构要有架构图和功能流程时序图。详细设计写清前后端落点、关键技术细节、风险，并列出全部改动点。每个改动点写影响面。对现有流程或现有功能有影响的，标明受影响的流程和功能；没有则写「无」。功能点多、且不是一条总依赖链时，按依赖关系聚成多组。有依赖的功能点必须在同一组，组内写清依赖关系和实现顺序。组与组之间不互相依赖，可以分开实现。不要把有依赖的功能点拆进两个组。`test-cases.md` 里，每个标明了现有流程或现有功能影响的改动点至少一条 Case，场景要点名该流程或功能。多方案要对比优劣并写明选择。接口写请求、返回和示例，每个接口标明 `变更：新增` 或 `变更：修改`。表结构写索引和查询语句。测试方案写前端浏览器关键操作流程。后端测试要列出全部用例：每个新增接口、每个修改接口都有正向 case 和反向 case（`BE-` 编号、变更、方向、方法和路径）。`tests/be.py` 必须在脚本内写「使用说明」（如何执行、地址参数、退出码），包含这些编号，用标准库或 requests 发起 HTTP 请求，并对返回参数做断言。这一阶段不执行脚本。
@@ -121,19 +129,20 @@ description: "按十段 Delivery Gate 推进 RD：主 Agent 跑 Delivery CLI 的
    写完后：澄清未开启技术评审时进入执行方案；澄清写明开启时进入技术评审，不要接着写执行方案。
 5. **技术评审**：默认关闭。`clarification.md` 没有写明开启时，本段直接通过，不写 `tech-review.json`。只有澄清写明开启时，主 Agent 才把 `tech-design.md` 交给人看。人可以提意见；有意见就回到技术文档按意见修改，改完再交人看。人没有明确说通过，就不能写 `tech-review.json` 的 `status=approved`，也不能进入执行方案。人工明确通过后，写入 `tech-review.json`，字段与需求评审相同，`sha256` 对应当前 `tech-design.md`。之后若改了技术文档，旧评审失效。Agent 不得代替人写 approved。
 6. **执行方案**：写/改 `progress.md`，按每个 F 分组，组内有 `- [ ]` / `- [x]` 任务行（允许全未勾）。**不要在写文档阶段把 F 勾成完成。**
-7. **代码**：先确认设计已覆盖本批修改点。写任何代码前先按详细设计里的组开分支。只有一组，或全部功能点在一条依赖链上：在代码所在仓库新建并切到 `feat-<短名>`，短名取 `RD<NNN>-<短名>`，例如 `RD006-device-auth` → `feat-device-auth`。有多组且组之间没有依赖：不要塞进同一分支。每一组从同一基线开 `feat-<短名>-<组名>`，各组同时实现，只改本组改动点。已有同名分支就切过去。禁止在默认分支上改代码。需求文档若在另一个仓库，用同一套分支名。全部分支名写入 `workflow-context.md` 的「开发分支」。然后按 [knowledge-aware](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/knowledge-aware/SKILL.md) 和 [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md) 读知识库正文，禁止凭记忆落盘。目录规范只读 `main`。架构设计和代码分包读 `base`。代码分包、代码规范、函数流程：当前子域有对应文件就按子域，没有则读 `base`。改接口或存储时再读 `base` 的接口协议、存储协议。层序以 `base/overview-futty.md` §3.1 / §3.2 为准。然后在 `workflow.env` 用 `code=` 写下路径并实现。每条路径都要能在刚读到的规范里指出对应小节，且文件名出现在技术文档里。对不上就停，不自造目录。禁止文档未改就开始写新功能代码。代码改完不要主动改知识库，除非用户明确要求同步。
+7. **代码**：先确认设计已覆盖本批修改点。写任何代码前先按详细设计里的组确认分支。只有一组，或全部功能点在一条依赖链上：开启了工作树就直接在工作树里写，workspace 与 `futty_golang` 已在 `feat-<短名>` 上；未开启就在主工作区的代码所在仓库新建并切到 `feat-<短名>`，需求文档所在仓库用同名分支。短名取 `RD<NNN>-<短名>`，例如 `RD006-device-auth` → `feat-device-auth`。已有同名分支就切过去。有多组且组之间没有依赖：不要塞进同一分支。先把需求文档提交到 `feat-<短名>`，再为每一组跑 `worktree-init feat-<短名>-<组名> --from feat-<短名>`（分组工作树总会建立），各组在自己的工作树里同时实现，只改本组改动点。禁止在默认分支上改代码；开启了工作树时也禁止在主工作区改代码。全部分支名和工作树路径写入 `workflow-context.md`。然后按 [knowledge-aware](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/knowledge-aware/SKILL.md) 和 [project-layout](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md) 读知识库正文，禁止凭记忆落盘。目录规范读 `main`，`futty_golang` 子目录再读 `base` 的 `spec-directory-<目录名>.md`。架构设计和代码分包读 `base`。代码分包、代码规范、函数流程：当前子域有对应文件就按子域，没有则读 `base`。改接口或存储时再读 `base` 的接口协议、存储协议。层序以 `base/overview-futty.md` §3.1 / §3.2 为准。然后在 `workflow.env` 用 `code=` 写下路径并实现。每条路径都要能在刚读到的规范里指出对应小节，且文件名出现在技术文档里。对不上就停，不自造目录。禁止文档未改就开始写新功能代码。代码改完不要主动改知识库，除非用户明确要求同步。
 8. **代码评审**：Invoke **project-code-review**。先把评审报告写到需求目录 `cr-report.md`。报告必须有三节，且每节有正文：`## 代码实现的功能`（这次代码实现的全部功能）、`## 对现有系统的影响`、`## 代码CR意见`（每条写严重程度：阻塞 / 重要 / 次要 / 判断）。意见里没有阻塞项时，该节写明「无阻塞性问题」，并自动写入 `cr.json`：`{"status":"approved","skill":"code-review","blocking":[]}`，然后立刻进入下一段。意见里有阻塞项时不要写 approved；导致失败的是代码，先改代码再重新评审。多组且组之间没有依赖时，每一组在自己的分支上单独评审，另写 `cr-<组名>.json`；汇总报告和汇总 `cr.json` 仍要有。新 RD 不要用 `cr_skip=1`（仅存量）。
 9. **自动化测试**：先按 [local-deployer](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/local-deployer/SKILL.md) 重新编译前后端，并启动本地服务，再通过脚本测试。在 `workflow.env` 写 `deploy_local=`，直接复用 local-deployer 的 `futty_golang/scripts/start_all.sh`，不要为需求另写部署脚本。命令先停掉本需求的服务，再用 `start-* --rebuild` 重编后端并启动、等健康检查通过，然后编译前端（`npm --prefix <前端目录> run build`）。例：`deploy_local=bash futty_golang/scripts/start_all.sh stop-ch; bash futty_golang/scripts/start_all.sh start-ch --rebuild && npm --prefix futty_golang/front_end/drama_walker run build`。CLI 跑自测时先执行 `deploy_local=`，退出码非 0 就不跑测试脚本：编译报错的原因是代码，启动或脚本问题的原因是自动化测试。CLI 执行命令时已把 `127.0.0.1`、`localhost` 加进 `NO_PROXY`。测试脚本的地址要指向这次启动的端口。多组且组之间没有依赖时，每一组单独跑本组用例，把测试报告落盘为 `tests/report-<组名>.txt`，并在 `workflow.env` 用 `groups=` 列组名。写 `test_fe=` 与 `test_be=`。`test_be=` 指向技术文档阶段已经写好的 Python HTTP 脚本，脚本里要有全部 `BE-` 用例编号。前端脚本按设计里的浏览器操作流程跑，后端脚本打 HTTP API 并断言返回参数。补或改这两份脚本时，同样先读技术文档阶段列出的三份 poteto skill。后端脚本的标准输出必须是测试报告：开头是全部用例的总结（用例总数、通过数、未通过数，以及每条用例的名称、接口和是否通过），后面是每条用例的明细，包含名称、测试接口、测试场景、测试预期、请求内容、返回结果、是否通过。然后执行 `next`，让 CLI 自己跑这两条命令。失败时脚本输出必须能看出原因，报告仍要打出来。
-10. **部署**：前面九段都通过后，把本地开发分支推到远端，再合入默认分支并推送。每个改过的仓库各做一遍（如 `futty_golang` 与 `workspace`）：
-   1. 提交开发分支上的改动，`git push -u origin <开发分支>`。
-   2. `git checkout master && git pull --ff-only`，`git merge <开发分支>`，`git push origin master`。远端默认分支是 `main` 的仓库用 `main`。
-   3. 合并有冲突时停下来，导致失败的是代码，解决后重走代码评审与自动化测试。
+10. **部署**：前面九段都通过后，在开发分支所在的工作区（开启了工作树就在工作树里）把开发分支推到远端，再合入默认分支。先做 `futty_golang`，再做 `workspace`，因为 workspace 记录的子模块指针必须是已合入 `futty_golang` 默认分支的提交。每个仓库：
+   1. 提交开发分支上的改动。workspace 要一并提交子模块的新指针（`git add futty_golang`）。
+   2. `git fetch origin && git merge origin/<默认分支>`，把默认分支的新提交并进开发分支。`futty_golang` 默认分支是 `master`，`workspace` 是 `main`。
+   3. `git push -u origin <开发分支>`，再 `git push origin <开发分支>:<默认分支>` 快进合入默认分支。工作树里不能 `git checkout master` 或 `main`：默认分支已在主工作区检出，git 不允许两个工作树检出同一分支。主工作区也用同样的推送方式，两种模式步骤一致。
+   4. 合并有冲突时停下来，导致失败的是代码，解决后重走代码评审与自动化测试。
 
    在 `workflow.env` 为每个仓库写一行 `deploy=<仓库路径> <开发分支>`（路径相对仓库根，`.` 表示需求文档所在仓库）。CLI 会 `git fetch`，然后检查三件事：远端有该开发分支，本地分支没有未推送的提交，远端默认分支已包含它。不要写公网生产发布。
 
 **All Passed** 表示开发分支已推到远端并合入默认分支，不等于生产已发布。
 
-十段都显示通过后：**再**按 rd-workflow 勾该需求 `progress.md` 的 F。
+十段都显示通过后：**再**按 rd-workflow 勾该需求 `progress.md` 的 F，提交并按部署段同样推送、合入默认分支。开启了工作树的，再按 §3.1 第 8 条跑 `worktree-clean` 清理本地工作树。
 
 ### 3.3 RD 与 Scratch Work
 
@@ -178,7 +187,7 @@ npx --yes tsx workflow/src/cli.ts reset-retry <需求目录>
 
 术语：主 Agent 即 GLOSSARY 的 **Main Agent**，子 Agent 即 **Stage Agent**。
 
-**主 Agent 做什么**：读 `workflow-context.md`，跑 `next`，按下表给 CLI 点名的阶段新建一个子 Agent（Cursor 里用 Task 工具新开，不复用旧子 Agent），等它返回，再跑 `next`，按返回和 CLI 结果决定下一步，最后更新 `workflow-context.md`。主 Agent 不自己写需求、设计、代码或测试脚本，也不把整段聊天记录转给子 Agent。需求评审由主 Agent 把文档交给人，不新建子 Agent 去写 approved。技术评审只在澄清写明开启时同样交给人。
+**主 Agent 做什么**：先按 §3.1 第 1 条确认环境就绪，读 `workflow-context.md`，在需求所在的工作区跑 `next`，按下表给 CLI 点名的阶段新建一个子 Agent（Cursor 里用 Task 工具新开，不复用旧子 Agent），等它返回，再跑 `next`，按返回和 CLI 结果决定下一步，最后更新 `workflow-context.md`。开启了工作树时，每个子 Agent 的任务里都写明工作树路径，十段通过后由主 Agent 跑 `worktree-clean`，不交给子 Agent。主 Agent 不自己写需求、设计、代码或测试脚本，也不把整段聊天记录转给子 Agent。需求评审由主 Agent 把文档交给人，不新建子 Agent 去写 approved。技术评审只在澄清写明开启时同样交给人。
 
 **子 Agent 只拿这些**：
 
@@ -193,11 +202,11 @@ npx --yes tsx workflow/src/cli.ts reset-retry <需求目录>
 | 代码 | 本组的改动点与实现顺序（只给本组）；本组分支名；`progress.md`；§3.2 第 7 条；knowledge-aware、project-layout | 本组代码；`workflow.env` 的 `code=` 行 |
 | 代码评审 | 开发分支相对默认分支的 diff 范围；`requirement.md`；`tech-design.md`；§3.2 第 8 条；project-code-review | `cr-report.md`；无阻塞时 `cr.json` |
 | 自动化测试 | `workflow.env`；`test-cases.md`；`tests/` 下脚本；§3.2 第 9 条；local-deployer | `deploy_local=`、`test_fe=`、`test_be=` 行；脚本修补 |
-| 部署 | 改过的仓库路径、开发分支、默认分支；§3.2 第 10 条 | 推送与合入；`deploy=` 行 |
+| 部署 | 工作树路径（开启时）；改过的仓库路径、开发分支、默认分支；§3.2 第 10 条 | 推送与合入；`deploy=` 行 |
 
 重做某一段时，再加上：CLI 的 `reason`、`test_report` 摘录，以及上一个子 Agent 返回的「问题」。代码评审交给新子 Agent，不交给写代码的那个。
 
-**子 Agent 的约束**：只改本段产出里的文件；不跑 `next`（会累计重试次数），要自查只用 `status`；不做其他阶段；除部署段外不提交、不推送。
+**子 Agent 的约束**：开启了工作树时只在交给它的工作树里改；只改本段产出里的文件；不跑 `next`（会累计重试次数），要自查只用 `status`；不做其他阶段；除部署段外不提交、不推送。
 
 **子 Agent 必须按这个格式返回**：
 
@@ -251,12 +260,17 @@ flowchart TD
 | 自测退出非 0 | 行为不符合需求，或脚本本身有问题 | 报告里用例未通过：从代码重做。脚本缺用例、缺报告格式：从技术文档重做。通过后自动进入后续阶段 |
 | 自动化测试未输出报告 | 后端脚本没有「总结在前、明细在后」的报告 | 从技术文档重做脚本：按用例补上名称、测试接口、测试场景、测试预期、请求内容、返回结果、是否通过 |
 | 同一阶段以同一原因第二次仍失败 | 从导致失败的阶段重做过一次，原因没变 | 停下来问人从哪一段重开，然后 `reset-retry` |
-| 代码写在默认分支上 | 代码阶段没有先建 `feat-<短名>` | 停。按 §3.2 代码段建好分支并切过去，再继续 |
-| 多组无依赖功能点在同一分支 | 没有按组并行 | 每组开 `feat-<短名>-<组名>` 同时实现，并分别留下 `cr-<组名>.json` 和 `tests/report-<组名>.txt` |
+| `next` 退出码 3，`env_ready=false` | 澄清开启了工作树，或主工作区有其他需求在跑，但需求目录还在主工作区；或工作树分支和需求短名不符；或子模块不在同名分支 | 在主工作区跑 `worktree-init <需求目录名>`，它会把需求目录搬进工作树；进入输出的工作树再跑 `next`。子模块分支不对就在工作树的 `futty_golang` 里切到同名分支 |
+| `worktree-init` 报目标目录非空或分支已被检出 | 同名工作树目录残留，或分支在别的工作树里检出 | 看 `git worktree list`。残留目录确认无用后删掉；分支被占用就先清理那个工作树 |
+| `worktree-clean` 退出码 2 | 工作树有未提交的改动，或开发分支未推送、未合入默认分支 | 先按 `problems` 补完部署段再清理。确认放弃本需求时加 `--force` |
+| 工作树里 `git checkout master` 报分支已被检出 | 默认分支在主工作区检出 | 不切默认分支。`git merge origin/<默认分支>` 后用 `git push origin <开发分支>:<默认分支>` 合入 |
+| 代码写在默认分支上 | 代码阶段没有先切到 `feat-<短名>` | 停。按 §3.2 代码段切到开发分支再继续 |
+| 开启了工作树却在主工作区改 | 跳过了 `worktree-init` 或没进入工作树 | 停。跑 `worktree-init`，把改动挪进工作树的 `feat-<短名>` 再继续 |
+| 多组无依赖功能点在同一分支 | 没有按组并行 | 每组 `worktree-init feat-<短名>-<组名> --from feat-<短名>` 建自己的工作树同时实现，并分别留下 `cr-<组名>.json` 和 `tests/report-<组名>.txt` |
 | 代码路径对不上知识库 | 没读规范，或用了过期分层 | 停。按 project-layout 重读目录规范和分包规范（领域专页优先）后再落 |
 | 代码未过但自测命令被执行了 | CLI 短路缺陷 | 先跑 `self-test` |
 | 开发分支未推送到远端 | 部署段只在本地合并 | `git push -u origin <开发分支>` 后再合入默认分支 |
-| 开发分支未合入默认分支 | 只推了分支，没合 master | 切到 master，`git pull --ff-only`，合入开发分支并 `git push origin master` |
+| 开发分支未合入默认分支 | 只推了分支，没合默认分支 | 在开发分支所在的工作区 `git fetch origin && git merge origin/<默认分支>`，再 `git push origin <开发分支>:<默认分支>` |
 | 合入默认分支有冲突 | 默认分支在开发期间前进了 | 停。导致失败的是代码：解决冲突后重走代码评审和自动化测试 |
 | 部署命令想发布生产 | 把部署写成上线 | 不要写。部署段只到合入默认分支 |
 | 把页面绿灯当 All Passed | 静态评估冒充 CLI | 必须再跑 Delivery CLI `next`/`status` |
@@ -269,6 +283,7 @@ flowchart TD
 ## 5. 对应代码 / 文档位置
 
 - Delivery CLI：[cli.ts](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/workflow/src/cli.ts)
+- 需求工作树：[worktree.ts](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/workflow/src/worktree.ts)（`worktree-init`、`worktree-clean`、`next` 的环境检查）
 - 术语：[GLOSSARY.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/GLOSSARY.md)
 - ADR：[0001-delivery-cli-is-sole-gate-truth.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/docs/adr/0001-delivery-cli-is-sole-gate-truth.md)
 - Issue tracker 约定：[issue-tracker.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/futty_golang/docs/agents/issue-tracker.md)

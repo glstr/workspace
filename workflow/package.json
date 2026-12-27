@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "RD 七段交付门禁 CLI",
+  "description": "RD 十段交付门禁与需求工作树 CLI",
   "scripts": {
     "cli": "tsx src/cli.ts",
     "self-test": "tsx src/cli.ts self-test"
