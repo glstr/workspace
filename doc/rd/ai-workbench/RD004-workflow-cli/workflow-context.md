@@ -1,12 +1,12 @@
 # 工作流上下文
 
 - 需求目录：`doc/rd/ai-workbench/RD004-workflow-cli/`
-- 更新时间：2026-12-29 23:54
-- 最近命令：`npx --yes tsx workflow/src/cli.ts context doc/rd/ai-workbench/RD004-workflow-cli --report /tmp/rd004-next-report.json`
-- 下一步：「部署」已连续未通过 2 次。停止自动重做，需人工判断从哪一段重新开始。原因：未配置 deploy=（仓库路径 开发分支）。导致失败的阶段是「部署」。
+- 更新时间：2026-12-30 03:43
+- 最近命令：`npx --yes tsx workflow/src/cli.ts context doc/rd/ai-workbench/RD004-workflow-cli --report /tmp/rd004-next2-report.json`
+- 下一步：十段都已通过：开发分支已推到远端并合入默认分支（生产发布须人工确认）
 - 工作树：无，主工作区
 - 开发分支：`feat-workflow-cli`（workspace 与 futty_golang 同名）
-- 需要人工：是
+- 需要人工：否
 
 ## 进展
 
@@ -21,7 +21,7 @@
 | 代码 | 通过 |  |
 | 代码评审 | 通过 | code-review skill，无阻塞项 |
 | 自动化测试 | 通过 | 前端与后端测试脚本通过 |
-| 部署 | 未通过 | 未配置 deploy=（仓库路径 开发分支） |
+| 部署 | 通过 | 开发分支已推到远端并合入默认分支: futty_golang@feat-workflow-cli .@feat-workflow-cli（≠ 生产发布） |
 
 ## 上下文文件
 
@@ -43,5 +43,5 @@
 
 ## 本轮
 
-- 做了：按用户决定在本 RD 修 snow_world 存量 tsc。代码改了 DramaBoard.tsx、NovelEditor.tsx、Recommend.tsx；技术文档升到 v0.2 并补 C21～C23；进度补 S1～S3；代码评审按当前 diff 重做，无阻塞；`tests/fe.sh` 补 FE-06、FE-07。`next` 结果：前九段通过，自动化测试里 `npm run build`、前端 7 条、后端 9 条、self-test 都通过。
-- 未决：部署段未配置 `deploy=`。部署命令会提交并推送，用户没有要求提交或推送，所以停在这里。连续两次未通过后 CLI 要求人工决定。未提交、未推送。`progress.md` 和 `test-cases.md` 的勾选要等十段都通过后再做。
+- 做了：修了 snow_world 三份页面的存量 tsc；技术文档补 C21～C23；代码评审重做且无阻塞；前端脚本补 FE-06、FE-07。用户同意部署后，`feat-workflow-cli` 已推送并合入默认分支。十段通过后勾了 progress 与 test-cases，并更新了 `doc/knowledge/base/manifest-codebase.md` 的门禁 CLI 一行。这些收尾文档还没提交。
+- 未决：progress 67/71，未完成 A1、A8、N7、Q10。test-cases 34/43，未通过或未测的是 TC-F01-03、TC-F05-03、TC-F07-03、TC-F10-02、TC-F12-01、TC-R-01、TC-R-04、TC-R-07、TC-C-01。收尾文档待按部署段再提交并合入。用户本地的 `.gitignore`、`GLOSSARY.md`、`InteractiveMap/data/` 仍未提交。

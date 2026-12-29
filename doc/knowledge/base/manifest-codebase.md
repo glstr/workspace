@@ -30,7 +30,7 @@ Futty Golang 是一个全栈式的个人展示与工具服务平台，包含 Gol
 | 小游戏 | `futty_golang/minigame/` | Cocos Creator |
 | SQL / Scripts | `futty_golang/sql/`、`futty_golang/scripts/` | schema 与脚本 |
 | Skill | `agents/skills/` | Skill 正文 |
-| 门禁 CLI | `workflow/` | Delivery CLI |
+| 门禁 CLI | `workflow/` | Delivery CLI：`deploy`、`review-approve`、`context`、`rd-new`、`kb-lookup`、`cr-range`、`cr-approve`、`print-stages --map`；落盘检查读知识库路径表 |
 | Data | `data/` | 运行时静态数据文件（与 Go 仓储包区分） |
 
 ## 4. 服务端口与外部依赖
