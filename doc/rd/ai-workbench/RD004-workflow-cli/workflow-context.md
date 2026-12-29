@@ -43,5 +43,5 @@
 
 ## 本轮
 
-- 做了：修了 snow_world 三份页面的存量 tsc；技术文档补 C21～C23；代码评审重做且无阻塞；前端脚本补 FE-06、FE-07。用户同意部署后，`feat-workflow-cli` 已推送并合入默认分支。十段通过后勾了 progress 与 test-cases，并更新了 `doc/knowledge/base/manifest-codebase.md` 的门禁 CLI 一行。这些收尾文档还没提交。
-- 未决：progress 67/71，未完成 A1、A8、N7、Q10。test-cases 34/43，未通过或未测的是 TC-F01-03、TC-F05-03、TC-F07-03、TC-F10-02、TC-F12-01、TC-R-01、TC-R-04、TC-R-07、TC-C-01。收尾文档待按部署段再提交并合入。用户本地的 `.gitignore`、`GLOSSARY.md`、`InteractiveMap/data/` 仍未提交。
+- 做了：修了 snow_world 三份页面的存量 tsc；技术文档补 C21～C23；代码评审重做且无阻塞；前端脚本补 FE-06、FE-07。`feat-workflow-cli` 已推送并合入默认分支。十段通过后勾了 progress 与 test-cases，更新了 `doc/knowledge/base/manifest-codebase.md` 的门禁 CLI 一行，并已提交合入。最近一次 `next` 退出码 0，十段通过。
+- 未决：progress 67/71，未完成 A1、A8、N7、Q10。test-cases 34/43，未通过或未测的是 TC-F01-03、TC-F05-03、TC-F07-03、TC-F10-02、TC-F12-01、TC-R-01、TC-R-04、TC-R-07、TC-C-01。用户本地的 `.gitignore`、`GLOSSARY.md`、`InteractiveMap/data/` 仍未提交。本文件这次改动若尚未提交，下一轮部署时一并带上。
