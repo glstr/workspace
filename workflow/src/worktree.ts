@@ -53,7 +53,7 @@ function gitEnv(): NodeJS.ProcessEnv {
   return { ...process.env, GIT_TERMINAL_PROMPT: '0' }
 }
 
-function run(repo: string, args: string[]): string {
+export function run(repo: string, args: string[]): string {
   try {
     return execFileSync('git', ['-C', repo, ...args], {
       encoding: 'utf8',
@@ -67,7 +67,7 @@ function run(repo: string, args: string[]): string {
   }
 }
 
-function tryRun(repo: string, args: string[]): string | null {
+export function tryRun(repo: string, args: string[]): string | null {
   try {
     return run(repo, args)
   } catch {
@@ -112,7 +112,7 @@ function listWorktrees(repo: string): Array<{ path: string; branch: string }> {
   return items
 }
 
-function submodulePaths(root: string): string[] {
+export function submodulePaths(root: string): string[] {
   if (!fs.existsSync(path.join(root, '.gitmodules'))) return []
   const out = tryRun(root, ['config', '-f', '.gitmodules', '--get-regexp', '^submodule\\..*\\.path$']) || ''
   return out

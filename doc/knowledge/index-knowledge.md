@@ -11,6 +11,7 @@
 | 知识库目录与文件规范 | [spec-knowledge.md](./spec-knowledge.md) | 否 |
 | 项目目录规范 | [main/spec-directory-structure.md](./main/spec-directory-structure.md) | 否 |
 | 项目工作流 | [main/spec-ai-delivery.md](./main/spec-ai-delivery.md) | 否 |
+| 工作流各段的知识库使用规范 | 需求 [main/spec-workflow-requirement.md](./main/spec-workflow-requirement.md)、技术 [main/spec-workflow-tech.md](./main/spec-workflow-tech.md)、代码 [main/spec-workflow-coding.md](./main/spec-workflow-coding.md) | 否 |
 | 项目整体概念 | [main/manifest-concepts.md](./main/manifest-concepts.md) | 否 |
 | 领域划分 | [main/manifest-domain.md](./main/manifest-domain.md) | 否 |
 | Skill 规范 | [base/spec-skill.md](./base/spec-skill.md) | 否 |

@@ -9,7 +9,7 @@ description: "生成准确简练的图文文档：有流程画流程图，有架
 
 > **边界**
 > - 与 `visual-research-doc`：后者在用户明确要调研某项内容并输出调研文档时使用，先确认主题和业务/技术偏向。本 Skill 侧重**通用文档生成**与「四类可视化 + 名词解释」硬规则。调研并输出调研文档、或飞书重写调研/方案 → 优先 `visual-research-doc`；从零成文且未要求调研，或明确要名词解释 → 本 Skill。
-> - 与 `rd-workflow`：立项 PRD/Tech/progress 走 RD 工作流，不走本 Skill。
+> - 与 `delivery-workflow`：立项 PRD/Tech/progress 走 RD 工作流，不走本 Skill。
 > - 与 `feishu-cli`：本 Skill 负责成文结构与图表；写入飞书时再 Invoke feishu-cli。
 > - 不改业务代码；不替代 knowledge-builder 建目录骨架。
 
@@ -49,7 +49,7 @@ description: "生成准确简练的图文文档：有流程画流程图，有架
 | 用户给大纲/要点，要求成文并配图配表 | 是 |
 | 用户明确要调研某项内容，并输出调研文档 | 否 → `visual-research-doc` |
 | 调研/技术方案「重新整理」到飞书且强调附录与适量图 | 否 → `visual-research-doc` |
-| 开 RD / 写 PRD / Tech Design | 否 → `rd-workflow` |
+| 开 RD / 写 PRD / Tech Design | 否 → `delivery-workflow` |
 | 仅建知识库目录骨架 | 否 → `knowledge-builder` |
 
 ---
@@ -125,7 +125,7 @@ description: "生成准确简练的图文文档：有流程画流程图，有架
 | 满篇缩写无解释 | 漏名词清单 | 补「名词解释」表 |
 | 图题进了 TOC | 用了 `### 图1` | 改为 `**图 1：**` |
 | 与 visual-research-doc 抢触发 | 用户说「调研并出文档」或「整理飞书调研」 | 改走 visual-research-doc |
-| 写成了 RD 双文档 | 用户其实要立项 | 改走 rd-workflow |
+| 写成了 RD 双文档 | 用户其实要立项 | 改走 delivery-workflow |
 
 ---
 

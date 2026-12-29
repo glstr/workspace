@@ -17,7 +17,8 @@ description: "对固定点以来的 diff 做规范、需求、安全三轴评审
 - 安全轴只记这次 diff 新引入、并且写得出利用步骤的问题。原有问题、风格、拒绝服务、限流、磁盘上已有密钥，不写进安全发现。
 - 没有规格时，Spec 轴写「无规格」，禁止编造需求。
 - 报告落盘为需求目录的 `cr-report.md`（交付门禁）或写在回复里（只看 diff、没有 RD 门禁时）。三节缺一不可：`## 代码实现的功能`、`## 对现有系统的影响`、`## 代码CR意见`。
-- 交付门禁中，CR 意见没有阻塞项时，该节写明「无阻塞性问题」，并写入 `cr.json`：`{"status":"approved","skill":"code-review","blocking":[]}`。有阻塞意见时不要写 `approved`。禁止合并或推送。
+- 交付门禁中，固定点和 diff 范围用 `npx --yes tsx workflow/src/cli.ts cr-range <需求目录>` 取，不手工猜默认分支。
+- 交付门禁中，CR 意见没有阻塞项时，该节写明「无阻塞性问题」，并写入 `cr.json`：`{"status":"approved","skill":"code-review","blocking":[]}`。写入用 `npx --yes tsx workflow/src/cli.ts cr-approve <需求目录> [--group <组名>]`，不手写；它按门禁同一口径判定报告，有阻塞或缺节时拒绝。有阻塞意见时不要写 `approved`。禁止合并或推送。
 
 ## 1. 作用与触发时机
 
@@ -26,7 +27,7 @@ description: "对固定点以来的 diff 做规范、需求、安全三轴评审
 | 代码评审、CR、review 这个分支 / PR / diff、合并前看改动、自从某次提交以来 | 是 |
 | 用户给了 commit、分支、tag、`main`、`HEAD~N` | 是 |
 | 只问某个 RD 的门禁过了没有、下一阶段是什么 | 否，走 delivery-workflow |
-| 开需求、写 PRD、改 tech-design | 否，走 rd-workflow |
+| 开需求、写 PRD、改 tech-design | 否，走 delivery-workflow |
 | 按评审意见改代码 | 交付门禁里意见含阻塞项时，先改代码再重评。只看 diff 时，先出完报告，用户明确要求再改 |
 | 创建 Skill | 否，走 skill-factory |
 
@@ -39,6 +40,10 @@ description: "对固定点以来的 diff 做规范、需求、安全三轴评审
 ## 3. 执行流程
 
 ### 3.1 钉死固定点并取出变更
+
+交付门禁里跑 `npx --yes tsx workflow/src/cli.ts cr-range <需求目录>`（开发分支不是 `feat-<短名>` 时加 `--branch <开发分支>`）。它对每个改动仓库输出 `merge_base`、`range`、提交数、改动文件和可直接执行的 `diff_cmd`；`dirty=true` 表示工作区还有未提交改动，评审要一并看 `git diff`。退出码 2（分支不存在、开发分支是默认分支）时把 `reason` 告诉用户并停止。按输出的 `diff_cmd` 取 diff，跳过下面第 1、2、4 步。
+
+只看 diff、没有 RD 门禁时：
 
 1. `git rev-parse --verify <固定点>`。失败则把错误原文告诉用户并停止。
 2. 工作区相对 merge-base 的 diff：`git diff --merge-base <固定点>`
@@ -117,8 +122,10 @@ description: "对固定点以来的 diff 做规范、需求、安全三轴评审
 | diff 为空 | 固定点就是当前提交，或改动还没保存 | 停止。问用户是否要包含未暂存改动；未暂存已包含在 `git diff --merge-base` 里，空就说明工作区也没有差异 |
 | Spec 轴在猜需求 | 没找到规格仍继续评 | 改写成「无规格」，删掉猜测 |
 | 安全轴全是风格或理论风险 | 没按安全基线排除 | 删掉写不出利用步骤的条目，或降为「假设，未验证」 |
-| 意见里已有阻塞项仍要写 approved | 用空 blocking 盖住阻塞意见 | 拒绝写入。先改代码再重评 |
-| 交付门禁且意见无阻塞 | 报告已写明无阻塞性问题 | 写入 cr.json，交给 delivery-workflow 进入下一段 |
+| `cr-range` 退出码 2 | 开发分支不存在，或写成了默认分支 | 把 `reason` 给用户；确认分支后加 `--branch` 重跑 |
+| 意见里已有阻塞项仍要写 approved | 用空 blocking 盖住阻塞意见 | 拒绝写入。先改代码再重评；`cr-approve` 也会拒绝并列出阻塞行 |
+| `cr-approve` 报缺节 | 三节标题不对或某节没有正文 | 按 §3.5 补齐后重跑 |
+| 交付门禁且意见无阻塞 | 报告已写明无阻塞性问题 | 跑 `cr-approve <需求目录>` 写入 cr.json，交给 delivery-workflow 进入下一段 |
 | 三轴被收成一个「LGTM」 | 汇总时重排了 | 拆回三个标题，各写最严重的一条 |
 
 ## 5. 对应代码 / 文档位置

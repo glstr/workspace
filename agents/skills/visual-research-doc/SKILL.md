@@ -10,7 +10,7 @@ description: "调研某项内容并输出调研文档：先确认主题以及偏
 > **边界**
 > - 与 `illustrated-doc`：后者起草通用说明文档。调研并输出调研文档走本 Skill。
 > - 与领域调研 Skill：`overseas-payment-research`、`ai-coding-landscape` 负责该领域的检索维度；成文结构、确认点和图表示规则仍按本 Skill。
-> - 与 `rd-workflow`：开 RD、写 PRD / Tech Design 不走本 Skill。
+> - 与 `delivery-workflow`：开 RD、写 PRD / Tech Design 不走本 Skill。
 > - 写入飞书时配合 `feishu-cli`。本 Skill 不改业务代码。
 
 图类型选型见 [diagram-catalog.md](references/diagram-catalog.md)。本地 Markdown 时 Mermaid 用 fenced `mermaid` 代码块。
@@ -59,7 +59,7 @@ description: "调研某项内容并输出调研文档：先确认主题以及偏
 | 用户点名流程图、架构图、数据流、状态机、ER 图，且目标是调研/方案文档 | 是 |
 | 仅检索资料、不成文 | 否（走对应调研 Skill，如 ai-coding-landscape） |
 | 从零起草说明文档、机制说明，未要求调研 | 否（走 illustrated-doc） |
-| 开 RD / 写 PRD / Tech Design | 否（走 rd-workflow） |
+| 开 RD / 写 PRD / Tech Design | 否（走 delivery-workflow） |
 | 仅创建 Skill 本体 | 否（走 skill-factory） |
 
 ## 2. 前置检查
@@ -189,7 +189,7 @@ description: "调研某项内容并输出调研文档：先确认主题以及偏
 | 表和散文重复两遍且无增量 | 为凑篇幅 | 表承载对照；文只写读表要点与例外 |
 | 概念只有定义没有例子 | 写成了术语词典 | 表加「举例」列，或节末补「例：业务场景/数值」 |
 | TOP 玩家占比或指标值无来源 | 用常识补数 | 删掉无来源数字，改写「本次未检索到」或「未公开」 |
-| 改了 RD 代码却只整理调研文档 | 范围漂移 | 停；代码走 rd-workflow |
+| 改了 RD 代码却只整理调研文档 | 范围漂移 | 停；代码走 delivery-workflow |
 
 ## 5. 文档位置
 

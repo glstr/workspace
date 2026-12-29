@@ -151,10 +151,9 @@ mkdir -p agents/skills/<skill-name>
 | 3 | knowledge-builder | agents/skills/knowledge-builder/ | 知识库正文目录 main/base/domain；自身规范是根目录 spec-knowledge.md；只有索引 index-xxx、规范 spec-xxx、清单 manifest-xxx 三种文件。 |
 | 4 | local-deployer | agents/skills/local-deployer/ | 本地部署启动脚本，封装 start_all.sh 启动/停止/重启/status/logs。 |
 | 5 | mysql-schema-applier | agents/skills/mysql-schema-applier/ | MySQL schema 双轨建表与校验。 |
-| 6 | rd-workflow | agents/skills/rd-workflow/ | RD 对照 RD005；新增功能：需求→技术→代码→再勾 progress。 |
-| 7 | skill-factory | agents/skills/skill-factory/ | 本项目 Skill 工厂（就是本文件）。 |
-| 8 | stripe-cli | agents/skills/stripe-cli/ | Stripe CLI：安装登录、沙箱、Webhook listen/trigger、资源 API。 |
-| 9 | project-layout | agents/skills/project-layout/ | 落盘前读知识库目录规范；写 back_end Go 时再读分包规范。正文不在本 Skill。 |
+| 6 | skill-factory | agents/skills/skill-factory/ | 本项目 Skill 工厂（就是本文件）。 |
+| 7 | stripe-cli | agents/skills/stripe-cli/ | Stripe CLI：安装登录、沙箱、Webhook listen/trigger、资源 API。 |
+| 8 | project-layout | agents/skills/project-layout/ | 落盘前读知识库目录规范；写 back_end Go 时再读分包规范。正文不在本 Skill。 |
 
 禁止与上表重名；若用户要求的名字与全局 builtin（如 `skill-creator`、`local-deployer`、`knowledge-aware`、`code-review`、`debugger`、`generate-mini-app`、`feishu-cli`）冲突 → 优先改名（例：`project-code-review`、`short-drama-skill-creator`）。
 

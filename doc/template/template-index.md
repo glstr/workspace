@@ -4,11 +4,11 @@
 
 存放不同文档类型的样式模板文件。
 
-> ✅ **推荐创建新 RD 的方式：Invoke `rd-workflow` Skill，不要手工复制粘贴模板**
-> `rd-workflow` 会自动分配唯一 RD 编号 → 选业务分类 → 建 `doc/rd/<分类>/RD<NNN>-<名称>/` 目录 → 产出 **四件套**（需求 / 技术 / 进度 / 测试 Case）+ 索引 → 输出知识库同步清单，避免编号撞车、目录命名违规、Tech 写在 PRD 前等 80% 常见错误。
+> ✅ **推荐创建新 RD 的方式：Invoke `delivery-workflow` Skill，不要手工复制粘贴模板**
+> `delivery-workflow` 按十段门禁推进：选业务分类 → 分配 RD 编号 → 建 `doc/rd/<分类>/RD<NNN>-<名称>/` 目录 → 需求澄清 → 需求文档 → 人工评审 → 技术文档与测试 Case → 进度 → 代码，避免编号撞车、目录命名违规、Tech 写在 PRD 前等常见错误。
 >
 > 触发词：「开新需求 / 立项 / RD<XXX> / 写 PRD / 开 Tech Design / 写测试 Case」
-> Skill 入口：[rd-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/rd-workflow/SKILL.md)
+> Skill 入口：[delivery-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/delivery-workflow/SKILL.md)，文档规则见同目录 `references/rd-docs.md`
 
 ---
 
@@ -20,10 +20,10 @@
 |-----|------------|-----|----------|---------|
 | **产品需求文档 (PRD)** `requirement.md` | ✅ **[requirement-template.md](./requirement-template.md)** | 产品 Owner / 提出人 | **需求背景、业务场景、业务功能、交互流程**（另含范围与 §7 验收） | **先写** |
 | **技术设计文档 (Tech Design)** `tech-design.md` | ✅ **[rd-template.md](./rd-template.md)** | 开发 Lead | **系统架构、技术方案、功能拆解、接口协议** | PRD 定稿后 |
-| **进度跟进** `progress.md` | 对照 RD005 `progress.md`（由 rd-workflow 生成） | 开发 | **拆分具体任务**，用勾选 **跟踪完成状态** | 与 Tech 同步建骨架；**代码完成后再勾** |
+| **进度跟进** `progress.md` | 对照 RD005 `progress.md`（执行方案段生成） | 开发 | **拆分具体任务**，用勾选 **跟踪完成状态** | 技术文档之后建分组；**十段通过后再勾** |
 | **测试 Case** `test-cases.md` | ✅ **[test-cases-template.md](./test-cases-template.md)** | 开发 / 测试 | 每个 Case：**场景、操作步骤、预期结果、测试完成情况** | 功能拆解定稿后建骨架；**自测/联测后勾** |
 
-> 小需求（1 人日以内上线、不涉及 DB/API 变更、纯前端样式调整）可跳过 Tech Design **全量章节**，但必须保留 `tech-design.md` 占位并在 PRD §1 标注 `Tech Design: 无需`（技术负责人确认）。**progress.md / test-cases.md 不可豁免。**
+> 四件套都不可豁免：Delivery CLI 的技术文档段按完整章节检查，小需求也要写齐 `tech-design.md`。
 
 ### requirement-template.md（PRD）必写要点 + 12 章节速览
 

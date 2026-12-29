@@ -57,6 +57,23 @@ back_end/
 
 `projects/<project>` 与 `doc/rd/<分类>/` 同名。某个领域若有自己的分包专页，按专页执行，例如 [drama_walker 代码分包规范](../drama/drama_walker/base/spec-code-packaging.md)。
 
+## 3. 落盘路径表（机器可读）
+
+[spec-directory-structure.md](../../../main/spec-directory-structure.md) §7.1 的下级路径表。Delivery CLI 检查 `code=` 时，`futty_golang/back_end/` 下的路径还必须落在本表某一行下。格式同 §7.1：每行写全路径，以 `/` 结尾表示目录前缀，否则表示单个文件。
+
+**表 3：back_end 落盘路径表**
+
+| 落点 | 说明 |
+|------|------|
+| `futty_golang/back_end/actions/` | CLI action 与进程级 init |
+| `futty_golang/back_end/application/` | 独立 Server |
+| `futty_golang/back_end/conf/` | 配置文件 |
+| `futty_golang/back_end/infra/` | 基础设施 |
+| `futty_golang/back_end/projects/` | 业务代码 |
+| `futty_golang/back_end/main.go` | 进程入口 |
+| `futty_golang/back_end/go.mod` | Go 模块 |
+| `futty_golang/back_end/go.sum` | Go 依赖校验 |
+
 ## 名词解释
 
 | 名词 | 英文/路径 | 一句话定义 |

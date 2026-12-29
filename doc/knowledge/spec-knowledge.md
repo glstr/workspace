@@ -136,6 +136,7 @@ flowchart TD
 | 项目目录规范 | `main/spec-directory-structure.md` |
 | futty_golang 子目录规范 | 各端 `domain/<端>/base/spec-directory.md`；`sql/` 在 `domain/back_end/base/spec-directory-sql.md`；`scripts/` 跨端，在 `base/spec-directory-scripts.md` |
 | 项目工作流规范 | `main/spec-ai-delivery.md` |
+| 工作流各段的知识库使用规范 | `main/spec-workflow-requirement.md`、`main/spec-workflow-tech.md`、`main/spec-workflow-coding.md` |
 | 项目整体概念 | `main/manifest-concepts.md` |
 | 领域划分 | `main/manifest-domain.md` |
 | 后端架构规范（分层、数据流、跨模块约定） | `domain/back_end/base/spec-architecture.md` |

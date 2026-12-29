@@ -19,8 +19,6 @@ agents/skills/
 │   └── SKILL.md                   # futty_golang/scripts/start_all.sh 统一启动：start/stop/restart/status/logs/health
 ├── mysql-schema-applier/          # MySQL 容器内建表/扩表/schema 同步助手
 │   └── SKILL.md                   # 双轨验证（SQL dump直导+Go InitSchema）+ 列/索引/字符集/幂等 5项校验
-├── rd-workflow/                   # RD 需求落地：对照 RD005；新增功能 = 需求→技术→代码→progress
-│   └── SKILL.md                   # 开新需求 / 已有 RD 加功能：先改 PRD+Tech，代码完成后再勾 progress
 ├── skill-factory/                 # Skill 工厂：创建本项目自定义 Skill（强制写入此目录）
 │   └── SKILL.md                   # 6 步标准流程 + frontmatter/命名/查重/索引约束
 ├── stripe-cli/                    # Stripe 官方 CLI 安装/登录/沙箱/Webhook/资源 API
@@ -37,8 +35,10 @@ agents/skills/
 │   ├── SKILL.md                   # 九维调研步骤：能力、概念、价格、接入、促销、扣费失败、汇率
 │   └── references/
 │       └── dimensions.md          # 维度定义、报告骨架、官方入口
-├── delivery-workflow/             # 需求到部署就绪的十段 Delivery Gate
-│   └── SKILL.md                   # Delivery CLI 为唯一真源；先 next；RD vs Scratch；人批 CR
+├── delivery-workflow/             # 开 RD 到合入主干的十段 Delivery Gate
+│   ├── SKILL.md                   # Delivery CLI 为唯一真源；先 next；主 Agent 调度、子 Agent 分段做
+│   └── references/
+│       └── rd-docs.md             # RD 编号与目录、四件套格式、已有 RD 加功能、十段通过后勾选
 ├── visual-research-doc/           # 调研并输出调研文档（先确认主题与业务/技术偏向）
 │   ├── SKILL.md                   # 确认后按业务或技术维度成文；关系画图、对比用表；保留来源
 │   └── references/
@@ -49,6 +49,8 @@ agents/skills/
 │       └── visual-mapping.md      # 四种图模板、图题规则、名词解释表格式
 ├── tech-info-summarize/           # RD027 技术信息五维摘要回写
 │   └── SKILL.md                   # pending 拉取 → 摘要 → PATCH
+├── workflow-stage-map/            # 工作流各阶段的 CLI 命令、Skill、知识库文档对照表
+│   └── SKILL.md                   # 阶段总表 + 命令、Skill、文档三份清单（场景与功能）
 └── project-code-review/           # 代码评审：规范 / 需求 / 安全三轴，报告不代替人批
     ├── SKILL.md                   # 固定点 diff → 功能、影响、CR 意见；门禁无阻塞时写 cr.json
     └── references/
@@ -64,18 +66,18 @@ agents/skills/
 | 2 | **knowledge-aware** | 改代码前先读知识库：**spec-knowledge** 目录与文件规则，**main** 项目整体规范，**base** 跨端规范与清单，**domain** 各端与子域规范与清单（后端技术规范在 domain/back_end/base）；改完**不**主动同步，仅用户明确要求时写入；索引一律「index-xxx」 | [knowledge-aware/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/knowledge-aware/SKILL.md) |
 | 3 | **knowledge-builder** | 用户要求创建/更新项目知识库或 `doc/knowledge` 目录结构时：正文目录是 **main/base/domain**，自身规范在 **spec-knowledge**；**main**=项目整体规范与清单；**base**=跨端规范与清单；**domain**=各子域规范与清单；**只有 index / spec / manifest 三种文件，每目录仅一个 index-xxx** | [knowledge-builder/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/knowledge-builder/SKILL.md) |
 | 4 | **local-deployer** | 用户要求启动/部署/重启/停止服务、排查服务启动问题（后端 8882 + 前端 5173 + MySQL/ES/Kibana）| [local-deployer/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/local-deployer/SKILL.md) |
-| 5 | **rd-workflow** | 用户要求**开新需求/立项/写 PRD/开 Tech Design/写测试 Case/给已有 RD 加功能/更新进度**。每个 RD **四件套**：requirement（背景/场景/功能/交互）+ tech-design（架构/方案/拆解/接口）+ progress（任务勾选）+ test-cases（场景/步骤/预期/完成情况）。已有 RD 新增功能：先改文档 → 再写代码 → **完成后**勾 progress 与测试 Case。 | [rd-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/rd-workflow/SKILL.md) |
-| 6 | **skill-factory** | 用户要求**创建/新增/构建 Skill**、设置 Skill 模板、为本项目定制 Skill（注意：与全局 builtin skill-creator 共存，本项目优先走 factory 强制写入本目录机制） | [skill-factory/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/skill-factory/SKILL.md) |
-| 7 | **mysql-schema-applier** | 用户要求**建表 / 导入表 / 初始化数据库 / 同步 schema / 应用 DDL**到 `snow` 库；自动走 snow_mysql Docker 容器优先 + 本机 MySQL fallback，双轨验证（第一轨静态 SQL dump 直导 + 第二轨 Go InitSchema 与后端启动链路同源）+ 列数/索引/字符集/幂等 5 项校验，强制 utf8mb3 + BIGINT UNSIGNED unix ms + (status, deleted_at) 软删除双字段三条红线。 | [mysql-schema-applier/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/mysql-schema-applier/SKILL.md) |
-| 8 | **stripe-cli** | 用户要求**安装/使用 Stripe CLI**、`stripe login` / `sandbox create`、本地 `listen --forward-to` Webhook 联调、`trigger` 测试事件、或用 CLI 操作 customers / payment_intents / checkout sessions 等资源 API；默认强制 test/sandbox，禁止未授权 live 写操作。 | [stripe-cli/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/stripe-cli/SKILL.md) |
-| 9 | **project-layout** | 在本项目**新建/移动/输出文件**、选路径、脚手架，或在 `back_end/` **新增/改写/移动 Go**、加 HTTP 接口时：先读知识库 main 的目录规范；写 Go 再读分包规范。分包遵守 spec-architecture。领域有 spec-code-packaging 则按专页。本 Skill 不复述这两份正文 | [project-layout/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md) |
-| 10 | **ai-coding-landscape** | 用户询问 **AI Coding 主流方式 / 落地 / 新思路 / 成熟应用模式 / 优缺点**、知识库、规格流程、**harness**，或应用方式（计划模式、worktree、云端 issue、MCP、hooks、评审）时，检索思路、开源库与落地 case。应用模式必须写怎么用、优点、缺点，且每条利弊附来源；基线目录必须再经实时检索核对，不直接改仓库 | [ai-coding-landscape/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/ai-coding-landscape/SKILL.md) |
-| 11 | **overseas-payment-research** | 用户要求调研**海外支付平台**（苹果 App Store、Google Play、Stripe、PayPal 等）的能力、基础概念、商品价格、接入、一次性与订阅促销、扣费失败、支付方式和汇率时，按官方文档成文。安装或联调 Stripe CLI 不走本 Skill | [overseas-payment-research/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/overseas-payment-research/SKILL.md) |
-| 12 | **delivery-workflow** | 用户要求**从需求做到部署就绪**、检查某个 RD 下一阶段，或落地本仓 AI 交付工作流。先跑 Delivery CLI `next`，只做下一阶段；页面/自述不算 All Passed。开新需求仍走 rd-workflow；只启动服务仍走 local-deployer | [delivery-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/delivery-workflow/SKILL.md) |
-| 13 | **visual-research-doc** | 用户明确要**调研某项内容并输出调研文档**时：先确认调研主题，以及偏向业务领域还是技术实现；再按对应维度检索成文。业务着重角色与 TOP 玩家、专有概念、商业模型、业务流程/用户动线/数据流程、核心指标；技术着重问题与对比方案、核心概念、含上下游的架构与业务流/数据流、核心指标。关系画图，对比用表，图表题不进目录，文末保留来源。 | [visual-research-doc/SKILL.md](visual-research-doc/SKILL.md) |
-| 14 | **illustrated-doc** | 用户要求**生成/撰写/起草文档**，或文档需配**流程图、架构图、对象关系图、功能/数据对照表、名词解释**时：有流程必画流程图、有架构必画架构图、有对象关系必画关系图、有对比必用表；文字准确简练；新名词必须有名词解释。调研飞书重写优先 visual-research-doc；RD 立项走 rd-workflow | [illustrated-doc/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/illustrated-doc/SKILL.md) |
-| 15 | **tech-info-summarize** | 用户要求**技术信息摘要**、补 RD027 pending 条目的应用场景/原理/指标/局限，或说「给技术信息补摘要」时：拉 pending → 写四维 → PATCH 回写 | [tech-info-summarize/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/tech-info-summarize/SKILL.md) |
-| 16 | **project-code-review** | 用户要求**代码评审 / CR / review 分支、PR、diff / 合并前看改动**。对固定点以来的 diff 做规范、需求、安全三轴并排报告。不写 `cr.json`，不自评合入；门禁仍由人批 | [project-code-review/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-code-review/SKILL.md) |
+| 5 | **skill-factory** | 用户要求**创建/新增/构建 Skill**、设置 Skill 模板、为本项目定制 Skill（注意：与全局 builtin skill-creator 共存，本项目优先走 factory 强制写入本目录机制） | [skill-factory/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/skill-factory/SKILL.md) |
+| 6 | **mysql-schema-applier** | 用户要求**建表 / 导入表 / 初始化数据库 / 同步 schema / 应用 DDL**到 `snow` 库；自动走 snow_mysql Docker 容器优先 + 本机 MySQL fallback，双轨验证（第一轨静态 SQL dump 直导 + 第二轨 Go InitSchema 与后端启动链路同源）+ 列数/索引/字符集/幂等 5 项校验，强制 utf8mb3 + BIGINT UNSIGNED unix ms + (status, deleted_at) 软删除双字段三条红线。 | [mysql-schema-applier/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/mysql-schema-applier/SKILL.md) |
+| 7 | **stripe-cli** | 用户要求**安装/使用 Stripe CLI**、`stripe login` / `sandbox create`、本地 `listen --forward-to` Webhook 联调、`trigger` 测试事件、或用 CLI 操作 customers / payment_intents / checkout sessions 等资源 API；默认强制 test/sandbox，禁止未授权 live 写操作。 | [stripe-cli/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/stripe-cli/SKILL.md) |
+| 8 | **project-layout** | 在本项目**新建/移动/输出文件**、选路径、脚手架，或在 `back_end/` **新增/改写/移动 Go**、加 HTTP 接口时：先读知识库 main 的目录规范；写 Go 再读分包规范。分包遵守 spec-architecture。领域有 spec-code-packaging 则按专页。本 Skill 不复述这两份正文 | [project-layout/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-layout/SKILL.md) |
+| 9 | **ai-coding-landscape** | 用户询问 **AI Coding 主流方式 / 落地 / 新思路 / 成熟应用模式 / 优缺点**、知识库、规格流程、**harness**，或应用方式（计划模式、worktree、云端 issue、MCP、hooks、评审）时，检索思路、开源库与落地 case。应用模式必须写怎么用、优点、缺点，且每条利弊附来源；基线目录必须再经实时检索核对，不直接改仓库 | [ai-coding-landscape/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/ai-coding-landscape/SKILL.md) |
+| 10 | **overseas-payment-research** | 用户要求调研**海外支付平台**（苹果 App Store、Google Play、Stripe、PayPal 等）的能力、基础概念、商品价格、接入、一次性与订阅促销、扣费失败、支付方式和汇率时，按官方文档成文。安装或联调 Stripe CLI 不走本 Skill | [overseas-payment-research/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/overseas-payment-research/SKILL.md) |
+| 11 | **delivery-workflow** | 用户要求**开新需求/立项/写 PRD/写技术设计/写测试 Case/给已有 RD 加功能/更新进度**、检查某个 RD 下一阶段，或从需求做到合入主干。先跑 Delivery CLI `next`，按十段推进；页面/自述不算 All Passed。RD 编号、目录和四件套格式在 `references/rd-docs.md`。只启动服务仍走 local-deployer | [delivery-workflow/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/delivery-workflow/SKILL.md) |
+| 12 | **visual-research-doc** | 用户明确要**调研某项内容并输出调研文档**时：先确认调研主题，以及偏向业务领域还是技术实现；再按对应维度检索成文。业务着重角色与 TOP 玩家、专有概念、商业模型、业务流程/用户动线/数据流程、核心指标；技术着重问题与对比方案、核心概念、含上下游的架构与业务流/数据流、核心指标。关系画图，对比用表，图表题不进目录，文末保留来源。 | [visual-research-doc/SKILL.md](visual-research-doc/SKILL.md) |
+| 13 | **illustrated-doc** | 用户要求**生成/撰写/起草文档**，或文档需配**流程图、架构图、对象关系图、功能/数据对照表、名词解释**时：有流程必画流程图、有架构必画架构图、有对象关系必画关系图、有对比必用表；文字准确简练；新名词必须有名词解释。调研飞书重写优先 visual-research-doc；RD 立项走 delivery-workflow | [illustrated-doc/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/illustrated-doc/SKILL.md) |
+| 14 | **tech-info-summarize** | 用户要求**技术信息摘要**、补 RD027 pending 条目的应用场景/原理/指标/局限，或说「给技术信息补摘要」时：拉 pending → 写四维 → PATCH 回写 | [tech-info-summarize/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/tech-info-summarize/SKILL.md) |
+| 15 | **project-code-review** | 用户要求**代码评审 / CR / review 分支、PR、diff / 合并前看改动**。对固定点以来的 diff 做规范、需求、安全三轴并排报告。不写 `cr.json`，不自评合入；门禁仍由人批 | [project-code-review/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/project-code-review/SKILL.md) |
+| 16 | **workflow-stage-map** | 用户问**工作流某阶段用什么 CLI 命令、Skill 或知识库文档**，或要输出、更新工作流对照表时：输出阶段总表和三份清单，每项标使用场景和具体功能。推进 RD 仍走 delivery-workflow | [workflow-stage-map/SKILL.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/workflow-stage-map/SKILL.md) |
 
 
 

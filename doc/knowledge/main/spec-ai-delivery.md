@@ -1,10 +1,10 @@
 # AI 交付（仓库级规则）
 
-Agent 把需求从文档做到合入主干时，遵守本页。本页是项目工作流规范，放在 `main/`。工作台页面、Skill 管理、第二大脑的领域说明见 [后端 ai-workbench](../domain/back_end/snow_world/ai-workbench/index-domain-back_end-snow_world-ai-workbench.md) 与 [前端 ai-workbench](../domain/front_end/snow_world/ai-workbench/index-domain-front_end-snow_world-ai-workbench.md)。术语以 [GLOSSARY.md](../../../futty_golang/GLOSSARY.md) 为准。入口见 [index-knowledge.md](../index-knowledge.md)。
+Agent 把需求从文档做到合入主干时，遵守本页。本页是项目工作流规范，放在 `main/`。工作台页面、Skill 管理、第二大脑的领域说明见 [后端 ai-workbench](../domain/back_end/snow_world/ai-workbench/index-domain-back_end-snow_world-ai-workbench.md) 与 [前端 ai-workbench](../domain/front_end/snow_world/ai-workbench/index-domain-front_end-snow_world-ai-workbench.md)。术语以 [manifest-concepts.md](./manifest-concepts.md) §4 为准。入口见 [index-knowledge.md](../index-knowledge.md)。
 
 ## 1. 真源
 
-只有 **Delivery CLI**（`workflow`）判定每个 **Delivery Gate** 是否通过。`/ai-coding` 静态预览、Go 未执行命令的摘要、Agent 自述都不算 **All Passed**。见 [ADR-0001](../../../futty_golang/docs/adr/0001-delivery-cli-is-sole-gate-truth.md)。
+只有 **Delivery CLI**（`workflow`）判定每个 **Delivery Gate** 是否通过。推进 **RD** 可以用 Skill、`/ai-coding` 工作台或 Scratch Work，但 `/ai-coding` 静态预览、Go 未执行命令的摘要、Agent 自述都不算 **All Passed**。不采用「页面显示通过即通过」，也不让页面和 CLI 同时作为判定依据，防止没跑真实测试和就绪检查的进度被当成通过。
 
 **All Passed** 表示开发分支已推到远端并合入默认分支，不等于生产已发布。
 
@@ -12,9 +12,11 @@ Agent 把需求从文档做到合入主干时，遵守本页。本页是项目�
 
 0. 先确认环境就绪：开新需求或续跑之前，在主工作区跑 `npx --yes tsx workflow/src/cli.ts worktree-init <RD<NNN>-<短名>>`。独立工作树默认关闭，满足任一条才开启：需求澄清的 `## 工作树` 写明开启；主工作区已经有其他需求在跑（主工作区或 `futty_golang` 在别的需求分支上，或有别的需求目录的未提交改动）。不开启时输出 `required=false`，在主工作区继续。开启时在 `<workspace 同级>/workspace-worktrees/feat-<短名>` 建工作树，workspace 与子模块 `futty_golang` 同时建并切到同名分支 `feat-<短名>`，`data/` 与 `.local/` 用软链接共享主工作区那份，主工作区里这个需求目录的未提交内容一并搬进去；之后所有修改都在工作树里进行，不改主工作区。`next` 发现本该在工作树里的需求还在主工作区时退出码为 3、`env_ready=false`，不累计重试次数；已全部通过的需求不受此限。
 1. 已有 **RD** 目录：先读该目录的 `workflow-context.md`（进展和下一步要读的上下文文件）。没有就在本回合按 delivery-workflow §3.0 建一份。然后跑 `npx --yes tsx workflow/src/cli.ts next <需求目录>`，做 JSON 里 `next_action` 指向的阶段。该阶段通过后自动做下一段，直到某段失败或十段都通过。失败时看 `cause_stage`（与 `rewind_to` 相同），从导致失败的那一段重新执行，通过后自动进入后续阶段。文件和 CLI 不一致时以 CLI 为准，并改写该文件。回合结束前用最新 CLI 结果更新它。该文件是续跑入口，不是门禁真源。
-2. 还没有 RD：走 `rd-workflow` 开目录，先写需求澄清，再据此写需求文档。需求评审人工通过之前不写技术文档。
+2. 还没有 RD：从需求澄清开始，按 delivery-workflow 的 `references/rd-docs.md` 开目录，先写需求澄清，再据此写需求文档。需求评审人工通过之前不写技术文档。
 3. 生成自动化 case（后端用例表、`tests/be.py`、前端自动化脚本）之前，必须先读 poteto-mode 的 Verification，以及 `principle-test-behavior-not-implementation`、`principle-prove-it-works`。断言调用方看得到的请求、返回和外部副作用，预期来自需求，并且每条 case 能对真实 HTTP 或真实页面重跑。迷路再用 **Ask Matt**；要实跑证据或剧本再用 **Poteto Mode**。Skill 不能代替 CLI。
 4. 整条工作流在一个**主 Agent** 里执行。主 Agent 只跑 CLI、维护 `workflow-context.md` 并判断下一步；除需求评审和技术评审外，每一段新建一个**子 Agent** 去做，只给本段需要的文件和规则，不给整段聊天记录。需求评审由主 Agent 把文档交给人，人可以提意见并要求修改，人明确通过之前不进入下一段，Agent 不得代写 approved。技术评审默认关闭；只有需求澄清写明开启时，才同样交给人确认。子 Agent 按固定格式返回结果、改动文件、自查、问题和怀疑有问题的前序阶段。主 Agent 先跑 `next`：本段未通过就按 `cause_stage` 新建子 Agent 重做；本段通过但子 Agent 指出前序阶段有问题且核对属实，就从那一段重做；同一问题重做一次仍在，或 `needs_human=true`，就停下来问人。子 Agent 不跑 `next`，除部署段外不提交、不推送。只有代码段多组且组间无依赖时，每组一个子 Agent 并行。细节见 delivery-workflow §3.6。
+
+5. 需求文档、技术文档、代码三段读取和使用知识库时，分别按 [spec-workflow-requirement.md](./spec-workflow-requirement.md)、[spec-workflow-tech.md](./spec-workflow-tech.md)、[spec-workflow-coding.md](./spec-workflow-coding.md) 执行。三份规范要求的清单和架构文档更新，在十段都通过后与勾选 `progress.md` 同一步完成，一起合入默认分支。
 
 操作细节见 Skill [delivery-workflow](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/agents/skills/delivery-workflow/SKILL.md)。
 

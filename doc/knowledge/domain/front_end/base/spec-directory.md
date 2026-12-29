@@ -43,3 +43,15 @@ front_end/<工程名>/
 2. 用脚手架初始化工程，例如 `npm create vite@latest`。
 3. 作品墙路由在 [snow_world 前端代码清单](../snow_world/base/manifest-codebase.md) 的前端路由表补充说明；新工程的端口写进 [项目代码清单](../../../base/manifest-codebase.md)。
 4. 工程调用后端 API 时，在对应 `doc/knowledge/domain/front_end/<产品线>/<主题>/base/manifest-codebase.md` 里登记页面、边界与关联后端。
+
+## 4. 落盘路径表（机器可读）
+
+[spec-directory-structure.md](../../../main/spec-directory-structure.md) §7.1 的下级路径表。Delivery CLI 检查 `code=` 时，`futty_golang/front_end/` 下的路径还必须落在本表某一行下。新增前端工程时同步加一行。格式同 §7.1。
+
+**front_end 落盘路径表**
+
+| 落点 | 说明 |
+|------|------|
+| `futty_golang/front_end/snow_world/` | 作品墙 |
+| `futty_golang/front_end/drama_walker/` | 内容分发用户端 |
+| `futty_golang/front_end/drama_operations/` | 配置后台 |

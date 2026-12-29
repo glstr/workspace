@@ -54,7 +54,7 @@ agent = 模型 + harness。harness 是模型之外的运行时：循环、工具
 | 功能级章程 + spec + plan + tasks | GitHub Spec Kit（MIT，`specify` CLI） | `.specify/memory/constitution.md`，每个功能一份 `spec.md` / `plan.md` / `tasks.md` | 同文：41 个集成，默认 Copilot。`converge` 于 2026-06 加入。Böckeler 与 Thoughtworks 案例都提到小需求上 Markdown 过重 | 文章写 v1.1.3（2026-10-09）、约 14.1 万 star。未复核 | 同上；对照表 https://github.com/ecodan/cicadas/blob/master/docs/sdd-comparison.md |
 | 角色链：分析、PRD、架构、故事、评审 | BMAD-METHOD（MIT） | brief、PRD、architecture、epics、stories；多角色 agent | 同文：48 个平台，Claude Code、Codex、Cursor、Copilot 标为优先。适合规划重量不低于编码的项目 | 文章写 v6.12.2（2026-10-11）。未复核 | 同上；https://aicodingpatterns.com/en/patterns/openspec-vs-spec-kit-vs-bmad/ （2026-08-18） |
 | IDE 内生成需求、设计、任务 | Kiro（AWS IDE，产品，不是通用开源库） | `requirements.md`、`design.md`、`tasks.md` | 绑在 AWS 编辑器内，作为「流程嵌进 IDE」的对照，不要和 CLI 规格库并列成同一安装方式 | 无独立 CLI 快照 | https://aicodingpatterns.com/en/patterns/openspec-vs-spec-kit-vs-bmad/ |
-| 本仓库已落地的双文档流程 | `rd-workflow` Skill | `doc/rd/RD<编号>/` 下 requirement + tech-design | 本仓库新需求先 PRD 再 Tech Design。对外检索时作为内部 case，不代表行业库 | 见 skill 索引 | 本仓库 `agents/skills/rd-workflow/SKILL.md` |
+| 本仓库已落地的交付流程 | `delivery-workflow` Skill | `doc/rd/<分类>/RD<编号>/` 下澄清、需求、技术、进度、测试 Case | 本仓库新需求按十段门禁走，先 PRD 再 Tech Design。对外检索时作为内部 case，不代表行业库 | 见 skill 索引 | 本仓库 `agents/skills/delivery-workflow/SKILL.md` |
 
 默认映射（仍要按用户仓库改口）：存量增量用 OpenSpec 量级；单功能要章程和数据模型用 Spec Kit 量级；要从简报到故事拆完再用 BMAD 量级。
 

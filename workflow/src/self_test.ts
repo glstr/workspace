@@ -1,10 +1,17 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { writeContext } from './context.js'
+import { deploy, isSecretFile } from './deploy.js'
 import { evaluate } from './evaluate.js'
-import type { StageName } from './types.js'
+import { kbLookup, loadLayoutTable } from './kb.js'
+import { rdNew } from './rd_new.js'
+import { crApprove, crRange, reviewApprove } from './review.js'
+import { loadStageMap, validateStageMap } from './stage_map.js'
+import { WORKFLOW, type GateReport, type StageName } from './types.js'
 import { branchFor, cleanWorktree, initWorktree, worktreeDir, worktreeGap } from './worktree.js'
 
 function write(p: string, body: string) {
@@ -345,6 +352,621 @@ function worktreeCases(base: string, fail: { n: number }) {
       fs.existsSync(path.join(main, 'data', 'keep.txt')) &&
       git(main, 'branch', '--list', 'feat-drop') !== '',
     JSON.stringify(forced),
+  )
+}
+
+/** print-stages 无参数输出，改动前记录的字节。 */
+const PRINT_STAGES_BASELINE = `{
+  "workflow": [
+    "需求澄清",
+    "需求文档",
+    "需求评审",
+    "技术文档",
+    "技术评审",
+    "执行方案",
+    "代码",
+    "代码评审",
+    "自动化测试",
+    "部署"
+  ]
+}
+`
+
+const CLI_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cli.ts')
+
+function runCli(root: string, ...args: string[]) {
+  return spawnSync('npx', ['--yes', 'tsx', CLI_PATH, ...args], { cwd: root, encoding: 'utf8' })
+}
+
+/** 目录树快照：相对路径 + 文件内容摘要。 */
+function treeSnapshot(dir: string): string {
+  const out: string[] = []
+  const walk = (d: string) => {
+    for (const name of fs.readdirSync(d).sort()) {
+      const p = path.join(d, name)
+      const rel = path.relative(dir, p)
+      if (fs.statSync(p).isDirectory()) {
+        out.push(`${rel}/`)
+        walk(p)
+      } else {
+        out.push(`${rel} ${createHash('sha256').update(fs.readFileSync(p)).digest('hex')}`)
+      }
+    }
+  }
+  walk(dir)
+  return out.join('\n')
+}
+
+function stageOf(report: GateReport, name: StageName) {
+  return report.stages.find((s) => s.name === name)
+}
+
+function readOr(p: string, fallback = ''): string {
+  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : fallback
+}
+
+function cliCases(root: string, base: string, fail: { n: number }) {
+  const check = (label: string, ok: boolean, detail = '') => {
+    if (ok) console.log(`PASS ${label}`)
+    else {
+      console.error(`FAIL ${label}${detail ? `: ${detail}` : ''}`)
+      fail.n++
+    }
+  }
+  const env = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: '0',
+    GIT_AUTHOR_NAME: 'gate',
+    GIT_AUTHOR_EMAIL: 'gate@example.com',
+    GIT_COMMITTER_NAME: 'gate',
+    GIT_COMMITTER_EMAIL: 'gate@example.com',
+  }
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env }).trim()
+  const isAncestor = (repo: string, a: string, b: string) => {
+    try {
+      git(repo, 'merge-base', '--is-ancestor', a, b)
+      return true
+    } catch {
+      return false
+    }
+  }
+  const devBranch = (main: string, branch: string) => {
+    for (const r of [main, path.join(main, 'futty_golang')]) {
+      git(r, 'config', 'user.name', 'gate')
+      git(r, 'config', 'user.email', 'gate@example.com')
+      git(r, 'checkout', '-q', '-b', branch)
+    }
+  }
+
+  // CLI-01 deploy 正向：子模块在前，两边都推送并快进合入默认分支
+  const ext = path.join(base, 'deploy-ext')
+  write(path.join(ext, 'ok.txt'), 'ok\n')
+  write(path.join(ext, 'fe.sh'), '#!/bin/sh\nexit 0\n')
+  write(path.join(ext, 'be.sh'), BE_OK)
+  const main = worktreeFixture(path.join(base, 'deploy-ok'))
+  const sub = path.join(main, 'futty_golang')
+  devBranch(main, 'feat-x')
+  write(path.join(sub, 'b.txt'), 'b\n')
+  const rd = path.join(main, 'doc', 'rd', 'demo', 'RD001-x')
+  passDocs(rd)
+  write(path.join(rd, 'progress.md'), '## 1. 功能 F01（1/1）\n\n- [x] A1 完成\n')
+  write(
+    path.join(rd, 'workflow.env'),
+    `code=${ext}/ok.txt\ndeploy_local=true\ntest_fe=bash ${ext}/fe.sh\ntest_be=bash ${ext}/be.sh\ndeploy=. feat-x\ndeploy=futty_golang feat-x\n`,
+  )
+  passCr(rd)
+  const deployed = deploy(main, rd, 'feat: x')
+  git(sub, 'fetch', '-q', 'origin')
+  git(main, 'fetch', '-q', 'origin')
+  check(
+    'CLI-01 deploy 先子模块后 workspace，推送并合入默认分支',
+    deployed.ok &&
+      deployed.repos.length === 2 &&
+      deployed.repos[0].repo === 'futty_golang' &&
+      isAncestor(sub, 'origin/feat-x', 'origin/master') &&
+      isAncestor(main, 'origin/feat-x', 'origin/main'),
+    JSON.stringify(deployed.failed || deployed.repos),
+  )
+  const afterDeploy = evaluate(main, rd, { runCommands: true })
+  check('CLI-01 deploy 后部署段通过', stageOf(afterDeploy, '部署')?.state === '通过', stageOf(afterDeploy, '部署')?.reason)
+
+  // CLI-02 deploy 反向：子模块合并冲突，先 abort 再停，workspace 不执行
+  const main2 = worktreeFixture(path.join(base, 'deploy-conflict'))
+  const sub2 = path.join(main2, 'futty_golang')
+  devBranch(main2, 'feat-y')
+  git(sub2, 'checkout', '-q', '-b', 'remote-edit')
+  write(path.join(sub2, 'a.txt'), 'remote\n')
+  git(sub2, 'commit', '-q', '-am', 'remote edit')
+  git(sub2, 'push', '-q', 'origin', 'remote-edit:master')
+  const remoteMaster = git(sub2, 'rev-parse', 'HEAD')
+  git(sub2, 'checkout', '-q', 'feat-y')
+  write(path.join(sub2, 'a.txt'), 'dev\n')
+  const rd2 = path.join(main2, 'doc', 'rd', 'demo', 'RD002-y')
+  write(path.join(rd2, 'workflow.env'), 'deploy=. feat-y\ndeploy=futty_golang feat-y\n')
+  const conflict = deploy(main2, rd2, 'feat: y')
+  check(
+    'CLI-02 deploy 合并冲突时停下并点名仓库、步骤和文件',
+    !conflict.ok &&
+      conflict.failed?.repo === 'futty_golang' &&
+      conflict.failed.step === 'fetch-merge' &&
+      (conflict.failed.conflict_files || []).includes('a.txt') &&
+      git(sub2, 'ls-remote', 'origin', 'refs/heads/master').split(/\s+/)[0] === remoteMaster &&
+      conflict.repos.length === 1 &&
+      git(main2, 'ls-remote', 'origin', 'refs/heads/feat-y') === '' &&
+      !fs.existsSync(path.join(sub2, '.git', 'MERGE_HEAD')) &&
+      git(sub2, 'status', '--porcelain') === '',
+    JSON.stringify(conflict.failed),
+  )
+
+  // CLI-03 deploy 反向：开发分支写成默认分支
+  write(path.join(rd2, 'workflow.env'), 'deploy=. main\n')
+  const remoteBefore = git(main2, 'ls-remote', 'origin')
+  const onMain = deploy(main2, rd2)
+  check(
+    'CLI-03 deploy 拒绝把默认分支当开发分支',
+    !onMain.ok && /不能是默认分支/.test(onMain.failed?.reason || '') && git(main2, 'ls-remote', 'origin') === remoteBefore,
+    JSON.stringify(onMain.failed),
+  )
+
+  // CLI-21 deploy 反向：deploy= 漏写子模块，子模块有本地未推送提交
+  const main3 = worktreeFixture(path.join(base, 'deploy-missing-sub'))
+  const sub3 = path.join(main3, 'futty_golang')
+  devBranch(main3, 'feat-w')
+  write(path.join(sub3, 'c.txt'), 'c\n')
+  git(sub3, 'add', '.')
+  git(sub3, 'commit', '-q', '-m', 'local only')
+  const rd3 = path.join(main3, 'doc', 'rd', 'demo', 'RD003-w')
+  write(path.join(rd3, 'workflow.env'), 'deploy=. feat-w\n')
+  const wsRemote3 = git(main3, 'ls-remote', 'origin')
+  const missingSub = deploy(main3, rd3, 'feat: w')
+  check(
+    'CLI-21 deploy 漏写子模块且子模块指针未合入时拒绝，远端不变',
+    !missingSub.ok &&
+      missingSub.failed?.repo === '.' &&
+      missingSub.failed.step === 'commit' &&
+      /deploy=futty_golang feat-w/.test(missingSub.failed.reason) &&
+      git(main3, 'ls-remote', 'origin') === wsRemote3,
+    JSON.stringify(missingSub.failed),
+  )
+  write(path.join(rd3, 'workflow.env'), 'deploy=. feat-w\ndeploy=futty_golang feat-w\n')
+  const fixedSub = deploy(main3, rd3, 'feat: w')
+  git(main3, 'fetch', '-q', 'origin')
+  git(sub3, 'fetch', '-q', 'origin')
+  const link3 = git(main3, 'ls-tree', 'origin/main', '--', 'futty_golang').split(/\s+/)[2] || ''
+  check(
+    'CLI-21 补上子模块 deploy= 后部署通过，workspace 指针在子模块默认分支里',
+    fixedSub.ok && link3 !== '' && isAncestor(sub3, link3, 'origin/master'),
+    JSON.stringify(fixedSub.failed || fixedSub.repos),
+  )
+
+  // CLI-22 deploy 密钥文件：workflow.env 可提交，*.env 拒绝；.gate-attempts.json 不进提交
+  check(
+    'CLI-22 isSecretFile 拦 .env、.env.*、*.env，放过 workflow.env',
+    ['.env', '.env.local', 'conf/foo.env', '.stripe.env'].every(isSecretFile) &&
+      !['doc/rd/demo/RD001-x/workflow.env', 'workflow.env', 'env.md', 'a.envrc'].some(isSecretFile),
+  )
+  const main4 = worktreeFixture(path.join(base, 'deploy-secret'))
+  devBranch(main4, 'feat-v')
+  const rd4 = path.join(main4, 'doc', 'rd', 'demo', 'RD004-v')
+  write(path.join(rd4, 'workflow.env'), 'deploy=. feat-v\n')
+  write(path.join(rd4, '.gate-attempts.json'), '{}\n')
+  write(path.join(main4, 'conf', 'foo.env'), 'KEY=1\n')
+  const wsRemote4 = git(main4, 'ls-remote', 'origin')
+  const secret = deploy(main4, rd4, 'feat: v')
+  check(
+    'CLI-22 deploy 拒绝 foo.env，不点名 workflow.env，远端不变',
+    !secret.ok &&
+      secret.failed?.step === 'commit' &&
+      /conf\/foo\.env/.test(secret.failed.reason) &&
+      !/workflow\.env/.test(secret.failed.reason) &&
+      git(main4, 'ls-remote', 'origin') === wsRemote4,
+    JSON.stringify(secret.failed),
+  )
+  fs.rmSync(path.join(main4, 'conf'), { recursive: true, force: true })
+  const clean = deploy(main4, rd4, 'feat: v')
+  git(main4, 'fetch', '-q', 'origin')
+  const tracked = git(main4, 'ls-tree', '-r', '--name-only', 'origin/main').split('\n')
+  check(
+    'CLI-22 deploy 提交 workflow.env，不提交 .gate-attempts.json',
+    clean.ok &&
+      tracked.includes('doc/rd/demo/RD004-v/workflow.env') &&
+      !tracked.includes('doc/rd/demo/RD004-v/.gate-attempts.json') &&
+      fs.existsSync(path.join(rd4, '.gate-attempts.json')),
+    JSON.stringify(clean.failed || clean.repos),
+  )
+
+  /** 另一个 RD：子模块推一个新提交进 master，workspace 主干的子模块指针升到它。返回新指针。 */
+  const bumpSubOnMain = (fixtureDir: string, sub: string, name: string): string => {
+    const cur = git(sub, 'branch', '--show-current')
+    git(sub, 'checkout', '-q', '-b', `other-${name}`)
+    write(path.join(sub, `${name}.txt`), `${name}\n`)
+    git(sub, 'add', '.')
+    git(sub, 'commit', '-q', '-m', `other ${name}`)
+    git(sub, 'push', '-q', 'origin', `other-${name}:master`)
+    const bumped = git(sub, 'rev-parse', 'HEAD')
+    git(sub, 'checkout', '-q', cur)
+    const other = path.join(fixtureDir, 'other')
+    git(fixtureDir, 'clone', '-q', path.join(fixtureDir, 'ws.git'), other)
+    git(other, 'update-index', '--cacheinfo', `160000,${bumped},futty_golang`)
+    git(other, 'commit', '-q', '-m', 'bump futty_golang')
+    git(other, 'push', '-q', 'origin', 'main')
+    return bumped
+  }
+  const mainLink = (main: string) => {
+    git(main, 'fetch', '-q', 'origin')
+    return git(main, 'ls-tree', 'origin/main', '--', 'futty_golang').split(/\s+/)[2] || ''
+  }
+
+  // CLI-23 deploy 子模块指针不后退：其他提交已升级主干的子模块指针，本 RD 不动子模块，连跑两次
+  const fx5 = path.join(base, 'deploy-regress')
+  const main5 = worktreeFixture(fx5)
+  const sub5 = path.join(main5, 'futty_golang')
+  devBranch(main5, 'feat-u')
+  const bumped5 = bumpSubOnMain(fx5, sub5, 'u')
+  const rd5 = path.join(main5, 'doc', 'rd', 'demo', 'RD005-u')
+  write(path.join(rd5, 'workflow.env'), 'deploy=. feat-u\n')
+  write(path.join(rd5, 'a.md'), 'a\n')
+  const first5 = deploy(main5, rd5, 'feat: u1')
+  check(
+    'CLI-23 本 RD 不动子模块时第一次 deploy 通过，主干指针保持其他提交升级后的值',
+    first5.ok && mainLink(main5) === bumped5,
+    JSON.stringify(first5.failed || first5.repos),
+  )
+  write(path.join(rd5, 'b.md'), 'b\n')
+  const wsRemote5 = git(main5, 'ls-remote', 'origin')
+  const second5 = deploy(main5, rd5, 'feat: u2')
+  check(
+    'CLI-23 子模块检出落后于主干时第二次 deploy 在 commit 拒绝，写明两个指针，远端主干指针不变',
+    !second5.ok &&
+      second5.failed?.repo === '.' &&
+      second5.failed.step === 'commit' &&
+      /指针会后退/.test(second5.failed.reason) &&
+      second5.failed.reason.includes(bumped5.slice(0, 7)) &&
+      /git submodule update -- futty_golang/.test(second5.failed.reason) &&
+      !/deploy=futty_golang/.test(second5.failed.reason) &&
+      git(main5, 'ls-remote', 'origin') === wsRemote5 &&
+      mainLink(main5) === bumped5,
+    JSON.stringify(second5.failed),
+  )
+  git(sub5, 'fetch', '-q', 'origin')
+  git(sub5, 'merge', '-q', '--ff-only', 'origin/master')
+  const third5 = deploy(main5, rd5, 'feat: u2')
+  const tracked5 = (() => {
+    git(main5, 'fetch', '-q', 'origin')
+    return git(main5, 'ls-tree', '-r', '--name-only', 'origin/main').split('\n')
+  })()
+  check(
+    'CLI-23 子模块检出跟上主干后重跑 deploy 通过，主干指针不后退',
+    third5.ok && mainLink(main5) === bumped5 && tracked5.includes('doc/rd/demo/RD005-u/b.md'),
+    JSON.stringify(third5.failed || third5.repos),
+  )
+
+  // CLI-24 子模块拒绝原因区分；未检出且本 RD 未改子模块时不因主干指针前进而拒绝
+  const fx6 = path.join(base, 'deploy-uninit')
+  const main6 = worktreeFixture(fx6)
+  const sub6 = path.join(main6, 'futty_golang')
+  devBranch(main6, 'feat-t')
+  const old6 = git(sub6, 'rev-parse', 'HEAD')
+  const bumped6 = bumpSubOnMain(fx6, sub6, 't')
+  git(main6, 'submodule', 'deinit', '-q', '-f', 'futty_golang')
+  const rd6 = path.join(main6, 'doc', 'rd', 'demo', 'RD006-t')
+  write(path.join(rd6, 'workflow.env'), 'deploy=. feat-t\n')
+  const uninit = deploy(main6, rd6, 'feat: t')
+  check(
+    'CLI-24 子模块未检出且本 RD 未改指针时 deploy 通过，主干指针不后退',
+    uninit.ok && mainLink(main6) === bumped6,
+    JSON.stringify(uninit.failed || uninit.repos),
+  )
+  git(main6, 'update-index', '--cacheinfo', `160000,${old6},futty_golang`)
+  write(path.join(rd6, 'c.md'), 'c\n')
+  const wsRemote6 = git(main6, 'ls-remote', 'origin')
+  const uninitChanged = deploy(main6, rd6, 'feat: t2')
+  check(
+    'CLI-24 子模块未检出且暂存了其他指针时拒绝，提示 submodule update --init，不提示补 deploy=',
+    !uninitChanged.ok &&
+      uninitChanged.failed?.step === 'commit' &&
+      /子模块未检出/.test(uninitChanged.failed.reason) &&
+      /git submodule update --init -- futty_golang/.test(uninitChanged.failed.reason) &&
+      !/deploy=futty_golang/.test(uninitChanged.failed.reason) &&
+      git(main6, 'ls-remote', 'origin') === wsRemote6,
+    JSON.stringify(uninitChanged.failed),
+  )
+  const main7 = worktreeFixture(path.join(base, 'deploy-sub-offline'))
+  const sub7 = path.join(main7, 'futty_golang')
+  devBranch(main7, 'feat-s')
+  write(path.join(sub7, 'd.txt'), 'd\n')
+  git(sub7, 'add', '.')
+  git(sub7, 'commit', '-q', '-m', 'local only')
+  git(sub7, 'remote', 'set-url', 'origin', path.join(base, 'no-such-remote.git'))
+  const rd7 = path.join(main7, 'doc', 'rd', 'demo', 'RD007-s')
+  write(path.join(rd7, 'workflow.env'), 'deploy=. feat-s\n')
+  const wsRemote7 = git(main7, 'ls-remote', 'origin')
+  const offline = deploy(main7, rd7, 'feat: s')
+  check(
+    'CLI-24 子模块 fetch 失败时提示检查网络和远端，不提示补 deploy=',
+    !offline.ok &&
+      offline.failed?.step === 'commit' &&
+      /git fetch origin 失败（网络不通或远端不可达）/.test(offline.failed.reason) &&
+      !/deploy=futty_golang/.test(offline.failed.reason) &&
+      git(main7, 'ls-remote', 'origin') === wsRemote7,
+    JSON.stringify(offline.failed),
+  )
+
+  // CLI-04 review-approve 正向
+  let dir = path.join(base, 'review-ok')
+  passClarify(dir)
+  write(path.join(dir, 'requirement.md'), REQ)
+  const approved = reviewApprove(base, dir, 'requirement', 'glstr')
+  const saved = JSON.parse(readOr(path.join(dir, 'requirement-review.json'), '{}'))
+  const sha = createHash('sha256').update(fs.readFileSync(path.join(dir, 'requirement.md'))).digest('hex')
+  const reviewPass = stageOf(evaluate(base, dir, { runCommands: false }), '需求评审')
+  check(
+    'CLI-04 review-approve 按文档 sha256 写评审并通过需求评审',
+    approved.written &&
+      saved.status === 'approved' &&
+      saved.reviewer === 'glstr' &&
+      Array.isArray(saved.comments) &&
+      saved.comments.length === 0 &&
+      saved.sha256 === sha &&
+      reviewPass?.state === '通过',
+    `${JSON.stringify(approved)} ${reviewPass?.reason}`,
+  )
+  write(path.join(dir, 'requirement.md'), REQ.replace('能看见', '能看到'))
+  const stale = stageOf(evaluate(base, dir, { runCommands: false }), '需求评审')
+  check('CLI-04 改文档后评审失效', stale?.state === '未通过' && /须重新人工确认/.test(stale.reason || ''), stale?.reason)
+
+  // CLI-05 review-approve 反向：无评审人、待定、文档不存在
+  dir = path.join(base, 'review-bad')
+  write(path.join(dir, 'requirement.md'), REQ)
+  write(path.join(dir, 'requirement-review.json'), 'old\n')
+  const noReviewer = reviewApprove(base, dir, 'requirement', undefined)
+  const pending = reviewApprove(base, dir, 'requirement', '待定')
+  const noDoc = reviewApprove(base, dir, 'tech', 'glstr')
+  check(
+    'CLI-05 review-approve 拒绝无评审人、待定和缺文档',
+    !noReviewer.written &&
+      !!noReviewer.reason &&
+      !pending.written &&
+      /待定/.test(pending.reason || '') &&
+      !noDoc.written &&
+      /没有 tech-design\.md/.test(noDoc.reason || '') &&
+      readOr(path.join(dir, 'requirement-review.json')) === 'old\n' &&
+      !fs.existsSync(path.join(dir, 'tech-review.json')),
+    JSON.stringify([noReviewer, pending, noDoc]),
+  )
+
+  // CLI-06 context 正向：停在需求评审，保留开发分支和本轮
+  const ctxRoot = path.join(base, 'ctx')
+  dir = path.join(ctxRoot, 'doc', 'rd', 'demo', 'RD001-ctx')
+  passClarify(dir)
+  write(path.join(dir, 'requirement.md'), REQ)
+  const tail = '## 本轮\n\n- 做了：自定义文字 | 保留\n- 未决：无\n'
+  write(
+    path.join(dir, 'workflow-context.md'),
+    `# 工作流上下文\n\n- 需求目录：\`doc/rd/demo/RD001-ctx/\`\n- 工作树：无，主工作区\n- 开发分支：\`feat-x\`\n- 需要人工：否\n\n## 进展\n\n| 阶段 | 状态 | 说明 |\n|------|------|------|\n\n${tail}`,
+  )
+  write(path.join(dir, '.gate-attempts.json'), '{"counts":{}}\n')
+  const ctx = writeContext(ctxRoot, dir)
+  const ctxBody = readOr(path.join(dir, 'workflow-context.md'))
+  const expect = evaluate(ctxRoot, dir, { runCommands: false })
+  const rows = expect.stages.every((s) => ctxBody.includes(`| ${s.name} | ${s.state} |`))
+  check(
+    'CLI-06 context 按评估结果重写并保留开发分支和本轮',
+    ctx.written &&
+      rows &&
+      ctxBody.includes(`- 下一步：${expect.next_action}`) &&
+      ctxBody.includes('- 开发分支：`feat-x`') &&
+      ctxBody.endsWith(tail) &&
+      ctxBody.includes('`doc/rd/demo/RD001-ctx/requirement.md`') &&
+      !ctxBody.includes('`doc/rd/demo/RD001-ctx/requirement-review.json`') &&
+      !ctxBody.includes('`doc/rd/demo/RD001-ctx/tech-design.md`') &&
+      ctxBody.includes('- 需要人工：是') &&
+      readOr(path.join(dir, '.gate-attempts.json')) === '{"counts":{}}\n',
+    ctxBody,
+  )
+
+  // CLI-07 context 反向：--report 指向另一个需求目录
+  const otherDir = path.join(ctxRoot, 'doc', 'rd', 'demo', 'RD002-other')
+  passClarify(otherDir)
+  const otherReport = path.join(base, 'other-report.json')
+  write(otherReport, JSON.stringify(evaluate(ctxRoot, otherDir, { runCommands: false })))
+  const ctxBefore = readOr(path.join(dir, 'workflow-context.md'))
+  const mismatch = writeContext(ctxRoot, dir, otherReport)
+  check(
+    'CLI-07 context 拒绝其他需求目录的 --report',
+    !mismatch.written && /dir 与需求目录不一致/.test(mismatch.reason || '') && readOr(path.join(dir, 'workflow-context.md')) === ctxBefore,
+    JSON.stringify(mismatch),
+  )
+
+  // CLI-08 rd-new 正向：取本分类最大编号加一
+  const rdRoot = path.join(base, 'rdnew')
+  fs.mkdirSync(path.join(rdRoot, 'doc', 'knowledge', 'main'), { recursive: true })
+  fs.copyFileSync(
+    path.join(root, 'doc', 'knowledge', 'main', 'spec-directory-structure.md'),
+    path.join(rdRoot, 'doc', 'knowledge', 'main', 'spec-directory-structure.md'),
+  )
+  fs.mkdirSync(path.join(rdRoot, 'doc', 'rd', 'ai-workbench', 'RD001-a'), { recursive: true })
+  fs.mkdirSync(path.join(rdRoot, 'doc', 'rd', 'ai-workbench', 'RD003-b'), { recursive: true })
+  write(path.join(rdRoot, 'doc', 'rd', 'rd-index.md'), '# rd-index\n')
+  const created = rdNew(rdRoot, { category: 'ai-workbench', short: 'demo', title: '演示需求' })
+  const newDir = path.join(rdRoot, 'doc', 'rd', 'ai-workbench', 'RD004-demo')
+  const clar = readOr(path.join(newDir, 'clarification.md'))
+  const emptySections = ['提出人', '修改背景', '修改的项目', '修改的具体内容', '边界']
+    .map((h, i, all) => `## ${h}\n\n${i + 1 < all.length ? `## ${all[i + 1]}` : ''}`)
+    .every((pair) => clar.includes(pair))
+  check(
+    'CLI-08 rd-new 分配 RD004 并建三份文件',
+    !created.reason &&
+      created.rd_no === 'RD004' &&
+      ['clarification.md', 'rd-RD004-demo-index.md', 'workflow-context.md'].every((f) => fs.existsSync(path.join(newDir, f))) &&
+      emptySections &&
+      /## 技术评审\n\n关闭/.test(clar) &&
+      /## 工作树\n\n关闭/.test(clar) &&
+      (created.index_sync?.rd_index.length || 0) > 0 &&
+      readOr(path.join(rdRoot, 'doc', 'rd', 'rd-index.md')) === '# rd-index\n',
+    JSON.stringify(created),
+  )
+
+  // CLI-09 rd-new 反向：编号占用、分类不在白名单、短名不合法，目录树不变
+  const treeBefore = treeSnapshot(rdRoot)
+  const taken = rdNew(rdRoot, { category: 'ai-workbench', short: 'again', title: '重复', no: '003' })
+  const badCat = rdNew(rdRoot, { category: 'foo', short: 'demo', title: '演示' })
+  const badShort = rdNew(rdRoot, { category: 'ai-workbench', short: 'Demo_X', title: '演示' })
+  check(
+    'CLI-09 rd-new 三种拒绝都不改目录树',
+    /RD003 已被 RD003-b 占用/.test(taken.reason || '') &&
+      /分类 foo 不在白名单/.test(badCat.reason || '') &&
+      /短名 Demo_X/.test(badShort.reason || '') &&
+      treeSnapshot(rdRoot) === treeBefore,
+    JSON.stringify([taken.reason, badCat.reason, badShort.reason]),
+  )
+
+  // CLI-10 print-stages --map 正向
+  const map = loadStageMap()
+  const mapErrs = validateStageMap(root, map)
+  const wantStages = [...WORKFLOW, '开工', '十段通过后', '任意阶段']
+  check(
+    'CLI-10 stage-map 校验通过且覆盖十段与三行额外阶段',
+    mapErrs.length === 0 &&
+      map.rows.length === wantStages.length &&
+      wantStages.every((s) => map.rows.some((r) => r.stage === s)) &&
+      map.rows.every((r) => r.commands.length > 0 && r.skills.length > 0 && r.kb.length > 0),
+    mapErrs.join(' | '),
+  )
+
+  // CLI-11 print-stages 无参数输出逐字节不变
+  const bare = runCli(root, 'print-stages')
+  check('CLI-11 print-stages 无参数输出与改动前相同', bare.status === 0 && bare.stdout === PRINT_STAGES_BASELINE, bare.stdout + bare.stderr)
+
+  // CLI-12 print-stages --map 反向：不存在的 Skill
+  const broken = JSON.parse(JSON.stringify(map)) as typeof map
+  broken.skills.push({ name: 'foo-skill', scene: '-', function: '-' })
+  broken.rows[0].skills.push('foo-skill')
+  const brokenErrs = validateStageMap(root, broken)
+  check(
+    'CLI-12 stage-map 引用不存在的 Skill 时报出名字',
+    brokenErrs.some((e) => e.includes('Skill 不存在') && e.includes('foo-skill')),
+    brokenErrs.join(' | '),
+  )
+
+  // CLI-13 kb-lookup 正向：drama_walker
+  const kb = kbLookup(root, 'futty_golang/back_end/projects/drama_walker/handler/user/auth.go')
+  const specPath = (name: string) => (kb.spec || []).filter((s) => s.name === name).map((s) => s.path)
+  check(
+    'CLI-13 kb-lookup drama_walker 取子域分包规范与固定的目录、接口、数据规范',
+    !kb.reason &&
+      specPath('spec-code-packaging.md')[0] === 'doc/knowledge/domain/back_end/drama/drama_walker/base/spec-code-packaging.md' &&
+      specPath('spec-directory-structure.md')[0] === 'doc/knowledge/main/spec-directory-structure.md' &&
+      specPath('spec-directory.md')[0] === 'doc/knowledge/domain/back_end/base/spec-directory.md' &&
+      specPath('spec-http-api.md')[0] === 'doc/knowledge/domain/back_end/base/spec-http-api.md' &&
+      specPath('spec-db-schema.md')[0] === 'doc/knowledge/domain/back_end/base/spec-db-schema.md',
+    JSON.stringify(kb),
+  )
+
+  // CLI-14 kb-lookup 反向：映射不到子域，CLI 退出码 2
+  const noKb = kbLookup(root, 'doc/foo.md')
+  const noKbCli = runCli(root, 'kb-lookup', 'doc/foo.md')
+  check(
+    'CLI-14 kb-lookup 映射不到子域时拒绝',
+    /映射不到子域/.test(noKb.reason || '') && noKbCli.status === 2,
+    `${noKb.reason} exit=${noKbCli.status}`,
+  )
+
+  // CLI-15 / CLI-16 落盘检查读知识库路径表
+  const realLayout = loadLayoutTable(root)
+  check(
+    '落盘路径表：真实知识库可解析且顶层 8 行',
+    !realLayout.broken && realLayout.entries.length === 8,
+    JSON.stringify(realLayout),
+  )
+  const layoutRoot = path.join(base, 'layout')
+  for (const rel of [
+    'main/spec-directory-structure.md',
+    'domain/back_end/base/spec-directory.md',
+    'domain/front_end/base/spec-directory.md',
+    'domain/ios_app/base/spec-directory.md',
+    'domain/minigame/base/spec-directory.md',
+  ]) {
+    const to = path.join(layoutRoot, 'doc', 'knowledge', rel)
+    fs.mkdirSync(path.dirname(to), { recursive: true })
+    fs.copyFileSync(path.join(root, 'doc', 'knowledge', rel), to)
+  }
+  write(path.join(layoutRoot, 'futty_golang', 'minigame', 'ok.txt'), 'ok\n')
+  dir = path.join(layoutRoot, 'doc', 'rd', 'demo', 'RD001-layout')
+  passDocs(dir)
+  write(path.join(dir, 'progress.md'), PROG)
+  write(path.join(dir, 'workflow.env'), 'code=futty_golang/minigame/ok.txt\nrelease=true\n')
+  const layoutOk = stageOf(evaluate(layoutRoot, dir, { runCommands: false }), '代码')
+  check('CLI-15 落盘检查：路径表里的 minigame 路径通过', layoutOk?.state === '通过', layoutOk?.reason)
+  const topSpec = path.join(layoutRoot, 'doc', 'knowledge', 'main', 'spec-directory-structure.md')
+  write(
+    topSpec,
+    readOr(topSpec)
+      .split('\n')
+      .filter((l) => !l.startsWith('| `futty_golang/minigame/`'))
+      .join('\n'),
+  )
+  const layoutBad = stageOf(evaluate(layoutRoot, dir, { runCommands: false }), '代码')
+  check(
+    'CLI-16 落盘检查：顶层表删掉 minigame 后拒绝',
+    layoutBad?.state === '未通过' && /不在知识库允许的落盘目录/.test(layoutBad.reason || ''),
+    layoutBad?.reason,
+  )
+
+  // CLI-17 / CLI-18 cr-range
+  dir = path.join(base, 'cr-range')
+  const deployLine = gitFixture(path.join(dir, 'git'), 'local')
+  const crRepo = path.join(dir, 'git', 'repo')
+  write(path.join(crRepo, 'c.txt'), 'c\n')
+  git(crRepo, 'add', '.')
+  git(crRepo, 'commit', '-q', '-m', 'second')
+  write(path.join(dir, 'workflow.env'), deployLine)
+  const range = crRange(base, dir)
+  const mb = git(crRepo, 'merge-base', 'origin/master', 'feat-demo')
+  const logged = range.repos[0] ? git(crRepo, 'log', '--oneline', range.repos[0].range).split('\n').filter(Boolean).length : -1
+  check(
+    'CLI-17 cr-range 给出 merge-base 与恰好 2 个提交的范围',
+    !range.reason && range.repos[0]?.merge_base === mb && range.repos[0].commits === 2 && logged === 2,
+    JSON.stringify(range),
+  )
+  write(path.join(dir, 'workflow.env'), `deploy=${crRepo} feat-nope\n`)
+  const noBranch = crRange(base, dir)
+  check('CLI-18 cr-range 开发分支不存在时点名分支', /feat-nope/.test(noBranch.reason || ''), JSON.stringify(noBranch))
+
+  // CLI-19 cr-approve 正向
+  dir = path.join(base, 'cr-approve-ok')
+  write(path.join(dir, 'ok.txt'), 'ok\n')
+  passDocs(dir)
+  write(path.join(dir, 'progress.md'), PROG)
+  write(path.join(dir, 'workflow.env'), `code=${dir}/ok.txt\nrelease=true\n`)
+  write(path.join(dir, 'cr-report.md'), CR_REPORT)
+  const crOk = crApprove(base, dir)
+  const crStage = stageOf(evaluate(root, dir, { runCommands: false }), '代码评审')
+  check(
+    'CLI-19 cr-approve 无阻塞时写固定内容的 cr.json',
+    crOk.written && readOr(path.join(dir, 'cr.json')) === CR_OK && crStage?.state === '通过',
+    `${JSON.stringify(crOk)} ${crStage?.reason}`,
+  )
+
+  // CLI-20 cr-approve 反向：阻塞行；缺节
+  dir = path.join(base, 'cr-approve-bad')
+  const blockLine = '- 严重程度：阻塞 示例问题必须先改'
+  write(path.join(dir, 'cr-report.md'), CR_REPORT.replace('无阻塞性问题', blockLine))
+  const blocked = crApprove(base, dir)
+  const noCrJson = !fs.existsSync(path.join(dir, 'cr.json'))
+  write(path.join(dir, 'cr.json'), 'old\n')
+  write(path.join(dir, 'cr-report.md'), CR_REPORT.replace('## 对现有系统的影响\n- 无\n', ''))
+  const missing = crApprove(base, dir)
+  check(
+    'CLI-20 cr-approve 有阻塞或缺节时拒绝且不改 cr.json',
+    !blocked.written &&
+      noCrJson &&
+      blocked.blocking.includes(blockLine) &&
+      !missing.written &&
+      missing.missing === '对现有系统的影响' &&
+      readOr(path.join(dir, 'cr.json')) === 'old\n',
+    JSON.stringify([blocked, missing]),
   )
 }
 
@@ -917,6 +1539,7 @@ export function selfTest(root: string): number {
       console.log('PASS 报告中的阻塞意见回到代码')
     }
 
+    cliCases(root, base, fail)
     worktreeCases(base, fail)
   } finally {
     fs.rmSync(base, { recursive: true, force: true })

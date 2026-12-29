@@ -22,3 +22,13 @@ minigame/
 - `settings/`、`profiles/`、`.creator/`、`*.meta` 由编辑器维护，不手工改结构。
 - 小游戏的后端代码放 `back_end/projects/wechat-minigame/`，素材数据放 workspace 的 `data/game_material/`。
 - 要新增第二个小游戏工程时，先问人确定是否改成 `minigame/<工程名>/` 的多工程结构。
+
+## 2. 落盘路径表（机器可读）
+
+[spec-directory-structure.md](../../../main/spec-directory-structure.md) §7.1 的下级路径表。整个 Cocos 工程是一个落点，编辑器维护的文件不再细分。格式同 §7.1。
+
+**minigame 落盘路径表**
+
+| 落点 | 说明 |
+|------|------|
+| `futty_golang/minigame/` | Cocos Creator 工程 |

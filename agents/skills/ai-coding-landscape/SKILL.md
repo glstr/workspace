@@ -94,7 +94,7 @@ description: "检索当前 AI Coding 主流思路与落地，覆盖知识库、�
 - 落地 case：
 
 ## 和本仓库的关系
-- 已有落点：doc/ 知识库、agents/skills/、rd-workflow
+- 已有落点：doc/ 知识库、agents/skills/、delivery-workflow
 - 若要落地：只写建议路径，不直接改代码
 ```
 

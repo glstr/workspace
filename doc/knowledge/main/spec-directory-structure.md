@@ -112,7 +112,7 @@ doc/
 | `test-cases.md` | 罗列测试 Case；每条含场景、操作步骤、预期结果、测试完成情况 |
 | `rd-RD<NNN>-<名称>-index.md` | 登记上述文档链接 |
 
-开新需求走 `rd-workflow`；缺件不算文档齐全。需求文档和技术文档各自还要人工评审通过。同目录另有 `workflow-context.md`，记下当前十段进展和下一轮要读的上下文文件，供后续续跑。它不是四件套，也不代替 Delivery CLI。
+开新需求走 `delivery-workflow`，文档格式见它的 `references/rd-docs.md`；缺件不算文档齐全。需求文档和技术文档各自还要人工评审通过。同目录另有 `workflow-context.md`，记下当前十段进展和下一轮要读的上下文文件，供后续续跑。它不是四件套，也不代替 Delivery CLI。
 
 推进已有 RD 的十段门禁走 `delivery-workflow`，规则见 [spec-ai-delivery.md](./spec-ai-delivery.md)。
 
@@ -154,7 +154,7 @@ workflow/
 
 禁止再造 `frontend/`、`backend/`、`ios/`、`mini_game/` 等别名目录。
 
-`futty_golang/` 根目录允许存在、不扩张用途的文件：`go.work`、`go.work.sum`、`Dockerfile`、`README.md`、`AGENTS.md`、`.gitignore`、`package.json`、`package-lock.json`、`.vscode/`、`.cursor/`。产物与日志：`bin/`、`log/`。Agent 单次施工票：`.scratch/<feature>/`，人确认后再并回 `doc/rd/`。`GLOSSARY.md`、`docs/adr/`、`docs/agents/` 是 Matt/pstack 约定，不替代 `doc/rd/`。这些都不是业务落盘目录。
+`futty_golang/` 根目录允许存在、不扩张用途的文件：`go.work`、`go.work.sum`、`Dockerfile`、`README.md`、`AGENTS.md`、`.gitignore`、`package.json`、`package-lock.json`、`.vscode/`、`.cursor/`。产物与日志：`bin/`、`log/`。Agent 单次施工票：`.scratch/<feature>/`，人确认后再并回 `doc/rd/`。`GLOSSARY.md`、`docs/adr/`、`docs/agents/` 是 Matt/pstack 约定，不替代 `doc/rd/`；交付工作流术语不写在 `GLOSSARY.md`，统一在 `main/manifest-concepts.md` §4。这些都不是业务落盘目录。
 
 ## 7. 新增内容放置决策
 
@@ -184,6 +184,25 @@ flowchart TD
 
 选定 `futty_golang` 子目录后，按表 4 打开对应子目录规范，再决定子目录里的落点。
 
+### 7.1 落盘路径表（机器可读）
+
+Delivery CLI 代码段的落盘检查读这张表：`workflow.env` 的每条 `code=` 必须落在某一行下；命中的行有下级路径表时，还必须落在下级表的某一行下。改表就是改检查。`doc/`、`data/` 不是 `code=` 的合法落点。
+
+格式固定：第一列是反引号包住的路径，以 `/` 结尾表示目录前缀，否则表示单个文件；「下级路径表」写相对 `doc/knowledge/` 的路径，没有写「—」。
+
+**表 6：落盘路径表**
+
+| 落点 | 下级路径表 | 说明 |
+|------|------------|------|
+| `futty_golang/back_end/` | `domain/back_end/base/spec-directory.md` | 后端 |
+| `futty_golang/front_end/` | `domain/front_end/base/spec-directory.md` | 前端 |
+| `futty_golang/ios_app/` | `domain/ios_app/base/spec-directory.md` | iOS |
+| `futty_golang/minigame/` | `domain/minigame/base/spec-directory.md` | 小游戏 |
+| `futty_golang/scripts/` | — | 脚本 |
+| `futty_golang/sql/` | — | SQL |
+| `agents/` | — | Skill 与 command |
+| `workflow/` | — | 门禁 CLI |
+
 ## 8. 历史遗留与待迁移
 
 以下位置和本文冲突。禁止再向其中新增内容。迁移需要人明确要求。
@@ -212,6 +231,7 @@ flowchart TD
 
 | 日期 | 更新人 | 更新内容 |
 |------|-------|---------|
+| 2026-12-27 | AI | 新增 §7.1 落盘路径表（机器可读），Delivery CLI 的落盘检查改读此表及各端 `spec-directory.md` 的下级路径表 |
 | 2026-12-27 | AI | 本文改为覆盖 workspace 与 futty_golang 两层；workspace 顶级目录为 agents / doc / workflow / data / futty_golang；futty_golang 子目录细则拆到 `base/spec-directory-*.md`；历史遗留按实际仓库更新 |
 | 2026-12-27 | AI | 清单按内容命名；`main` 用 `manifest-concepts`，`base` 用 `manifest-api` 与 `manifest-codebase`；目录不默认生成 `manifest-<目录名>` |
 | 2026-12-26 | AI | spec-knowledge.md 放知识库根目录；清单改为 manifest-xxx |

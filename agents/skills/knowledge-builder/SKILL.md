@@ -9,7 +9,7 @@ description: "构建/维护知识库：正文目录 main=项目整体规范与�
 
 > **边界**
 > - 与 `knowledge-aware`：本 Skill 管目录骨架与索引规范；读库/按需同步走 `knowledge-aware`。
-> - 与 `rd-workflow`：需求四件套在 `doc/rd/`（与 knowledge 同级），不归入知识库正文目录。
+> - 与 `delivery-workflow`：需求四件套在 `doc/rd/`（与 knowledge 同级），不归入知识库正文目录。
 > - `doc/template/`、`agents/` 与 knowledge 同级。
 
 ---
@@ -21,7 +21,7 @@ description: "构建/维护知识库：正文目录 main=项目整体规范与�
 | 创建/初始化知识库目录 | 是 |
 | 新增 main / base / 子域文档骨架 | 是 |
 | 调整知识库组织结构或索引命名 | 是 |
-| 开 RD / 写 PRD | 否 → `rd-workflow` |
+| 开 RD / 写 PRD | 否 → `delivery-workflow` |
 | 仅读知识库再改代码 | 否 → `knowledge-aware` |
 
 ---
@@ -46,7 +46,7 @@ doc/
 │   │   ├── index-main.md
 │   │   ├── manifest-concepts.md
 │   │   ├── manifest-domain.md         # 领域划分
-│   │   └── spec-directory-structure.md / spec-ai-delivery.md
+│   │   └── spec-directory-structure.md / spec-ai-delivery.md / spec-workflow-{requirement,tech,coding}.md
 │   ├── base/                          # 跨端的项目级规范与清单
 │   │   ├── index-base.md
 │   │   ├── manifest-codebase.md       # 顶层目录与端口

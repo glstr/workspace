@@ -13,6 +13,26 @@ export const WORKFLOW = [
 
 export type StageName = (typeof WORKFLOW)[number]
 
+/** cli.ts 分发和 stage-map.json 校验共用的命令列表。 */
+export const CLI_COMMANDS = [
+  'status',
+  'next',
+  'worktree-init',
+  'worktree-clean',
+  'self-test',
+  'reset-retry',
+  'print-stages',
+  'deploy',
+  'review-approve',
+  'context',
+  'rd-new',
+  'kb-lookup',
+  'cr-range',
+  'cr-approve',
+] as const
+
+export type CliCommand = (typeof CLI_COMMANDS)[number]
+
 export type StageState = '通过' | '未通过' | '未开始'
 
 export interface Stage {
@@ -56,4 +76,120 @@ export interface WorkflowEnv {
   cr: string
   crSkip: boolean
   groups: string[]
+}
+
+export interface ReviewApproveReport {
+  dir: string
+  kind: string
+  file?: string
+  written: boolean
+  reviewer?: string
+  sha256?: string
+  /** 写入后 humanReviewGap 的自检结论 */
+  verify?: string
+  reason?: string
+}
+
+export interface CrApproveReport {
+  dir: string
+  file?: string
+  written: boolean
+  blocking: string[]
+  /** 缺失或为空的节名 */
+  missing?: string | null
+  reason?: string
+}
+
+export interface CrRangeRepo {
+  repo: string
+  branch: string
+  default_branch: string
+  merge_base: string
+  range: string
+  commits: number
+  files: string[]
+  diff_cmd: string
+  /** 工作区有未提交改动，评审会漏看 */
+  dirty: boolean
+}
+
+export interface CrRangeReport {
+  dir: string
+  repos: CrRangeRepo[]
+  reason?: string
+}
+
+export interface ContextReport {
+  dir: string
+  file: string
+  written: boolean
+  created?: boolean
+  next_action?: string
+  needs_human?: boolean
+  context_files?: string[]
+  reason?: string
+}
+
+export interface RdNewReport {
+  category: string
+  short: string
+  rd_no?: string
+  dir?: string
+  dry_run?: boolean
+  created: string[]
+  category_index_created?: boolean
+  index_sync?: { rd_index: string[]; category_index: string[] }
+  next_action?: string
+  reason?: string
+}
+
+export type DeployStepName = 'check-branch' | 'commit' | 'fetch-merge' | 'push-branch' | 'push-default' | 'verify'
+
+export interface DeployStep {
+  step: DeployStepName
+  ok: boolean
+  detail?: string
+}
+
+export interface DeployRepo {
+  repo: string
+  branch: string
+  default_branch: string
+  steps: DeployStep[]
+  merged_commit?: string
+}
+
+export interface DeployFailure {
+  repo: string
+  step: DeployStepName | 'config'
+  reason: string
+  conflict_files?: string[]
+}
+
+export interface DeployReport {
+  dir: string
+  ok: boolean
+  repos: DeployRepo[]
+  failed: DeployFailure | null
+  next_action: string
+}
+
+export interface StageMapRow {
+  stage: string
+  commands: string[]
+  skills: string[]
+  kb: string[]
+}
+
+export interface StageMapItem {
+  scene: string
+  function: string
+}
+
+export interface StageMap {
+  version: number
+  rows: StageMapRow[]
+  commands: Array<StageMapItem & { name: string; usage: string }>
+  skills: Array<StageMapItem & { name: string }>
+  kb: Array<StageMapItem & { path: string }>
 }

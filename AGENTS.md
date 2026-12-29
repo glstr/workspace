@@ -21,4 +21,4 @@
 
 - 用户没有明确要求时，不提交、不推送。
 - 不改密钥、`.env` 和 `data/` 里的运行时数据。
-- 用户没有明确要求同步时，不改 `doc/knowledge/`。
+- 用户没有明确要求同步时，不改 `doc/knowledge/`。例外：交付工作流十段都通过后，按 `doc/knowledge/main/spec-workflow-*.md` 更新子域清单和架构文档。

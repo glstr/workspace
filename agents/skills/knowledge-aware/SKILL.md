@@ -1,13 +1,13 @@
 ---
 name: "knowledge-aware"
-description: "代码/架构改动前先读 index-knowledge：知识库规则读 spec-knowledge；目录和工作流读 main；后端架构、分包、接口协议、错误码、数据规范读 domain/back_end/base；各端目录规范读 domain/<端>/base；跨端的 Skill 规范与项目代码清单读 base。知识库只有 index（目录入口）、spec（修改规范，改前读）、manifest（目录清单与边界，查询时读、改完更新）三种文件。代码分包、代码规范、函数流程若子域 base/ 有专页则按子域。工作流读 doc/knowledge/main/spec-ai-delivery.md。用户明确要求同步时才更新知识库。Invoke 用于新增/修改代码、阅读代码、或影响架构/接口/协议/领域逻辑时。"
+description: "代码/架构改动前先读 index-knowledge：知识库规则读 spec-knowledge；目录和工作流读 main；后端架构、分包、接口协议、错误码、数据规范读 domain/back_end/base；各端目录规范读 domain/<端>/base；跨端的 Skill 规范与项目代码清单读 base。知识库只有 index（目录入口）、spec（修改规范，改前读）、manifest（目录清单与边界，查询时读、改完更新）三种文件。代码分包、代码规范、函数流程若子域 base/ 有专页则按子域。工作流读 doc/knowledge/main/spec-ai-delivery.md。用户明确要求同步时才更新知识库（交付工作流十段通过后按 main/spec-workflow-* 更新清单和架构文档除外）。Invoke 用于新增/修改代码、阅读代码、或影响架构/接口/协议/领域逻辑时。"
 ---
 
 # Knowledge Aware（知识库联动）
 
 改代码或读架构前，先读 [index-knowledge.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/index-knowledge.md) 的使用规则，再读对应正文。知识库目录和文件名遵守 [spec-knowledge.md](file:///Users/sweetie/pengbaojiang/code/gosrc/gopath/src/github.com/glstr/workspace/doc/knowledge/spec-knowledge.md)。  
 当前知识库落点：`../workspace/doc/knowledge/`（与 `futty_golang` 同级的 workspace 仓）；`domain` 下按代码端、产品线、主题分目录，规范和清单都在各级子域的 `base/`。项目工作流入口是 `main/spec-ai-delivery.md`。  
-代码改完**不要**主动输出同步清单；**仅当用户明确要求同步**时才写知识库。
+代码改完**不要**主动输出同步清单；**仅当用户明确要求同步**时才写知识库。例外：交付工作流十段都通过后，按 `main/spec-workflow-requirement.md` §4 和 `main/spec-workflow-tech.md` §4 更新子域清单和架构文档。
 
 目录与索引规范以 `knowledge-builder` 为准。
 
@@ -32,7 +32,7 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 
 - [ ] 从 `index-knowledge.md` 的使用规则进入；正文目录是 `main` / `base` / `domain`，知识库自身规范是根目录的 `spec-knowledge.md`
 - [ ] 每层只用一个索引：`index-<母目录路径>.md`（无 `index.md`，无 `路径名-index`）
-- [ ] 规范和清单从当前子域的 `base/` 逐级向上找，用最近的那份；后端架构、接口协议、数据规范在 `domain/back_end/base/`。目录规范和工作流只读 `main`。Skill 规范读项目级 `base`
+- [ ] 规范和清单从当前子域的 `base/` 逐级向上找，用最近的那份；后端架构、接口协议、数据规范在 `domain/back_end/base/`。目录规范和工作流只读 `main`。Skill 规范读项目级 `base`。逐级查找不手工做：跑 `npx --yes tsx workflow/src/cli.ts kb-lookup <代码路径|子域>`，它按 `main/manifest-domain.md` 映射子域，列出各级 index、要读的 spec（分包等取最近一份，目录、接口、数据规范固定）和各级 manifest；映射不到时退出码 2，不要猜
 - [ ] 改某个方向之前读对应 `spec-xxx`；查有哪些、在哪、边界时读对应 `manifest-xxx`
 
 ---
@@ -40,6 +40,8 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 ## 3. 执行流程
 
 ### 3.1 加载知识库
+
+已知要改的代码路径时，先跑 `npx --yes tsx workflow/src/cli.ts kb-lookup <代码路径>`，按输出的 `index` → `spec` → `manifest` 顺序读，跳过下面第一步的逐个定位；第二步只用来补关键词对应、但输出里没有的正文。代码路径映射不到（退出码 2）或还没有代码路径时，按下面三步走。
 
 **第一步：读索引定位**
 
@@ -71,14 +73,15 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 | API / 接口 / /snow/ | `domain/back_end/snow_world/base/manifest-api.md`、`domain/back_end/base/spec-http-api.md` |
 | MySQL / 表 / DDL | `domain/back_end/base/spec-db-schema.md` |
 | 配置 / 协议 / 存储 / ES / MQ / 日志 | `domain/back_end/base/spec-storage-protocol.md` |
-| 整体概念 / 产品线 / 总分层用语 | `main/manifest-concepts.md` |
+| 整体概念 / 产品线 / 总分层用语 / 交付工作流术语 | `main/manifest-concepts.md` |
 | 领域划分 / 某业务属于哪个领域 | `main/manifest-domain.md` |
 | 架构 / 分层 / 启动 | `domain/back_end/base/spec-architecture.md` |
 | 项目总览 / 模块 / 前端路由 / 端口 | `base/manifest-codebase.md` |
 | 代码分包 / 分层细则 | 子域有 `spec-code-packaging.md` 则按子域；否则 `domain/back_end/base/spec-code-packaging.md` |
 | 目录落盘规范 | `main/spec-directory-structure.md`；futty_golang 子目录读 `domain/<端>/base/spec-directory.md` |
 | 交付门禁 / Delivery CLI / All Passed / Scratch | `doc/knowledge/main/spec-ai-delivery.md`（领域工作台见 `domain/back_end/snow_world/ai-workbench/`） |
-| 代码规范 / 函数流程规范 | 从当前子域的 `base/` 逐级向上找对应文件；后端通用的在 `domain/back_end/base/` |
+| 工作流写需求 / 技术文档 / 代码时怎么读知识库 | `main/spec-workflow-requirement.md`、`main/spec-workflow-tech.md`、`main/spec-workflow-coding.md` |
+| 代码规范 / 函数流程规范 | `kb-lookup <代码路径>` 的 `spec` 列表（从当前子域的 `base/` 逐级向上取最近一份）；后端通用的在 `domain/back_end/base/` |
 | 需求 RDxxx | `doc/rd/<分类>/RDxxx/`（见 `doc/rd/rd-index.md`） |
 
 **第三步：** 读相关代码；知识库与代码冲突时**以代码为准**，写入时再标 ⚠️ 差异。
@@ -136,7 +139,7 @@ description: "代码/架构改动前先读 index-knowledge：知识库规则读 
 
 | 动作 | 写入 |
 |------|------|
-| 新需求 / 改功能 | `doc/rd/` 四件套（走 `rd-workflow`） |
+| 新需求 / 改功能 | `doc/rd/` 四件套（走 `delivery-workflow`） |
 
 ### 4.6 前端
 

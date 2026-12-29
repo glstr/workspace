@@ -2,6 +2,7 @@ import { execFileSync, execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { layoutVerdict } from './kb.js'
 import {
   WORKFLOW,
   type GateReport,
@@ -66,6 +67,13 @@ export function resolveRdDir(root: string, arg: string): string {
   throw new Error(`找不到需求目录: ${arg}`)
 }
 
+/** 先写同目录临时文件再 rename，失败不留半成品。 */
+export function writeAtomic(file: string, body: string): void {
+  const tmp = path.join(path.dirname(file), `.${path.basename(file)}.tmp-${process.pid}`)
+  fs.writeFileSync(tmp, body)
+  fs.renameSync(tmp, file)
+}
+
 function readText(p: string): string {
   try {
     return fs.readFileSync(p, 'utf8')
@@ -93,7 +101,7 @@ function missingF(ids: string[], tech: string): string[] {
   })
 }
 
-function parseEnv(envPath: string): WorkflowEnv {
+export function parseEnv(envPath: string): WorkflowEnv {
   const env: WorkflowEnv = {
     code: [],
     test: '',
@@ -176,7 +184,7 @@ function progressGaps(featureIDs: string[], progressBody: string): string[] {
 }
 
 /** 本地服务的请求不能经过 http_proxy，否则 localhost 会变成代理返回的 502。 */
-function localEnv(): NodeJS.ProcessEnv {
+export function localEnv(): NodeJS.ProcessEnv {
   const local = '127.0.0.1,localhost,::1'
   const merge = (v?: string) => (v ? `${v},${local}` : local)
   return { ...process.env, NO_PROXY: merge(process.env.NO_PROXY), no_proxy: merge(process.env.no_proxy) }
@@ -224,17 +232,6 @@ function httpReportGap(output: string, ids: string[]): string | null {
   }
   return null
 }
-
-const LAYOUT_PREFIXES = [
-  'front_end/',
-  'ios_app/',
-  'back_end/',
-  'scripts/',
-  'sql/',
-  'minigame/',
-  'agents/',
-  'workflow/',
-]
 
 function hasMermaid(body: string, kind: RegExp): boolean {
   return kind.test(body)
@@ -295,12 +292,12 @@ interface HumanReview {
   sha256?: string
 }
 
-function docSha256(file: string): string {
+export function docSha256(file: string): string {
   return createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 }
 
 /** 人工评审：未确认则停；有意见则回到对应文档。文档改过必须重新确认。 */
-function humanReviewGap(
+export function humanReviewGap(
   dir: string,
   file: string,
   docName: string,
@@ -552,14 +549,15 @@ function techExtra(dir: string, body: string): string | null {
   return null
 }
 
-function layoutIssue(root: string, codePath: string): string | null {
+/** 落盘检查：落点读知识库路径表（kb.ts），分包规则写在这里。 */
+export function layoutIssue(root: string, codePath: string): string | null {
   const abs = absPath(root, codePath)
   const rel = path.relative(root, abs)
   if (rel.startsWith('..') || path.isAbsolute(rel)) return null
   let norm = rel.split(path.sep).join('/')
   if (norm.startsWith('futty_golang/')) norm = norm.slice('futty_golang/'.length)
-  const allowed = LAYOUT_PREFIXES.some((pre) => norm === pre.slice(0, -1) || norm.startsWith(pre))
-  if (!allowed) return `${norm} 不在知识库允许的落盘目录`
+  const placed = layoutVerdict(root, norm)
+  if (placed) return placed
   if (norm.startsWith('back_end/') && norm.endsWith('.go')) {
     if (norm.startsWith('back_end/service/')) {
       return `${norm} 不符合分包规范（禁止 back_end 顶层 service/）`
@@ -609,36 +607,60 @@ function sectionBody(body: string, title: string): string | null {
   return (next ? rest.slice(0, next.index) : rest).trim()
 }
 
-function opinionBlockers(section: string): number {
-  let n = 0
+/** 「代码CR意见」里标为阻塞的行（原文，已去首尾空白）。 */
+export function blockerLines(section: string): string[] {
+  const out: string[] = []
   for (const line of section.split('\n')) {
     if (/无阻塞/.test(line)) continue
-    if (/\*\*阻塞\*\*/.test(line) || /\|\s*阻塞\s*\|/.test(line) || /严重程度\s*[:：]\s*阻塞/.test(line)) n++
+    if (/\*\*阻塞\*\*/.test(line) || /\|\s*阻塞\s*\|/.test(line) || /严重程度\s*[:：]\s*阻塞/.test(line)) {
+      out.push(line.trim())
+    }
   }
-  return n
+  return out
 }
 
-function checkCrReport(dir: string): { ok: boolean; reason: string } {
+function opinionBlockers(section: string): number {
+  return blockerLines(section).length
+}
+
+export interface CrReportVerdict {
+  ok: boolean
+  reason: string
+  /** 缺失或为空的节名；没有问题时为 null */
+  missing: string | null
+  blocking: string[]
+}
+
+/** 代码评审报告的判定。门禁 checkCrReport 和 cr-approve 共用这一份口径。 */
+export function crReportVerdict(dir: string): CrReportVerdict {
   const reportPath = path.join(dir, 'cr-report.md')
   if (!fs.existsSync(reportPath)) {
     return {
       ok: false,
       reason: '无 cr-report.md。代码评审必须输出评审报告，包含代码实现的功能、对现有系统的影响、代码CR意见',
+      missing: 'cr-report.md',
+      blocking: [],
     }
   }
   const body = readText(reportPath)
   for (const title of CR_REPORT_SECTIONS) {
     const chunk = sectionBody(body, title)
-    if (chunk === null) return { ok: false, reason: `代码评审报告缺少「${title}」` }
-    if (!chunk) return { ok: false, reason: `代码评审报告「${title}」为空` }
+    if (chunk === null) return { ok: false, reason: `代码评审报告缺少「${title}」`, missing: title, blocking: [] }
+    if (!chunk) return { ok: false, reason: `代码评审报告「${title}」为空`, missing: title, blocking: [] }
   }
   const opinions = sectionBody(body, '代码CR意见') || ''
+  const blocking = blockerLines(opinions)
   const blockers = opinionBlockers(opinions)
-  if (blockers > 0) return { ok: false, reason: `代码评审存在 ${blockers} 个阻塞性意见` }
+  if (blockers > 0) return { ok: false, reason: `代码评审存在 ${blockers} 个阻塞性意见`, missing: null, blocking }
   if (!/无阻塞性问题/.test(opinions)) {
-    return { ok: false, reason: '代码CR意见未写明无阻塞性问题' }
+    return { ok: false, reason: '代码CR意见未写明无阻塞性问题', missing: null, blocking }
   }
-  return { ok: true, reason: '评审报告已包含功能、影响和 CR 意见，且无阻塞性意见' }
+  return { ok: true, reason: '评审报告已包含功能、影响和 CR 意见，且无阻塞性意见', missing: null, blocking }
+}
+
+function checkCrReport(dir: string): { ok: boolean; reason: string } {
+  const { ok, reason } = crReportVerdict(dir)
+  return { ok, reason }
 }
 
 function checkCr(
@@ -1151,15 +1173,21 @@ function git(repo: string, args: string[]): string | null {
   }
 }
 
+/** 远端默认分支，如 `origin/master`：先看 origin/HEAD，再看 origin/master、origin/main。找不到返回空串。 */
+export function remoteDefaultBranch(repo: string): string {
+  const head = git(repo, ['symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD'])
+  return (
+    head ||
+    ['origin/master', 'origin/main'].find((ref) => git(repo, ['rev-parse', '--verify', '-q', ref]) !== null) ||
+    ''
+  )
+}
+
 /** 开发分支须已推到 origin，且被 origin 的默认分支包含。 */
 export function deployGap(repo: string, branch: string, fetch: boolean): string | null {
   if (git(repo, ['rev-parse', '--git-dir']) === null) return `不是 git 仓库: ${repo}`
   if (fetch) git(repo, ['fetch', '-q', 'origin'])
-  const head = git(repo, ['symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD'])
-  const main =
-    head ||
-    ['origin/master', 'origin/main'].find((ref) => git(repo, ['rev-parse', '--verify', '-q', ref]) !== null) ||
-    ''
+  const main = remoteDefaultBranch(repo)
   if (!main) return '找不到远端默认分支 origin/master'
   if (`origin/${branch}` === main) return `开发分支不能是默认分支 ${branch}`
   const remote = git(repo, ['rev-parse', '--verify', '-q', `refs/remotes/origin/${branch}`])
